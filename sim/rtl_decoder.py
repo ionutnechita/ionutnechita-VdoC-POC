@@ -20,13 +20,13 @@ CYCLE_US = 1.1                                     # durata unui ciclu cuantic
 LUTS = 24288                                       # ECP5-25F
 
 
-def build(tmp, d, r):
+def build(tmp, d, r, core="decoder_core", src="decoder.v", bench="tb_decoder.cpp"):
     n = (d * d - 1) // 2
-    out = Path(tmp) / f"obj_{d}_{r}"
-    sh("verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "-Wno-fatal", "-Wno-lint", "--top-module", "decoder_core",
-       f"-GD={d}", f"-GR={r}", "-CFLAGS", f"-O2 -std=c++17 -DR_={r} -DN_={n} -DS_={d * d + n}",
-       "--Mdir", out, RTL / "decoder.v", RTL / "tb_decoder.cpp")
-    return out / "Vdecoder_core"
+    out = Path(tmp) / f"{core}_{d}_{r}"
+    sh("verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "-Wno-fatal", "-Wno-lint", "--top-module", core,
+       f"-GD={d}", f"-GR={r}", "-CFLAGS", f"-O2 -std=c++17 -DR_={r} -DN_={n} -DS_={d * d + n} -DD_={d}",
+       "--Mdir", out, RTL / src, RTL / bench)
+    return out / f"V{core}"
 
 
 def drive(exe, g, hots):
@@ -36,6 +36,9 @@ def drive(exe, g, hots):
     m, rows = len(g.ends), []             # aceeasi ordine a muchiilor ca in Python
     for line in r.stdout.splitlines():
         n, fix, full = line.split()
+        if len(full) == g.border:                  # varianta compacta da contorul fiecarui varf
+            c = [int(x) for x in full] + [0] * m
+            full = "".join("1" if c[a] + (c[b] if b < g.border else 0) >= 2 else "0" for a, b in g.ends)
         assert "1" not in fix[m:] + full[m:]
         rows.append((int(n), {e for e in range(m) if fix[e] == "1"}, {e for e in range(m) if full[e] == "1"}))
     assert len(rows) == len(hots)

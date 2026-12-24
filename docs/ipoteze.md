@@ -511,3 +511,29 @@ Nu verific cei 14 W din articol: ei vin dintr-un ASIC publicat, cu altă arhitec
 - LUT pe unitate sunt numărate după sinteză; 9331 este numărul de după plasare. Variantele d = 3 și d = 7 nu au fost plasate.
 - La d = 25 forma distribuită ar cere 15 600 de unități pentru un tip de eroare, deci peste 1,2 milioane de LUT.
 - Circuitul nu a rulat pe o placă și nu verifică cei 14 W.
+
+# Iterația a șaptesprezecea: decodorul compact (fixată înainte de scrierea circuitului)
+
+Același algoritm, dar un singur motor care parcurge pe rând doar vârfurile din grupuri, cu starea în memorie. Fereastra, zgomotul,
+referința Python și FPGA-ul sunt cele de la H19. Timpul se numără de la ultima măsurătoare primită până la ultima corecție.
+
+- **H20a (corectitudine):** aceleași verificări ca la H19a, tot fără nicio abatere.
+- **H20b (mărime):** la d = 5 ocupă cel mult 1500 LUT după plasare, adică de cel puțin 6 ori mai puțin decât forma distribuită.
+- **H20c (scalare):** numărul de LUT crește cu cel mult 25% de la d = 5 la d = 9.
+- **H20d (timp pe FPGA):** la p = 0,5%, 99,9% din ferestre se termină în d cicluri de 1,1 µs la d = 5, 7 și 9, la frecvența obținută.
+- **H20e (distanța 25):** la d = 25 și p = 0,5%, 99,9% din ferestre se termină în 27,5 µs la un ceas de 1 GHz. Ceasul este o ipoteză
+  pentru un ASIC, aceeași ca la H8c; numărul de cicluri vine din simularea circuitului.
+
+## Rezultatul iterației a șaptesprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H20a, corectitudine | nicio abatere | 0 abateri, inclusiv în 264 000 de ferestre aleatoare | confirmată |
+| H20b, mărime la d = 5 | 1500 LUT | 1079 LUT (de 8,6 ori mai puțin decât forma distribuită) | confirmată |
+| H20c, LUT de la d = 5 la d = 9 | cel mult +25% | 1079 la 1358 (+25,9%) | respinsă, la limită |
+| H20d, timp pe FPGA | 99,9% în d x 1,1 µs | 8,8 / 15,1 / 26,2 µs față de 5,5 / 7,7 / 9,9 | respinsă |
+| H20e, d = 25 la 1 GHz | 99,9% în 27,5 µs | 20 060 de cicluri, 20,1 µs; ajung 730 MHz | confirmată |
+
+- Circuitul nu a fost modificat după primele rezultate de viteză; singura corectură a fost un index greșit, găsit la testul de
+  corectitudine.
+- La d = 25 fiecare motor cere 3,3 Mbit; pentru 1760 de motoare ies 5,8 Gbit. La d = 25 percentila 99,9% vine din 4000 de ferestre.

@@ -1,0 +1,4 @@
+test,cazuri,sindrom_ramas,grupuri_diferite,erori_logice
+"toate sindroamele, d=3, 3 cicluri",4096,0,,
+"erori simple, d=3",74,0,0,0
+"perechi de erori, d=5",63903,0,0,0

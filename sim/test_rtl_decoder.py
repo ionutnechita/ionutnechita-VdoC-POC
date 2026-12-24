@@ -3,6 +3,7 @@ import tempfile
 import unittest
 
 from . import decoder as D
+from . import rtl_compact as C
 from . import rtl_decoder as X
 
 
@@ -25,6 +26,15 @@ class TestRtlDecoder(unittest.TestCase):
                 self.assertLess(n, 200)
             left, grown, hw, *_ = X.compare((exe, 3, 3, [[e] for e in range(len(g.ends))]))
             self.assertEqual((left, grown, hw), (0, 0, 0))
+
+    @unittest.skipUnless(X.have("verilator", "g++", "make"), "fara Verilator")
+    def test_compact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = C.build(tmp, 5, 10)
+            left, grown, *_ = X.compare((exe, 5, 10, ("random", .02, 1000, 1)))
+            self.assertEqual((left, grown), (0, 0))
+            singles = [[e] for e in range(len(D.Graph(5, 10).ends))]
+            self.assertEqual(X.compare((exe, 5, 10, singles))[:3], (0, 0, 0))
 
 
 if __name__ == "__main__":

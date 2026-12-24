@@ -150,6 +150,45 @@ nevoie de 15\,600 de unități, adică de peste 1,2 milioane de LUT pentru un si
 mare pentru 880 de qubiți logici.} Un chiplet real trebuie să refolosească unitățile, cum fac circuitele compacte precum
 cel din tabelul~\ref{tab:asic}; viteza rămasă liberă arată că este loc pentru aceasta.
 
+\subsection{Varianta compactă}
+\label{sec:deccompact}
+
+A doua variantă (\texttt{rtl/decoder\_compact.v}) are un singur motor, care parcurge pe rând numai vârfurile din grupuri, cu starea în
+memorie. Toate muchiile unui vârf cresc împreună, deci ajunge un contor de doi biți pe vârf. Ipotezele, fixate înainte de scrierea
+circuitului, sunt:
+\begin{itemize}
+\item \textbf{H20a}: aceleași verificări ca la H19a, fără nicio abatere;
+\item \textbf{H20b}: la $d = 5$ ocupă cel mult 1500 de LUT;
+\item \textbf{H20c}: numărul de LUT crește cu cel mult 25\% de la $d = 5$ la $d = 9$;
+\item \textbf{H20d}: la $d = 5$, 7 și 9, 99,9\% din ferestre se termină la timp pe FPGA;
+\item \textbf{H20e}: la $d = 25$, 99,9\% se termină în 27,5\,\textmu s la 1\,GHz, un ceas presupus pentru un ASIC.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        & & Memorie & Cicluri & Ceas & 99,9\% & Limită \\
+        $d$ & LUT & (kbit) & 99,9\% & (MHz) & (\textmu s) & (\textmu s) \\
+        \midrule
+        \tabinput{results/v17_compact.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Decodorul compact, la $p = 0{,}5\%$. Pentru $d = 25$ ceasul este presupus, iar ciclurile vin din simularea circuitului}
+    \label{tab:deccompact}
+\end{table}
+
+\textbf{H20a și H20b sunt confirmate}: nicio abatere, inclusiv în 264\,000 de ferestre aleatoare, și 1079 de LUT, de 8,6 ori mai puțin decât
+forma distribuită. \textbf{H20c este respinsă la limită}: creșterea este de 25,9\%.
+
+\textbf{H20d este respinsă} (tabelul~\ref{tab:deccompact}): la 74--78\,MHz, un singur motor depășește limita de 1,6 ori la $d = 5$ și de 2,6 ori la
+$d = 9$. \textbf{H20e este confirmată}: la $d = 25$ ajung 20\,060 de cicluri, deci este nevoie de cel puțin 730\,MHz.
+
+\textbf{La distanța 25, un singur motor pentru fiecare tip de eroare poate ține deci pasul pe un ASIC rapid.} Costul s-a mutat în
+memorie: 3,3\,Mbit pe motor, adică 5,8\,Gbit pentru cele 1760 de motoare ale celor 880 de qubiți logici. Listele sunt însă dimensionate pentru cazul în
+care toate măsurătorile se schimbă, deci micșorarea lor este următorul pas.
+
 \subsection{Consecința pentru arhitectură}
 
 Propunem un \textbf{chiplet decodor} dedicat în stratul 3. Pentru 880 de qubiți logici are nevoie de 14\,W, plus 5\,W pentru legătură,
@@ -162,6 +201,7 @@ deci de 9\,W din rezervă peste cei 10\,W alocați; în cei 5\,W care rămân du
 \item Zgomotul fenomenologic este mai simplu decât cel real; erorile din porți ar crește costul.
 \item Operațiile sunt numărate, dar energia, utilizarea și durata lor sunt presupuse.
 \item Costul este măsurat pe ferestre separate; îmbinarea lor nu este simulată.
-\item Circuitul este simulat și plasat pentru FPGA, dar nu a rulat pe o placă. El nu verifică cei 14\,W, care vin din alt circuit.
+\item Circuitele sunt simulate și plasate pentru FPGA, dar nu au rulat pe o placă. Ele nu verifică cei 14\,W, care vin din alt circuit.
+\item Varianta compactă primește o fereastră doar după ce o termină pe precedenta; pentru flux continuu ar avea nevoie de o parte din memorie în dublu exemplar.
 \item Decodăm o memorie cuantică, nu operații logice între qubiți.
 \end{itemize}

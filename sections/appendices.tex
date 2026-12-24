@@ -24,8 +24,8 @@
 
 \section{Reproducerea rezultatelor} \label{sec:repro}
 
-Simulatorul cere doar Python 3.10 sau mai nou. Numai \texttt{sim.rtl} și \texttt{sim.rtl\_decoder}, care verifică circuitele, cer și OSS CAD
-Suite~\cite{yosyshq2026}, iar al doilea și un compilator C++:
+Simulatorul cere doar Python 3.10 sau mai nou. Numai modulele \texttt{sim.rtl*}, care verifică circuitele, cer și OSS CAD
+Suite~\cite{yosyshq2026}, iar cele pentru decodor și un compilator C++:
 
 \begin{lstlisting}[language=bash]
 python3 -m sim.run demo
@@ -45,8 +45,9 @@ python3 -m sim.spares
 python3 -m sim.editions
 python3 -m sim.rtl
 python3 -m sim.rtl_decoder
+python3 -m sim.rtl_compact
 python3 -m unittest discover -s sim -t .
 \end{lstlisting}
 
-Comenzile de la a doua la a șaptesprezecea regenerează fișierele din \texttt{results/}, din care articolul
+Comenzile de la a doua la a optsprezecea regenerează fișierele din \texttt{results/}, din care articolul
 preia direct tabelele de rezultate și graficele.

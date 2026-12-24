@@ -24,8 +24,8 @@
 
 \section{Reproducing the Results} \label{sec:repro}
 
-The simulator only needs Python 3.10 or newer. Only \texttt{sim.rtl} and \texttt{sim.rtl\_decoder}, which check the circuits, also need OSS CAD
-Suite~\cite{yosyshq2026}, and the second also a C++ compiler:
+The simulator only needs Python 3.10 or newer. Only the \texttt{sim.rtl*} modules, which check the circuits, also need OSS CAD
+Suite~\cite{yosyshq2026}, and those for the decoder also need a C++ compiler:
 
 \begin{lstlisting}[language=bash]
 python3 -m sim.run demo
@@ -45,8 +45,9 @@ python3 -m sim.spares
 python3 -m sim.editions
 python3 -m sim.rtl
 python3 -m sim.rtl_decoder
+python3 -m sim.rtl_compact
 python3 -m unittest discover -s sim -t .
 \end{lstlisting}
 
-Commands two to seventeen regenerate the files in \texttt{results/}, from which the paper
+Commands two to eighteen regenerate the files in \texttt{results/}, from which the paper
 takes its result tables and plots directly.
