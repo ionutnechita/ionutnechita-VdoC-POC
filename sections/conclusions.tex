@@ -30,6 +30,12 @@ altfel ar fi nevoie de două cipuri.
 \item AI și dovezile ZK încap împreună: dovezile se termină în 4,2\,s, cu cel mult 8,5\% întârziere AI în plus (H10a
 confirmată). Reducerea ZK înaintea AI nu ajută (H10b respinsă). Dovezile executate în ritmul termenului
 economisesc 22\% (H10c confirmată), iar o ediție cu 3 chipleturi ZK merită doar la dovezi continue (H10d confirmată).
+\item La calcul clasic, 9 chipleturi CPU sunt de 5,2 ori mai rapide decât un Xeon cu 64 de nuclee. Ținta de 21 de ori nu
+este atinsă (H11a--H11c respinse); ea cere ca circa 81\% din timp să fie preluat de circuite dedicate.
+\item Adaptarea merită doar când cipul are mai mult siliciu decât poate alimenta: 6\% pe Hibrid (H11d
+respinsă), dar 57\% pe ediția exploratorie Universal.
+\item Pentru 2029, VdoC-5 ar ajunge la 4,8--6,1 ori un EPYC Venice la platforme de date (H12b confirmată), dar
+la 2,4 la programe generale (H12a respinsă). Restul drumului până la 4 ține de energia mutării datelor.
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
@@ -48,5 +54,5 @@ pentru dovezi ZK și concurența pentru banda de memorie.
 diagnostic chimic.
 \item \textbf{Stratul cuantic}: zgomot la nivel de circuit și un prototip FPGA al chipletului
 decodor.
-\item \textbf{Variante}: ediții cu mai multe nuclee CPU și variante pentru profilurile \texttt{auto} și \texttt{edge}.
+\item \textbf{Variante}: costul ediției Universal și variante pentru profilurile \texttt{auto} și \texttt{edge}.
 \end{itemize}

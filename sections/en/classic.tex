@@ -1,0 +1,109 @@
+VdoC-4 is strong at AI but has a single CPU chiplet. The author asked for classical computing
+\textbf{21 times faster} within the same 800\,W. We test this target like any other hypothesis and look for the
+configuration that comes closest to it.
+
+\subsection{Measured Reference Points}
+
+The external reference is a Xeon 6767P, with 64 cores and 350\,W, which scores 668 on
+SPECrate2017~int~\cite{spec2025xeon}. The CPU chiplet is calibrated on the EPYC~9996 \emph{Venice}, with 8
+chiplets of 32 cores and 600\,W. Two EPYC~9965 processors score 3190~\cite{spec2025epyc}, and Venice is 93\%
+faster in an independent test~\cite{toms2026venice}. One chiplet is therefore worth 0.58 of a whole Xeon. Its
+area, estimated at 155\,mm$^2$~\cite{wccftech2026venice}, matches that of an AI tile, so it can take its place.
+
+The first calibration gave 722\,W for 8 chiplets, beyond the 15\% tolerance fixed in advance, so we rejected it.
+We lowered chiplet power by 13\%, until the model gives 600\,W at processor level, without conversion
+losses.
+
+\subsection{Hypotheses}
+
+The \emph{Classic} edition has 9 CPU chiplets and no AI tiles. The \emph{Hybrid} edition has 4 AI tiles and 5
+CPU chiplets. All of them run at 740\,W.
+\begin{itemize}
+\item \textbf{H11a}: Classic is 21 times faster than a Xeon on general programs;
+\item \textbf{H11b}: Classic is 21 times faster than the CPU part of VdoC-4 Max;
+\item \textbf{H11c}: with dedicated accelerators, Classic reaches 21 against a Xeon on data platforms;
+\item \textbf{H11d}: on Hybrid, moving power to the active workload gains at least 25\% over a fixed split.
+\end{itemize}
+
+\subsection{General Programs}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & & Silicon & AI & \multicolumn{2}{c}{Classical vs.} \\
+        \cmidrule(l){5-6}
+        Edition & Cores & (cm$^2$) & thr. & Xeon & Max \\
+        \midrule
+        \tabinput{results/en/v8_editii.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{The editions at 740\,W with a single workload running. Silicon covers only the AI tiles and
+    CPU chiplets; the QPU and decoder are off}
+    \label{tab:classic}
+\end{table}
+
+\textbf{H11a and H11b are rejected} (Table~\ref{tab:classic}). Classic is 5.2 times faster than a Xeon and 9
+times faster than the CPU part of Max. Even filling the disc is not enough: 24 chiplets, or 768 cores at low
+voltage, give 7.3.
+
+The limit is physical. Reaching 21 would take at least 37 chiplets at maximum frequency and about 2800\,W, or 64
+chiplets and 2000\,W. Adaptation can move power around, but it cannot shrink the energy of each instruction.
+In commercial processors, performance per watt grew about 1.6 times from the EPYC~9965 to Venice; if that pace
+held, 21 would become possible only in about three generations.
+
+\subsection{Programs with Accelerators}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0, xmax=95, ymin=0, ymax=42,
+    xlabel={Time taken over by accelerators (\%)}, ylabel={Speedup over a Xeon},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.97)}, anchor=north west, draw=none, fill=none}]
+\addplot[blue!70!black, thick] table[x=acoperire, y=clasic, col sep=comma]
+    {results/v8_acoperire.csv}; \addlegendentry{Classic}
+\addplot[green!50!black, thick, dashed] table[x=acoperire, y=limita, col sep=comma]
+    {results/v8_acoperire.csv}; \addlegendentry{disc limit}
+\addplot[red!80!black, thick, densely dotted] coordinates {(0,21) (95,21)}; \addlegendentry{target of 21}
+\end{axis}
+\end{tikzpicture}
+\caption{Total speedup when part of the program runs on circuits that are 20 times faster}
+\label{fig:coverage}
+\end{figure}
+
+In Google's data platforms, 58--68\% of CPU cycles are core compute or shared taxes such as compression and
+serialization; the rest are system taxes~\cite{gonzalez2023profiling}. We assume that dedicated circuits, with
+10\% of the power, run all of this part 20 times faster. \textbf{H11c is rejected}: the speedup reaches
+10.9--13.8.
+
+Figure~\ref{fig:coverage} shows the exact condition: \textbf{21 is reached when about 81\% of the time is taken
+over by dedicated circuits}. This is already true for ZK proofs (Section~\ref{sec:aizk}), but not for an
+arbitrary program. The Google study also shows that, unless waiting for network and disks is removed, even
+ideal accelerators gain no more than 1.4--2.2 times.
+
+\subsection{When Adaptation Pays Off}
+
+\textbf{H11d is rejected}: on Hybrid, adaptation gains only 6\%, because all active units reach maximum
+frequency before using the 740\,W. A chip can only adapt if it has more silicon than it can power at
+once.
+
+This led us, after seeing the result, to the \emph{Universal} edition: 8 AI tiles and 9 CPU chiplets, about
+26\,cm$^2$ of the disc's 38. It cannot run everything at full speed, but it moves the budget to whatever is
+working. With only AI running it has Max's throughput, and with only classical programs it is as fast as Classic.
+\textbf{Compared with a fixed power split, adaptation gains 57\%.} This is the form in which the idea of a
+\emph{vibrant} device has the greatest effect.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item SPECrate measures many independent programs. A single program with a single thread does not get faster.
+\item The ratio between Venice and the EPYC~9965 comes from SPEC CPU 2026 and is applied to SPEC CPU 2017.
+\item Performance is taken as proportional to frequency and chiplet count; memory is not a limit.
+\item The 24 chiplets would cover 97\% of the disc, which is optimistic; at 80\% coverage 19 would fit.
+Section~\ref{sec:vdoc5} uses 80\%.
+\item The 20-fold acceleration and the power of the dedicated circuits are assumptions.
+\item The Universal edition is an exploration, not a hypothesis fixed in advance. Its cost is not calculated, and
+its CPU chiplets use 2\,nm, so they are more expensive.
+\end{itemize}

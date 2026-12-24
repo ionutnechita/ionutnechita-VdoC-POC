@@ -186,3 +186,76 @@ Corecturi:
 - ultima fereastră `code` folosită la H9b avea 41 s, nu 60 s. Puterea medie pe `code` era subestimată cu 2,7% (E\* 321 W,
   nu 312 W; Max 272 W, nu 265 W). Economiile și verdictul H9b nu se schimbă, fiind raporturi energie/lucru;
 - la H10, ultima fereastră este mutată cu 19 s mai devreme, ca să fie completă pe ambele urme.
+
+# Iterația a opta: calcul clasic de 21 de ori mai rapid (fixată înainte de rulare)
+
+Ținta de 21x este cerută de autor. Referința externă: un Xeon 6767P (64 de nuclee, 350 W), cu SPECrate2017_int_base
+668 publicat. Chipletul CPU dens este calibrat pe EPYC 9996 „Venice" (8 chipleturi a 32 de nuclee, 600 W):
+
+- 2 x EPYC 9965 = 3190 publicat; Venice este cu 93% mai rapid (test Tom's Hardware, SPEC CPU 2026, raport aplicat
+  la SPEC 2017), deci circa 3078 pe procesor, adică 385 pe chiplet = 0,576 Xeon la f = 1;
+- putere: 50 W dinamic + 12 W scurgeri pe chiplet (parametrii existenți); arie 155 mm², cât un modul AI;
+- verificare: modelul cu 8 chipleturi la f = 1 trebuie să dea 600 W +/- 15%, altfel calibrarea este respinsă.
+
+Ediția **Clasic** are 9 chipleturi CPU în locul celor 8 module AI și al celui CPU. Ediția **Hibrid** are 4 module AI
+și 5 chipleturi CPU. Punct de lucru: 740 W.
+
+- **H11a:** Clasic este de cel puțin 21 de ori mai rapid decât un Xeon 6767P la programe generale (SPECrate).
+- **H11b:** Clasic este de cel puțin 21 de ori mai rapid decât partea CPU a lui VdoC-4 Max (un chiplet).
+- **H11c:** cu acceleratoare de 20x (ipoteză, 10% din putere) pentru tot calculul specific și taxele de centru de date
+  din profilul Google al platformelor de date (58-68% din cicluri), Clasic ajunge la 21x față de Xeon.
+- **H11d (adaptare):** pe Hibrid, mutarea întregului buget spre sarcina activă crește debitul cu cel puțin 25% față de
+  o împărțire fixă a puterii în două (media dintre „doar AI" și „doar clasic").
+
+Transparență: un calcul pe hârtie, făcut înainte, indica circa 5x pentru H11a. Pragul rămâne cel cerut.
+Se raportează și limita: câte chipleturi ar încăpea pe disc (24) și ce putere ar cere 21x.
+
+## Rezultatul iterației a opta
+
+Prima calibrare a fost respinsă: 722 W în loc de 600 W (+20%, toleranță 15%). Puterea chipletului CPU a fost redusă cu
+13%, ca modelul să dea 600 W fără pierderile de conversie de 9%, pe care puterea nominală a lui Venice nu le include.
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H11a, programe generale față de Xeon | 21x | 5,2x (7,3x cu discul plin) | respinsă |
+| H11b, față de partea CPU a lui Max | 21x | 9,0x (12,7x cu discul plin) | respinsă |
+| H11c, platforme de date cu acceleratoare | 21x | 10,9-13,8x | respinsă |
+| H11d, adaptare pe Hibrid | 25% | 6,0% | respinsă |
+
+- 21x ar cere 2000-2800 W la programe generale sau ca circa 81% din timp să fie preluat de circuite dedicate.
+- Explorare după rezultate (nu ipoteză): ediția Universal, 8 module AI + 9 chipleturi CPU, are și debitul AI al lui
+  Max, și cele 5,2x ale lui Clasic, pe rând; adaptarea aduce 57% față de o împărțire fixă a puterii.
+
+# Iterația a noua: VdoC-5, ținta 2029 (fixată înainte de rulare)
+
+Autorul cere de 4 ori performanța unui EPYC 9996 „Venice" în circa 800 W, cu reconfigurare după sarcină.
+
+- **Proces A14** (TSMC, producție anunțată 2028): putere x0,7 la aceeași viteză, densitate x1,2. Sunt promisiuni ale
+  producătorului (până la 30%). Memoria și comunicația nu se scalează.
+- **Blocuri reconfigurabile** lângă nuclee, după ExoCore (ASPLOS 2016), valori pentru SPECint: pe nucleu mare 1,25x viteză
+  și 1,5x eficiență (varianta de bază); pe nucleu mic 1,6x și 1,6x (varianta optimistă). Arie +25% (ipoteză).
+- **Disc de 90 mm**, acoperit 80% (dreptunghiuri pe cerc): 50,9 cm². Limita anterioară, 24 de chipleturi pe 70 mm,
+  presupunea o acoperire de 97% și este deci prea optimistă; la 80% ar fi 19.
+- **VdoC-5 Clasic:** tot discul cu chipleturi CPU. **VdoC-5 Vibrant:** 8 module AI, 3 cm² pentru ZK și decodor, restul CPU.
+- Lucrul la 740 W; performanța este raportată la un procesor Venice (4,61 Xeon).
+
+- **H12a:** Clasic ajunge la 4x Venice la programe generale (varianta de bază).
+- **H12b:** Clasic ajunge la 4x Venice la platforme de date, pentru ambele capete ale intervalului Google (58% și 68%).
+- **H12c:** Vibrant are, pe rând, cel puțin debitul AI al lui VdoC-4 Max (7,40) și cel puțin 2x Venice la programe generale.
+- **H12d:** față de un succesor al lui Venice pe A14 (estimat la 1,15 x 1,2 = 1,38 Venice), Clasic este de cel puțin 2 ori
+  mai rapid la programe generale.
+
+Transparență: o explorare anterioară, fără blocuri reconfigurabile și cu 29 de chipleturi, dădea 2,2x la programe generale.
+
+## Rezultatul iterației a noua
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H12a, Clasic la programe generale | 4x Venice | 2,4x (2,6x cu reconfigurare optimistă) | respinsă |
+| H12b, Clasic la platforme de date | 4x la 58% și 68% | 4,8x și 6,1x | confirmată |
+| H12c, Vibrant: AI și programe generale, pe rând | 7,40 și 2x | 8,0 și 2,24x | confirmată |
+| H12d, Clasic față de succesorul lui Venice pe A14 | 2x | 1,74x | respinsă |
+
+- Explorare după rezultate: 4x la programe generale cere circa 1400 W, sau reconfigurare optimistă și o energie a
+  memoriei și comunicației redusă cu 70-80%.
+- H12b rămâne la 4,2x și fără blocurile reconfigurabile, deci nu depinde de ele.

@@ -1,0 +1,111 @@
+VdoC-4 este puternic la AI, dar are un singur chiplet CPU. Autorul a cerut un calcul clasic de
+\textbf{21 de ori mai rapid} în aceeași limită de 800\,W. Testăm ținta ca pe orice altă ipoteză și căutăm
+configurația care se apropie cel mai mult de ea.
+
+\subsection{Repere măsurate}
+
+Referința externă este un Xeon 6767P, cu 64 de nuclee și 350\,W, care obține 668 la
+SPECrate2017~int~\cite{spec2025xeon}. Chipletul CPU este calibrat pe EPYC~9996 \emph{Venice}, cu 8 chipleturi a
+câte 32 de nuclee și 600\,W. Două procesoare EPYC~9965 obțin 3190~\cite{spec2025epyc}, iar Venice este cu
+93\% mai rapid într-un test independent~\cite{toms2026venice}. Rezultă că un chiplet valorează 0,58 dintr-un Xeon
+întreg. Aria lui, estimată la 155\,mm$^2$~\cite{wccftech2026venice}, este cât a unui modul AI, deci îi poate lua locul.
+
+Prima calibrare a dat 722\,W pentru 8 chipleturi, peste toleranța de 15\% fixată dinainte, așa că am respins-o.
+Am redus puterea chipletului cu 13\%, până când modelul dă 600\,W la nivel de procesor, fără pierderile de
+conversie.
+
+\subsection{Ipoteze}
+
+Ediția \emph{Clasic} are 9 chipleturi CPU și niciun modul AI. Ediția \emph{Hibrid} are 4 module AI și 5
+chipleturi CPU. Toate lucrează la 740\,W.
+\begin{itemize}
+\item \textbf{H11a}: Clasic este de 21 de ori mai rapid decât un Xeon la programe generale;
+\item \textbf{H11b}: Clasic este de 21 de ori mai rapid decât partea CPU a lui VdoC-4 Max;
+\item \textbf{H11c}: cu acceleratoare dedicate, Clasic ajunge la 21 față de Xeon pentru platforme de date;
+\item \textbf{H11d}: pe Hibrid, mutarea puterii spre sarcina activă aduce cel puțin 25\% față de o împărțire
+fixă.
+\end{itemize}
+
+\subsection{Programe generale}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & & Siliciu & Debit & \multicolumn{2}{c}{Clasic față de} \\
+        \cmidrule(l){5-6}
+        Ediție & Nuclee & (cm$^2$) & AI & Xeon & Max \\
+        \midrule
+        \tabinput{results/v8_editii.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Edițiile la 740\,W, când lucrează o singură sarcină. Siliciul este doar cel al modulelor AI
+    și al chipleturilor CPU; QPU-ul și decodorul sunt oprite}
+    \label{tab:classic}
+\end{table}
+
+\textbf{H11a și H11b sunt respinse} (tabelul~\ref{tab:classic}). Clasic este de 5,2 ori mai rapid decât un Xeon
+și de 9 ori mai rapid decât partea CPU a lui Max. Nici umplerea discului nu ajunge: 24 de
+chipleturi, adică 768 de nuclee la tensiune mică, dau 7,3.
+
+Limita este fizică. Pentru 21 ar fi nevoie de cel puțin 37 de chipleturi la frecvență maximă și de circa
+2800\,W, sau de 64 de chipleturi și 2000\,W. Adaptarea poate muta puterea, dar nu poate micșora energia fiecărei
+instrucțiuni. Pe un procesor de serie, performanța pe watt a crescut de circa 1,6 ori de la EPYC~9965 la
+Venice; dacă ritmul s-ar păstra, 21 ar deveni posibil abia peste aproximativ trei generații.
+
+\subsection{Programe cu acceleratoare}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0, xmax=95, ymin=0, ymax=42,
+    xlabel={Timp preluat de acceleratoare (\%)}, ylabel={Accelerare față de Xeon},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.97)}, anchor=north west, draw=none, fill=none}]
+\addplot[blue!70!black, thick] table[x=acoperire, y=clasic, col sep=comma]
+    {results/v8_acoperire.csv}; \addlegendentry{Clasic}
+\addplot[green!50!black, thick, dashed] table[x=acoperire, y=limita, col sep=comma]
+    {results/v8_acoperire.csv}; \addlegendentry{limita discului}
+\addplot[red!80!black, thick, densely dotted] coordinates {(0,21) (95,21)}; \addlegendentry{ținta de 21}
+\end{axis}
+\end{tikzpicture}
+\caption{Accelerarea totală când o parte din program rulează pe circuite de 20 de ori mai rapide}
+\label{fig:coverage}
+\end{figure}
+
+În platformele de date de la Google, 58--68\% din ciclurile CPU sunt calcul specific sau taxe comune, precum
+compresia și serializarea; restul sunt taxe de sistem~\cite{gonzalez2023profiling}. Presupunem
+că circuite dedicate, cu 10\% din putere, execută toată această parte de 20 de ori mai repede.
+\textbf{H11c este respinsă}: accelerarea ajunge la 10,9--13,8.
+
+Figura~\ref{fig:coverage} arată condiția exactă: \textbf{21 se atinge când circa 81\% din timp este preluat de
+circuite dedicate}. Pentru dovezile ZK acest lucru este deja adevărat
+(secțiunea~\ref{sec:aizk}), dar pentru un program oarecare nu. Studiul Google mai arată că, fără eliminarea
+așteptărilor după rețea și discuri, nici acceleratoarele ideale nu depășesc un câștig de 1,4--2,2 ori.
+
+\subsection{Când merită adaptarea}
+
+\textbf{H11d este respinsă}: pe Hibrid, adaptarea aduce doar 6\%, pentru că toate unitățile active ajung la
+frecvența maximă înainte de a consuma cei 740\,W. Un cip se poate adapta numai dacă are mai mult
+siliciu decât poate alimenta simultan.
+
+De aici am construit, după aflarea rezultatului, ediția \emph{Universal}: 8 module AI și 9 chipleturi CPU, circa
+26\,cm$^2$ din cei 38 ai discului. Ea nu poate porni totul la maximum, dar mută bugetul spre ce lucrează. Când
+rulează doar AI are debitul lui Max, iar când rulează doar programe clasice este la fel de rapidă ca Clasic.
+\textbf{Față de o împărțire fixă a puterii, adaptarea aduce 57\%.} Aceasta este forma în care ideea de
+dispozitiv \emph{vibrant} are cel mai mare efect.
+
+\subsection{Limite}
+
+\begin{itemize}
+\item SPECrate măsoară multe programe independente. Un singur program cu un singur fir nu devine mai rapid.
+\item Raportul dintre Venice și EPYC~9965 provine din SPEC CPU 2026 și este aplicat la SPEC CPU 2017.
+\item Performanța este considerată proporțională cu frecvența și cu numărul de chipleturi; memoria nu
+limitează.
+\item Cele 24 de chipleturi ar acoperi 97\% din disc, ceea ce este optimist; la o acoperire de 80\% ar
+încăpea 19. Secțiunea~\ref{sec:vdoc5} folosește 80\%.
+\item Accelerarea de 20 de ori și puterea circuitelor dedicate sunt ipoteze.
+\item Ediția Universal este o explorare, nu o ipoteză fixată dinainte. Costul ei nu este calculat,
+iar chipleturile CPU sunt pe 2\,nm, deci mai scumpe.
+\end{itemize}

@@ -30,6 +30,12 @@ two chips would otherwise be needed.
 \item AI and ZK proofs fit together: proofs finish in 4.2\,s, with at most 8.5\% more AI delay (H10a
 confirmed). Cutting ZK before AI does not help (H10b rejected). Proofs paced to the deadline save 22\%
 (H10c confirmed), and an edition with 3 ZK chiplets pays off only for continuous proving (H10d confirmed).
+\item In classical computing, 9 CPU chiplets are 5.2 times faster than a 64-core Xeon. The 21-fold target is
+not met (H11a--H11c rejected); it requires about 81\% of the time to be taken over by dedicated circuits.
+\item Adaptation only pays off when the chip has more silicon than it can power: 6\% on Hybrid (H11d
+rejected), but 57\% on the exploratory Universal edition.
+\item For 2029, VdoC-5 would reach 4.8--6.1 times an EPYC Venice on data platforms (H12b confirmed), but 2.4 on
+general programs (H12a rejected). The rest of the way to 4 depends on the energy of moving data.
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -46,5 +52,5 @@ proof times and contention for memory bandwidth.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
-\item \textbf{Variants}: editions with more CPU cores, and variants for the \texttt{auto} and \texttt{edge} profiles.
+\item \textbf{Variants}: the cost of the Universal edition, and variants for the \texttt{auto} and \texttt{edge} profiles.
 \end{itemize}

@@ -1,0 +1,112 @@
+The editions in Section~\ref{sec:classic} use today's cores, so they barely exceed today's best processor: at 740\,W,
+Classic is 5.2 times faster than a 64-core Xeon and 2.2 times faster than an EPYC~9965, but only 1.1 times faster than
+an EPYC~9996 \emph{Venice}. The author proposes a harder target for 2029: \textbf{4 times a Venice}, still within
+800\,W. VdoC-5 combines all the levers available by then.
+
+\subsection{What Changes}
+
+\begin{itemize}
+\item \textbf{The A14 process}, announced for 2028: up to 30\% lower power at the same speed and 20\% higher
+density~\cite{toms2025a14}. We apply the reduction to cores and AI tiles, not to memory and communication.
+\item \textbf{Reconfigurable blocks} next to the cores, which take over the loops of ordinary programs. For irregular
+SPECint programs, a simulation study gained 1.25 times in speed and 1.5 times in efficiency on a large core, and 1.6
+times in both on a small core~\cite{nowatzki2016exocore}. The first pair is our base case, the second our
+optimistic case. We assume 25\% more area.
+\item \textbf{A 90\,mm disc}, 80\% covered, which gives 51\,cm$^2$ of silicon.
+\end{itemize}
+
+The \emph{Classic} edition fills the disc with 31 CPU chiplets, or 992 cores. The \emph{Vibrant} edition has 8 AI tiles
+and 23 CPU chiplets and moves power to the active workload.
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+\item \textbf{H12a}: Classic reaches 4 times Venice on general programs;
+\item \textbf{H12b}: Classic reaches 4 times Venice on data platforms, with dedicated circuits;
+\item \textbf{H12c}: Vibrant delivers, in turn, at least the AI throughput of VdoC-4 Max and twice the classical
+performance of Venice;
+\item \textbf{H12d}: Classic is at least twice as fast as a successor of Venice on A14, estimated at 1.38 Venice.
+\end{itemize}
+
+\subsection{Results}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{2.8pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Step & Chip. & Freq. & General & Data \\
+        \midrule
+        \tabinput{results/en/v9_pasi.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{The path to VdoC-5 Classic at 740\,W, relative to an EPYC~9996. Steps are cumulative. The Data column
+    assumes that 58--68\% of the time moves to circuits that are 20 times faster}
+    \label{tab:vdoc5}
+\end{table}
+
+\textbf{H12a is rejected}: on general programs, VdoC-5 reaches 2.4 (Table~\ref{tab:vdoc5}). \textbf{H12b is
+confirmed}: on data platforms it reaches 4.8--6.1. The threshold is passed even without the reconfigurable blocks, at
+4.2--5.3.
+
+\textbf{H12c is confirmed.} Vibrant has an AI throughput of 8.0, against 7.4 for Max, or a classical performance of 2.2
+times Venice. Compared with an equal, fixed power split, adaptation gains 42\% on AI and 85\% on classical programs.
+
+\textbf{H12d is rejected}: against a processor of the same generation, the advantage of Classic is 1.7 times. Part of
+the gain comes from the manufacturing process, which everyone will have.
+
+\subsection{What Is Missing to Reach 4}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0.2, xmax=1, ymin=2, ymax=4.6, x dir=reverse,
+    xlabel={Memory and communication energy (1 = today)}, ylabel={Relative to Venice},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=energie_comunicatie, y=baza, col sep=comma]
+    {results/v9_comunicatie.csv}; \addlegendentry{base}
+\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
+    table[x=energie_comunicatie, y=optimist, col sep=comma]
+    {results/v9_comunicatie.csv}; \addlegendentry{optimistic}
+\addplot[red!80!black, thick, densely dotted] coordinates {(0.2,4) (1,4)}; \addlegendentry{target of 4}
+\end{axis}
+\end{tikzpicture}
+\caption{General programs on VdoC-5 Classic at 740\,W}
+\label{fig:comm5}
+\end{figure}
+
+Once the cores are efficient, the limit is moving data. Figure~\ref{fig:comm5} shows that the target of 4 on general
+programs needs two things at once: reconfiguration at the optimistic level, and memory and communication energy
+70--80\% lower. Without them it would take about 1400\,W. \textbf{This is the research direction we propose for 2029}:
+the communication and memory layers, not more cores.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{General} & \multicolumn{2}{c}{Data (58\%)} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        Parameter & pess. & opt. & pess. & opt. \\
+        \midrule
+        \tabinput{results/en/v9_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Sensitivity of VdoC-5 Classic, changing one parameter at a time: A14 power (0.8; 0.65), block speed (1.1;
+    1.6), efficiency (1.2; 1.8) and area (1.5; 1.1), communication energy (1.3; 0.5), disc (70; 110\,mm)}
+    \label{tab:sens5}
+\end{table}
+
+The conclusions do not hinge on a single parameter (Table~\ref{tab:sens5}): none of the variations takes general
+programs to 4, and none brings data platforms below 4.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item The A14 figures are the manufacturer's promises, and the successor of Venice is an estimate.
+\item The study on reconfigurable blocks has errors of up to 15\% and starts from older cores; the gain on a Zen~6c core
+may be smaller.
+\item Data platforms exclude waiting for network and disks, which can cancel much of the gain.
+\item Classic's cores run at half their frequency: the gain appears only with many parallel tasks.
+\item Cost and memory bandwidth for almost 1000 cores are not modelled.
+\end{itemize}
