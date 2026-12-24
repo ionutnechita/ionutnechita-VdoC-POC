@@ -3,52 +3,24 @@ quantum, modular, molecular and blockchain functions, and evaluated it with a
 reproducible simulator. The main conclusions are:
 
 \begin{enumerate}
-\item The 800\,W limit can be held in the model, but only with a hardware limiter; a
-1\,ms software loop is not enough.
-\item Tuning cooling and voltage margin alone does not justify the added
-complexity (H1 rejected).
-\item Performance comes from changing compute and memory. VdoC-3 sustains 1.93 times the
-AI throughput at 800\,W (1.82 at the 740\,W held by the limiter), with twice the AI silicon (H3 confirmed), and saves 28--32\%
-energy on the target workloads (H2 partially confirmed).
-\item Longevity comes mainly from rotating work between tiles. VdoC-3 keeps over 99\% of its
-throughput after 10 years at about half load (H4 confirmed).
-\item On real inference traces VdoC-3 saves 23\% (H5 rejected), but greatly reduces delay at
-peaks.
-\item Economically, VdoC-3 only pays off at high load: cost per throughput falls by 21.7\% (H6b
-confirmed), but at low load payback takes 15.5 years (H6a rejected).
-\item A new OECT raises timely leak detection from 48.7\% to 98.1\% (H7a and H7b confirmed), but
-loses its effect in about two weeks, and a simple electrode does just as well.
-\item A direct link to the QPU brings only 4--6\% with current technology; the advantage appears only
-if decoding falls to a few microseconds.
-\item The AI tiles can decode quantum errors in real time (H8a--H8c confirmed, with assumed
-efficiency), but a dedicated chiplet would do the same with about 14\,W instead of 463\,W.
-\item VdoC-4 Max combines these changes: compared with a baseline with the same gating of the quantum layer, it saves 31--35\% on
-\texttt{ai} and \texttt{mixed} and 26--27\% on the real traces, and keeps 99.5\% of VdoC-3's throughput with the decoder on (H9a--H9c confirmed).
-Meeting the threshold on real traces depends on low idle power in layers 2 and 3.
-\item The Eco edition cuts total cost by only 5.4\% (H9d rejected). Max becomes cheaper only when
-two chips would otherwise be needed.
-\item AI and ZK proofs fit together: proofs finish in 4.2\,s, with at most 8.5\% more AI delay (H10a
-confirmed). Cutting ZK before AI does not help (H10b rejected). Proofs paced to the deadline save 22\%
-(H10c confirmed), and an edition with 3 ZK chiplets pays off only for continuous proving (H10d confirmed).
-\item In classical computing, 9 CPU chiplets are 4.6 times faster than a 64-core Xeon. The 21-fold target is
-not met (H11a--H11c rejected); it requires about 83\% of the time to be taken over by dedicated circuits.
-\item Adaptation only pays off when the chip has more silicon than it can power: 6\% on Hybrid (H11d
-rejected), but 57\% on the exploratory Universal edition.
-\item For 2029, VdoC-5 would reach 4.8--6.1 times an EPYC Venice on data platforms (H12b confirmed) and 2.4 on
-general programs (H12a rejected), if memory were unlimited.
-\item 3D memory is what VdoC-5 depends on. With it, general programs reach 3.2 times a Venice (H13c rejected) and data
-platforms 6.2--7.7; with external memory they stay at 2.1 and 3.5--4.0. The DRAM stays below 85\,°C (H13d confirmed),
-and AI and classical programs can run together (H13e confirmed).
-\item VdoC-5 costs 2.5 times more to manufacture per performance than Venice (H14a rejected). Total 5-year cost is still
-43\% lower at a markup of 3 (H14b confirmed), but 57\% higher at Venice's markup (H14c rejected). Design is paid back after about 34,000 chips.
-\item At 740\,W held continuously, VdoC-5 keeps 99.9\% of its performance after 10 years (H16d confirmed), but VdoC-4 Max only
-89.9\% (H16c rejected). With 10 AI tiles instead of 8, all active, 98.0\% is left, initial throughput reaches 1.97 times the baseline, and cost
-per throughput falls by 7.5\% compared with Max at 650\,W (H17a--H17d confirmed).
-\item On the real traces, Max with 10 tiles saves 26.5--31.3\% over the baseline (H18a and H18b confirmed), but it is no better value than Max
-with 8 under variable load (H18c and H18d rejected). We choose Eco up to 60\% load, Max with 8 tiles between 80 and 120\%, and Max with 10 for
-continuous operation at the limit.
-\item The power limiter fits in 727 LUTs on an FPGA and holds the cap in simulation, even if the load draws 50\% above the
-command (H15b--H15f confirmed). The condition is a sensor with at most 4\,\textmu s of delay.
+\item \textbf{The limit.} The 800\,W can be held in the model only with a hardware limiter; a 1\,ms software loop is not enough. Its
+circuit fits in 727 LUTs on an FPGA and holds the cap in simulation even if the load draws 50\% above the command. The condition is a sensor
+with at most 4\,\textmu s of delay.
+\item \textbf{AI performance} comes from changing compute and memory. Tuning cooling and voltage margin alone does not justify its
+complexity (H1 rejected). VdoC-4 Max sustains 1.82 times the baseline throughput at 740\,W, with twice the AI silicon, and saves 26--27\% on the
+real traces, provided that layers 2 and 3 use little power when idle.
+\item \textbf{The choice of edition} depends on load: Eco up to 60\%, Max with 8 tiles between 80 and 120\%, Max with 10 for continuous operation
+at the limit. At low load the extra silicon does not pay for itself (H6a rejected).
+\item \textbf{Longevity} comes mainly from spreading wear and from spares. At 740\,W continuous, after 10 years 89.9\% of throughput is left for Max with 8
+tiles (H16c rejected), 98.0\% for the one with 10, and 99.9\% for VdoC-5.
+\item \textbf{The new layers} have smaller roles than in the initial idea. A new OECT raises timely leak detection from 48.7\% to 98.1\%, but
+loses its effect in about two weeks, and a simple electrode does just as well. A direct link to the QPU brings only 4--6\%, and decoding needs a
+dedicated chiplet, with 14\,W instead of 463\,W on AI tiles. ZK proofs fit next to AI, with at most 8.5\% more AI delay.
+\item \textbf{Classical computing} misses the initial targets: 9 CPU chiplets are 4.6 times faster than a 64-core Xeon, not 21 times. For
+2029, VdoC-5 with 3D memory reaches 3.2 times an EPYC Venice on general programs, not 4, and 6.2--7.7 times on data platforms with dedicated
+circuits. With external memory it stays at 2.1 and 3.5--4.0. Adaptation gains much, 57\% on the exploratory Universal edition, only when the chip has more silicon than it can power.
+\item \textbf{The cost of VdoC-5} is 2.5 times higher than Venice's to manufacture, per performance. Total 5-year cost is 43\% lower at a markup of 3, but
+57\% higher at Venice's markup. Design is paid back after about 34,000 chips.
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything

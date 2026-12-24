@@ -98,28 +98,8 @@ The ratio of 1.82 requires 740\,W to be held continuously, although the \texttt{
 for only 10\,s. In a calculation added later, Max reaches 1.65 if continuous power is 650\,W, and 1.50 at the nominal
 500\,W. Section~\ref{sec:continuous} checks continuous operation.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Component (W) & VdoC-3 & VdoC-4 Max \\
-        \midrule
-        \tabinput{results/en/v6_buget.tex}
-        \midrule
-        \textbf{Total} & \textbf{800} & \textbf{800} \\
-        \bottomrule
-    \end{tabular}
-    \caption{Simulated power per layer at maximum AI throughput, with CPU and ZK at 30\% and the
-    decoder on for VdoC-4}
-    \label{tab:v4budget}
-\end{table}
-
-Table~\ref{tab:v4budget} shows where the power goes. The decoder takes 9\,W more, of which 4\,W come
-from layer 2 and the rest from compute. Compared with the design budget in Table~\ref{tab:budget},
-the interconnect and the base exceed their allocation by 12 and 8\,W, because 8 tiles generate more
-traffic. The difference is covered by layer 4, which is lightly loaded here. An operator running AI
-and ZK proofs at full load at the same time would get somewhat less AI throughput
-(Section~\ref{sec:aizk}).
+Table~\ref{tab:v4budget} shows where the power goes. The decoder takes 9\,W more, of which 4\,W come from layer 2 and the rest from
+compute. The interconnect and the base exceed the design budget by 12 and 8\,W, covered by layer 4, which is lightly loaded here.
 
 \subsection{Eco or Max?}
 
@@ -128,54 +108,13 @@ valves. The \$400 of equipment from Section~\ref{sec:realworld} is split, as an 
 \$200, \$100 and \$100. At 40\% load the simplest edition wins: 4 tiles and no extra equipment.
 \emph{Eco} keeps only work pooling, block gating and near-threshold voltage.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrr@{}}
-        \toprule
-        Quantity & E* & Eco & Max \\
-        \midrule
-        \tabinput{results/en/v6_cost.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Cost at equal load (\texttt{conv}, 40\%). The decoder, optional for all, is not
-    included}
-    \label{tab:v4cost}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmin=15, xmax=105, ymin=3000, ymax=9200,
-    xlabel={Mean load (\% of E's capacity)}, ylabel={5-year cost (\$)},
-    font=\footnotesize, grid=major, grid style={gray!20}, scaled y ticks=false,
-    yticklabel style={/pgf/number format/set thousands separator={}},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
-    table[x=sarcina, y=e, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{E*}
-\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
-    table[x=sarcina, y=eco, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Eco}
-\addplot[blue!70!black, dashed, thick, mark=triangle*, mark size=1.6pt, mark options={solid}]
-    table[x=sarcina, y=max, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Max}
-\end{axis}
-\end{tikzpicture}
-\caption{Cost of a single chip over 5 years on the \texttt{conv} trace. At 80\% and 100\%, E* and Eco
-no longer keep up}
-\label{fig:v4cost}
-\end{figure}
-
 \textbf{H9d is rejected}: Eco costs 5.4\% less than E*, not 10\% (Table~\ref{tab:v4cost}). The gain
 stays positive, between 3.7 and 6.9\%, when we vary the markup, energy price and defect density. It does not
 include the design cost of power gating, however.
 
-Max is not cheaper as a direct replacement for a single E* (Figure~\ref{fig:v4cost}). At 80\% load,
-however, a chip with 4 tiles has a mean delay of 683\,ms, against 4\,ms for Max. If the load is split across two Eco chips,
-the cost reaches \$9142, against \$7735 for a single Max, making Max 15\% cheaper. The choice is
-simple:
-\begin{itemize}
-\item \textbf{Eco} for light loads, as long as 4 tiles are enough;
-\item \textbf{Max} when two smaller chips would be needed, or when response time at peaks matters.
-\end{itemize}
-Section~\ref{sec:editions} adds an edition with 10 tiles and gives the load thresholds.
+Max is not cheaper as a direct replacement for a single E*. At 80\% load, however, a chip with 4 tiles has a mean delay of 683\,ms,
+against 4\,ms for Max. Two Eco chips would cost \$9142 and a single Max \$7735, or 15\% less. Section~\ref{sec:editions} adds an edition
+with 10 tiles and gives the load thresholds for each.
 
 \subsection{Longevity}
 

@@ -78,30 +78,9 @@ maximum frequency. Max is therefore much more durable than E, but it does not re
 
 \subsection{Is 740\,W Worth It?}
 
-\begin{table}[t]
-    \centering\small
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        & \multicolumn{3}{c}{\$ per unit, 5 years} & Cooling \\
-        \cmidrule(lr){2-4}
-        Configuration & 500\,W & 650\,W & 740\,W & max. (\$) \\
-        \midrule
-        \tabinput{results/en/v13_cost.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Cost per unit of AI throughput, or per Venice, at continuous power. The last column shows how much the extra
-    cooling at 740\,W may cost before the advantage over 500\,W is lost}
-    \label{tab:contcost}
-\end{table}
-
 For VdoC-5, 740\,W is the clear choice (Table~\ref{tab:contcost}): the silicon is expensive, so it should be used fully. For Max, the
-cost difference between 650 and 740\,W is 1--4\%. We therefore propose:
-\begin{itemize}
-\item \textbf{VdoC-5}: 740\,W continuous;
-\item \textbf{Max, 5 years}: 740\,W continuous, with 98.1\% of throughput retained;
-\item \textbf{Max with 8 tiles, 10 years}: 650\,W continuous, or 1.65 times the baseline throughput.
-\end{itemize}
+cost difference between 650 and 740\,W is 1--4\%. A Max with 8 tiles can therefore run at 740\,W for 5 years, with 98.1\% of its
+throughput retained, or at 650\,W for 10 years.
 
 \subsection{Spare AI Tiles}
 
@@ -137,7 +116,7 @@ being off. The hypotheses, fixed before running, are:
 
 The estimated price grows by 12\%, from \$4433 to \$4978 with every tile working at delivery. Cost per throughput nevertheless falls by 7.5\%
 compared with Max at 650\,W. The silicon covers 47\% of the 70\,mm disc. \textbf{For continuous load we therefore propose an edition with 10
-tiles, all active.} It replaces the 650\,W recommendation. The choice still depends on load, as the next section shows.
+tiles, all active.} The choice still depends on load, as the next section shows.
 Even 10 tiles do not save the variant with water at 45\,°C: 29\% is left after 10 years.
 
 \subsection{Which Edition Fits?}

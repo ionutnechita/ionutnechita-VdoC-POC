@@ -64,22 +64,6 @@ practically stop a single chiplet. We therefore keep the original order: AI, ZK,
 
 \subsection{Pacing Proofs to the Deadline}
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}rrrrr@{}}
-        \toprule
-        Work (s) & Latency (s) & \multicolumn{2}{c}{Energy (J)} & Saving \\
-        \cmidrule(lr){3-4}
-        at $f=1$ & fast & fast & paced & (\%) \\
-        \midrule
-        \tabinput{results/en/v7_dimensiune.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Extra energy per proof on \texttt{conv}, for proofs of different sizes. Paced proofs always
-    have a latency of 9\,s}
-    \label{tab:pace}
-\end{table}
-
 A proof ready in 4\,s is worth no more than one ready in 9\,s if the deadline is 10\,s. The controller
 can therefore work at a lower frequency and voltage. \textbf{H10c is confirmed}: energy falls from 212 to
 165\,J, or 22.3\%.
@@ -103,23 +87,6 @@ work fills at most about 60\% of the deadline.
     on. The last row is for continuous proving}
     \label{tab:zkedition}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=49, ymin=5, ymax=7.8,
-    xlabel={Proofs per minute}, ylabel={AI throughput}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
-\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
-    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_max.csv}; \addlegendentry{Max (8+1)}
-\addplot[orange!90!black, thick, mark=square*, mark size=1.4pt]
-    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_zk.csv}; \addlegendentry{ZK (7+3)}
-\end{axis}
-\end{tikzpicture}
-\caption{Sustained AI throughput at 740\,W against the number of proofs generated at the same time}
-\label{fig:frontier}
-\end{figure}
 
 One AI tile takes almost the same area as two ZK chiplets. The \emph{ZK} edition makes this swap
 (Table~\ref{tab:zkedition}, Figure~\ref{fig:frontier}). \textbf{H10d is confirmed}: it keeps 83.5\% of Max's

@@ -98,28 +98,8 @@ Raportul de 1,82 cere ca 740\,W să poată fi ținuți continuu, deși profilul 
 Într-un calcul adăugat ulterior, Max ajunge la 1,65 dacă puterea continuă este de 650\,W și la 1,50 la cei 500\,W
 nominali. Secțiunea~\ref{sec:continuous} verifică regimul continuu.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Componentă (W) & VdoC-3 & VdoC-4 Max \\
-        \midrule
-        \tabinput{results/v6_buget.tex}
-        \midrule
-        \textbf{Total} & \textbf{800} & \textbf{800} \\
-        \bottomrule
-    \end{tabular}
-    \caption{Puterea simulată pe straturi la debit AI maxim, cu CPU și ZK la 30\% și decodorul
-    pornit la VdoC-4}
-    \label{tab:v4budget}
-\end{table}
-
-Tabelul~\ref{tab:v4budget} arată unde ajunge puterea. Decodorul ocupă 9\,W în plus, dintre care 4\,W vin
-de la stratul 2, iar restul de la calcul. Față de bugetul de proiectare din tabelul~\ref{tab:budget},
-interconectarea și baza depășesc alocarea cu 12, respectiv 8\,W, pentru că 8 module produc mai mult
-trafic. Diferența este acoperită de stratul 4, puțin încărcat aici. Un operator care rulează
-simultan AI și dovezi ZK la maximum ar avea un debit AI ceva mai mic
-(secțiunea~\ref{sec:aizk}).
+Tabelul~\ref{tab:v4budget} arată unde ajunge puterea. Decodorul ocupă 9\,W în plus, dintre care 4\,W vin de la stratul 2, iar restul de la
+calcul. Interconectarea și baza depășesc bugetul de proiectare cu 12, respectiv 8\,W, acoperiți de stratul 4, puțin încărcat aici.
 
 \subsection{Eco sau Max?}
 
@@ -128,56 +108,14 @@ Cei 400\,\$ de echipare din secțiunea~\ref{sec:realworld} sunt împărțiți, c
 100\,\$. La 40\% sarcină câștigă cea mai simplă ediție: 4 module, fără nicio echipare suplimentară.
 \emph{Eco} păstrează doar mutarea sarcinii, oprirea blocurilor și tensiunea aproape de prag.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrr@{}}
-        \toprule
-        Mărime & E* & Eco & Max \\
-        \midrule
-        \tabinput{results/v6_cost.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Costul la aceeași sarcină (\texttt{conv}, 40\%). Decodorul, opțional la toate, nu este
-    inclus}
-    \label{tab:v4cost}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmin=15, xmax=105, ymin=3000, ymax=9200,
-    xlabel={Sarcina medie (\% din capacitatea lui E)}, ylabel={Cost pe 5 ani (\$)},
-    font=\footnotesize, grid=major, grid style={gray!20}, scaled y ticks=false,
-    yticklabel style={/pgf/number format/set thousands separator={}},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
-    table[x=sarcina, y=e, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{E*}
-\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
-    table[x=sarcina, y=eco, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Eco}
-\addplot[blue!70!black, dashed, thick, mark=triangle*, mark size=1.6pt, mark options={solid}]
-    table[x=sarcina, y=max, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Max}
-\end{axis}
-\end{tikzpicture}
-\caption{Costul unui singur cip pe 5 ani, pe urma \texttt{conv}. La 80\% și 100\%, E* și Eco nu mai
-țin pasul}
-\label{fig:v4cost}
-\end{figure}
-
 \textbf{H9d este respinsă}: Eco costă cu 5,4\% mai puțin decât E*, nu cu 10\%
 (tabelul~\ref{tab:v4cost}). Câștigul rămâne pozitiv, între 3,7 și 6,9\%, când variem adaosul comercial,
 prețul energiei și defectele. El nu include însă costul de proiectare al
 opririi alimentării.
 
-Max nu este mai ieftin ca înlocuitor direct al unui singur E* (figura~\ref{fig:v4cost}). La 80\% sarcină, însă, un cip
-cu 4 module are o întârziere medie de 683\,ms, față de 4\,ms la Max. Dacă sarcina se împarte
-pe două cipuri Eco, costul ajunge la 9142\,\$, față de 7735\,\$ pentru un singur Max, adică
-Max este cu 15\% mai ieftin. Regula de alegere este simplă:
-\begin{itemize}
-\item \textbf{Eco} pentru sarcini mici, cât timp 4 module ajung;
-\item \textbf{Max} când ar fi nevoie de două cipuri mai mici sau când contează timpul de
-răspuns la vârfuri.
-\end{itemize}
-Secțiunea~\ref{sec:editions} adaugă o ediție cu 10 module și dă pragurile de sarcină.
+Max nu este mai ieftin ca înlocuitor direct al unui singur E*. La 80\% sarcină, însă, un cip cu 4 module are o întârziere medie de
+683\,ms, față de 4\,ms la Max. Două cipuri Eco ar costa 9142\,\$, iar un singur Max 7735\,\$, adică cu 15\% mai puțin.
+Secțiunea~\ref{sec:editions} adaugă o ediție cu 10 module și dă pragurile de sarcină pentru fiecare.
 
 \subsection{Longevitate}
 

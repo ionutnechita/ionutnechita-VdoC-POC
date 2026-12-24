@@ -58,17 +58,3 @@ Load steps are too fast for the 5\,ms step, so the limiter has a separate model 
 deliberately above the limit. We compare four variants: no limiter, a 1\,ms software loop,
 a reactive hardware limiter, and a reactive limiter with a ramp of at most
 20\,W/\textmu s. The limiter acts from 740\,W, which leaves a 60\,W reserve.
-
-\subsection{Usage Example}
-
-\begin{lstlisting}[caption={Comparing the policies (\texttt{mixt} is the \texttt{mixed} workload)}, label={lst:demo}]
-from sim.model import *
-
-trace = make_workload("mixt", 60, 0.005, 0)
-profile = PROFILES["edge"]      # 300 W limit
-
-for policy in POLICIES:
-    r = simulate(policy, profile, trace, 0.005)
-    print(policy.name, r["j_per_work"],
-          r["peak_w"], r["tmax_c"])
-\end{lstlisting}

@@ -18,26 +18,8 @@ arrival times and token counts, not power. We assume that a generated token cost
 as 8 input tokens and takes 30\,ms, then scale the hourly mean to a fraction of E's capacity.
 The reference receives work split perfectly evenly between its tiles, which favours it.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.2cm, xmin=0, xmax=57, ymin=0,
-    ymax=14, xlabel={Minutes}, ylabel={Demand / mean}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
-\addplot[orange!90!black] table[x=min, y=cerere, col sep=comma]
-    {results/v3_cerere_code.csv}; \addlegendentry{\texttt{code}}
-\addplot[blue!70!black, thick] table[x=min, y=cerere, col sep=comma]
-    {results/v3_cerere_conv.csv}; \addlegendentry{\texttt{conv}}
-\end{axis}
-\end{tikzpicture}
-\caption{Real demand, averaged over 10\,s, relative to the trace mean}
-\label{fig:traces}
-\end{figure}
-
-The two services look very different (Figure~\ref{fig:traces}): \texttt{conv} varies smoothly,
-while \texttt{code} alternates long pauses with peaks 13 times above the mean. We simulate 12
-evenly spaced windows of 60\,s.
+The \texttt{conv} service varies smoothly, while \texttt{code} alternates long pauses with peaks 13 times above the mean
+(Figure~\ref{fig:traces}). We simulate 12 evenly spaced windows of 60\,s.
 
 \begin{table*}[t]
     \centering\small
@@ -70,32 +52,12 @@ brings more through response time than through energy.
 \subsection{Modularity and Failures}
 \label{sec:modular}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=8, ymin=0,
-    ymax=105, xlabel={Failed AI tiles}, ylabel={Throughput (\%)}, font=\footnotesize,
-    grid=major, grid style={gray!20}, legend style={draw=none}]
-\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
-    table[x=defecte, y=debit, col sep=comma]
-    {results/v3_degradare_e.csv}; \addlegendentry{E}
-\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
-    table[x=defecte, y=debit, col sep=comma]
-    {results/v3_degradare_vdoc-3.csv}; \addlegendentry{VdoC-3}
-\end{axis}
-\end{tikzpicture}
-\caption{Sustained throughput at 800\,W after tile failures, relative to the intact chip}
-\label{fig:degrade}
-\end{figure}
-
 Figure~\ref{fig:degrade} shows the throughput left after failures. E loses 25\% with each tile.
 VdoC-3 loses only 9\% at the first failure, because the power it frees lets the other 7 tiles
 rise to maximum frequency. With 4 of its 8 tiles failed, VdoC-3 still matches an intact E.
 
-Tiles cannot be swapped individually after bonding, so modularity does not mean field repair.
-It helps in three ways: small dies yield better, assembly defects can be tolerated, and
-one family of chiplets can cover several profiles. Only the molecular cartridge and the
-cooling parts are meant to be replaceable.
+Tiles cannot be swapped individually after bonding. Modularity helps in other ways: small dies yield better, assembly defects can be
+tolerated, and one family of chiplets covers several profiles.
 
 \subsection{Yield and Cost}
 
@@ -142,42 +104,14 @@ by 21.7\%.
 VdoC-3 is therefore not justified economically as a replacement for a lightly loaded chip. It
 is justified where high, continuous throughput is needed under a fixed power limit.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        & \multicolumn{2}{c}{Payback (years)} & \multicolumn{2}{c}{Throughput gain (\%)} \\
-        \cmidrule(lr){2-3}\cmidrule(l){4-5}
-        Parameter & low & high & low & high \\
-        \midrule
-        \tabinput{results/en/v3_cost_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Cost sensitivity; the gain is the reduction in cost per throughput. Low/high
-    values: \texttt{d0} 0.05/0.2; \texttt{bond\_yield} 0.97/0.998; \texttt{extra\_usd} 200/1000;
-    \texttt{markup} 1.5/5; \texttt{kwh\_usd} 0.1/0.3; \texttt{ai\_cm2} 1/2.5}
-    \label{tab:costsens}
-\end{table}
-
 The rejection of H6a is robust: no variant in Table~\ref{tab:costsens} brings payback below
 7.7 years. H6b is more fragile. It misses the threshold if 3D memory, analog circuits and
 valves cost \$1000 instead of \$400 (10.8\%), or if all technical assumptions are unfavourable
 (8.3\%).
 
-\subsection{Three Usage Examples}
-
-\textbf{Conversation service.} A VdoC-3 chip serving the \texttt{conv} trace at 40\% of E's
-capacity draws 187\,W on average instead of 243\,W, or about 490\,kWh less per year, excluding
-facility cooling. The 800\,W limit remains a reserve for peaks.
-
-\textbf{Vehicle.} The \texttt{auto} profile lowers the limit to 600\,W and assumes
-45\,\textdegree C ambient. VdoC-3 saves 24.2\% on \texttt{mixed} and sustains 1.52 times the
-throughput. Graceful degradation matters most here: a failed tile does not stop the function.
-Automotive safety certification is not covered.
-
-\textbf{ZK proofs.} On the \texttt{zk} workload the saving is only 14.9\%, because the AI tiles
-are almost idle. For an operator that only generates proofs, a ZK chiplet in place of some AI
-tiles would be a better choice, and modularity allows that variant.
+\textbf{Example: vehicle.} The \texttt{auto} profile lowers the limit to 600\,W and assumes 45\,\textdegree C ambient. VdoC-3 saves
+24.2\% on \texttt{mixed} and sustains 1.52 times the throughput, and a failed tile does not stop the function. Automotive safety
+certification is not covered.
 
 \subsection{Limitations of the Analysis}
 

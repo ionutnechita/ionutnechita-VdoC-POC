@@ -72,19 +72,6 @@ VdoC-3 ar deservi circa 1520 de qubiți logici, iar 99,9\% din ferestre se termi
 Calitatea qubiților fizici contează însă mult: la $p = 1\%$ capacitatea scade la 674, iar un singur fir
 nu mai ține pasul.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lr@{}}
-        \toprule
-        Ipoteză schimbată & Qubiți logici \\
-        \midrule
-        \tabinput{results/v5_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Capacitatea la $d = 25$, $p = 0{,}5\%$, în funcție de eficiența presupusă a modulelor AI}
-    \label{tab:decsens}
-\end{table}
-
 H8b depinde direct de eficiența presupusă (tabelul~\ref{tab:decsens}). La o utilizare de 1\%,
 posibilă pentru cod foarte neregulat, capacitatea scade la 304 și ipoteza nu ar mai fi
 confirmată.
@@ -121,14 +108,9 @@ de viitor.
 
 \subsection{Consecința pentru arhitectură}
 
-Propunem un \textbf{chiplet decodor} dedicat în stratul 3. Pentru 880 de qubiți logici ar avea
-nevoie de 14\,W, plus 5\,W pentru legătură, deci mai mult decât cei 10\,W alocați. Sunt două variante:
-\begin{itemize}
-\item în bugetul actual, cu 5\,W pentru decodare, circa 310 qubiți logici;
-\item cu încă 9\,W din rezerva de 45\,W, toți cei 880.
-\end{itemize}
-VdoC-4 alege a doua variantă (secțiunea~\ref{sec:vdoc4}). Modulele AI rămân libere pentru sarcina lor și pot prelua decodarea neuronală
-la distanțe mici.
+Propunem un \textbf{chiplet decodor} dedicat în stratul 3. Pentru 880 de qubiți logici are nevoie de 14\,W, plus 5\,W pentru legătură,
+deci de 9\,W din rezervă peste cei 10\,W alocați; în bugetul actual ar încăpea circa 310. VdoC-4 alege varianta completă
+(secțiunea~\ref{sec:vdoc4}), iar modulele AI rămân libere pentru sarcina lor.
 
 \subsection{Limite}
 

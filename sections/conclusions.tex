@@ -3,53 +3,26 @@ cuantic, modular, molecular și blockchain, și l-am evaluat cu un simulator
 reproductibil. Concluziile principale sunt:
 
 \begin{enumerate}
-\item Plafonul de 800\,W poate fi respectat în model, dar numai cu un limitator
-hardware; o buclă software de 1\,ms nu ajunge.
-\item Reglarea răcirii și a marjei de tensiune, singură, nu justifică
-complexitatea adăugată (H1 respinsă).
-\item Performanța vine din schimbarea calculului și a memoriei. VdoC-3 susține
-un debit AI de 1,93 ori mai mare la 800\,W (1,82 la cei 740\,W ținuți de limitator), cu siliciu AI dublu (H3 confirmată) și putere ținută continuu, și
-economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
-\item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
-peste 99\% din debit după 10 ani la circa jumătate de sarcină (H4 confirmată).
-\item Pe urme reale de inferență, VdoC-3 economisește 23\% (H5 respinsă), dar reduce mult
-întârzierea la vârfuri.
-\item Economic, VdoC-3 merită doar la încărcare mare: costul pe debit scade cu 21,7\% (H6b
-confirmată), dar la sarcină mică amortizarea durează 15,5 ani (H6a respinsă).
-\item Un OECT nou ridică detectarea la timp a scurgerilor de la 48,7\% la 98,1\% (H7a și H7b
-confirmate), dar își pierde efectul în circa două săptămâni, iar un electrod simplu face la fel de bine.
-\item Legătura directă cu QPU-ul aduce doar 4--6\% cu tehnologia actuală; avantajul apare
-numai dacă decodarea coboară la câteva microsecunde.
-\item Modulele AI pot decoda erorile cuantice în timp real (H8a--H8c confirmate, cu eficiență
-presupusă), dar un chiplet dedicat ar face același lucru cu circa 14\,W în loc de 463\,W.
-\item VdoC-4 Max unește aceste schimbări: față de o referință cu aceeași oprire a stratului cuantic, economisește 31--35\% pe
-\texttt{ai} și \texttt{mixt} și 26--27\% pe urmele reale și păstrează 99,5\% din debitul lui VdoC-3 cu decodorul pornit (H9a--H9c confirmate). Pragul pe urme
-reale depinde de un consum mic în repaus al straturilor 2 și 3.
-\item Ediția Eco reduce costul total cu numai 5,4\% (H9d respinsă). Max devine mai ieftin abia când
-altfel ar fi nevoie de două cipuri.
-\item AI și dovezile ZK încap împreună: dovezile se termină în 4,2\,s, cu cel mult 8,5\% întârziere AI în plus (H10a
-confirmată). Reducerea ZK înaintea AI nu ajută (H10b respinsă). Dovezile executate în ritmul termenului
-economisesc 22\% (H10c confirmată), iar o ediție cu 3 chipleturi ZK merită doar la dovezi continue (H10d confirmată).
-\item La calcul clasic, 9 chipleturi CPU sunt de 4,6 ori mai rapide decât un Xeon cu 64 de nuclee. Ținta de 21 de ori nu
-este atinsă (H11a--H11c respinse); ea cere ca circa 83\% din timp să fie preluat de circuite dedicate.
-\item Adaptarea merită doar când cipul are mai mult siliciu decât poate alimenta: 6\% pe Hibrid (H11d
-respinsă), dar 57\% pe ediția exploratorie Universal.
-\item Pentru 2029, VdoC-5 ar ajunge la 4,8--6,1 ori un EPYC Venice la platforme de date (H12b confirmată) și la
-2,4 la programe generale (H12a respinsă), dacă memoria ar fi nelimitată.
-\item Memoria 3D este condiția pentru VdoC-5. Cu ea, programele generale ajung la 3,2 ori un Venice (H13c respinsă) și
-platformele de date la 6,2--7,7; cu memorie externă rămân la 2,1 și 3,5--4,0. DRAM-ul rămâne sub 85\,°C (H13d
-confirmată), iar AI și programele clasice pot rula împreună (H13e confirmată).
-\item VdoC-5 costă la fabricație de 2,5 ori mai mult pe performanță decât Venice (H14a respinsă). Costul total pe 5 ani este
-totuși cu 43\% mai mic la un adaos comercial de 3 (H14b confirmată), dar cu 57\% mai mare la adaosul lui Venice (H14c
-respinsă). Proiectarea se acoperă după circa 34\,000 de cipuri.
-\item La 740\,W ținuți continuu, VdoC-5 păstrează 99,9\% din performanță după 10 ani (H16d confirmată), dar VdoC-4 Max doar 89,9\%
-(H16c respinsă). Cu 10 module AI în loc de 8, toate active, rămân 98,0\%, debitul inițial ajunge la 1,97 ori referința, iar costul pe
-debit scade cu 7,5\% față de Max la 650\,W (H17a--H17d confirmate).
-\item Pe urmele reale, Max cu 10 module economisește 26,5--31,3\% față de referință (H18a și H18b confirmate), dar nu este mai avantajos decât
-Max cu 8 la sarcină variabilă (H18c și H18d respinse). Alegem Eco până la 60\% sarcină, Max cu 8 module între 80 și 120\% și Max cu 10 pentru
-funcționare continuă la plafon.
-\item Limitatorul de putere încape în 727 de LUT pe un FPGA și respectă plafonul în simulare, chiar dacă sarcina consumă cu
-50\% peste comandă (H15b--H15f confirmate). Condiția este un senzor cu cel mult 4\,\textmu s întârziere.
+\item \textbf{Plafonul.} Cei 800\,W pot fi respectați în model numai cu un limitator hardware; o buclă software de 1\,ms nu ajunge.
+Circuitul lui încape în 727 de LUT pe un FPGA și ține plafonul în simulare chiar la un consum cu 50\% peste comandă. Condiția este un senzor
+cu cel mult 4\,\textmu s întârziere.
+\item \textbf{Performanța AI} vine din schimbarea calculului și a memoriei. Reglarea răcirii și a marjei de tensiune nu își justifică singură
+complexitatea (H1 respinsă). VdoC-4 Max susține de 1,82 ori debitul referinței la 740\,W, cu siliciu AI dublu, și economisește 26--27\% pe
+urmele reale, dacă straturile 2 și 3 consumă puțin în repaus.
+\item \textbf{Alegerea ediției} depinde de sarcină: Eco până la 60\%, Max cu 8 module între 80 și 120\%, Max cu 10 pentru funcționare
+continuă la plafon. La sarcină mică, siliciul suplimentar nu se amortizează (H6a respinsă).
+\item \textbf{Longevitatea} vine mai ales din distribuirea uzurii și din rezervă. La 740\,W continuu, după 10 ani rămân 89,9\% din debit la Max cu 8
+module (H16c respinsă), 98,0\% la cel cu 10 și 99,9\% la VdoC-5.
+\item \textbf{Straturile noi} au roluri mai mici decât în ideea inițială. Un OECT nou ridică detectarea la timp a scurgerilor de la 48,7\% la
+98,1\%, dar își pierde efectul în circa două săptămâni, iar un electrod simplu face la fel de bine. Legătura directă cu QPU-ul
+aduce doar 4--6\%, iar decodarea cere un chiplet dedicat, cu 14\,W în loc de 463\,W pe module AI. Dovezile ZK încap lângă AI, cu cel mult 8,5\%
+întârziere AI în plus.
+\item \textbf{Calculul clasic} nu atinge țintele inițiale: 9 chipleturi CPU sunt de 4,6 ori mai rapide decât un Xeon cu 64 de nuclee, nu de 21 de
+ori. Pentru 2029, VdoC-5 cu memorie 3D ajunge la 3,2 ori un EPYC Venice la programe generale, nu la 4, și la 6,2--7,7 ori la platforme de date cu
+circuite dedicate. Cu memorie externă rămâne la 2,1, respectiv 3,5--4,0. Adaptarea aduce mult, 57\% pe ediția exploratorie Universal, doar când cipul are mai mult siliciu decât
+poate alimenta.
+\item \textbf{Costul lui VdoC-5} este de 2,5 ori mai mare la fabricație, pe performanță, decât al lui Venice. Costul total pe 5 ani este cu 43\% mai mic la un adaos
+comercial de 3, dar cu 57\% mai mare la adaosul lui Venice. Proiectarea se acoperă după circa 34\,000 de cipuri.
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,

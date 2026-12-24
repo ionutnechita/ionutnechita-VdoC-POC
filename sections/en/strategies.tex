@@ -23,30 +23,7 @@ AI operations use it, at half the energy.
 there is no traffic.
 \end{itemize}
 
-In the stack of Figure~\ref{fig:stack}, the AI tiles occupy layer 7, 3D memory and analog
-compute layer 6, and the controller layer 4. The molecular layer remains an environment and
-aging sensor; VdoC-4 moves the second role to silicon. Table~\ref{tab:v2params} lists the assumptions.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}p{3.6cm}lr@{}}
-        \toprule
-        Parameter & Name & Value \\
-        \midrule
-        idle leakage removed        & \texttt{gate\_eff}   & 70\% \\
-        dynamic cost of gating      & \texttt{gate\_cost}  & 3.3\% \\
-        traffic served by 3D memory & \texttt{near\_hit}   & 60\% \\
-        relative access energy      & \texttt{near\_cost}  & 0.2 \\
-        analog AI operations        & \texttt{cim\_share}  & 50\% \\
-        relative analog energy      & \texttt{cim\_cost}   & 0.5 \\
-        static power removed at zero traffic & \texttt{uncore\_eff} & 50\% \\
-        minimum frequency           & \texttt{low\_f}      & 0.2 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Strategy assumptions. 3D memory and analog circuits add 8\,W and 6\,W of static
-    power, respectively}
-    \label{tab:v2params}
-\end{table}
+Table~\ref{tab:v2params} lists the assumptions.
 
 \subsection{Hypotheses and Method}
 
@@ -86,20 +63,6 @@ Additional tiles do not help on their own. On \texttt{zk}, eight nearly idle til
 energy by 11\% through leakage; only power gating makes them useful. The strategies
 must therefore be designed together. Table~\ref{tab:v2ablation} shows how much is lost when
 each one is missing. The most valuable is gating idle memory and interconnect.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Strategy removed & ai & mixed \\
-        \midrule
-        \tabinput{results/en/v2_ablatie.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Saving lost (percentage points) when one strategy is removed from VdoC-3;
-    \texttt{wide} = 8 tiles, \texttt{adapt} = VdoC-1}
-    \label{tab:v2ablation}
-\end{table}
 
 \subsection{Sustained Throughput Under the Limit}
 
@@ -184,19 +147,6 @@ processors as well. VdoC-3 keeps it at twice the load. That is only about half o
 wear is higher (Section~\ref{sec:continuous}).
 
 \subsection{Sensitivity and Limitations}
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Parameter & Pessimistic & Optimistic \\
-        \midrule
-        \tabinput{results/en/v2_sensibilitate.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{VdoC-3 saving on \texttt{mixed} (\%) when a single assumption changes; one seed}
-    \label{tab:v2sens}
-\end{table}
 
 No single assumption brings the saving below 24\% (Table~\ref{tab:v2sens}). If all of
 them are unfavourable at once, however, it falls to 14.6\% on \texttt{ai} and 11.5\% on

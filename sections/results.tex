@@ -24,41 +24,13 @@ Pragul propus era de 15\%.
 
 Câștigul real vine din adaptarea electronică: configurația fixă consumă cu
 2,7\% până la 18,9\% mai mult decât E. În suprasarcină, ea acumulează și o întârziere
-medie de 227\,ms, în timp ce politicile adaptive nu întârzie.
+medie de 227\,ms, în timp ce politicile adaptive nu întârzie (figura~\ref{fig:surge}).
 
 Straturile suplimentare se comportă diferit. Cel mecanic ajută sarcina \texttt{zk}
 (1,5\%), unde o singură zonă este fierbinte, dar pierde la \texttt{mixt} și
 \texttt{suprasarcina}. Cel molecular ajută când consumul este mare
 (0,9\% în suprasarcină), dar la \texttt{zk} cei 5\,W proprii depășesc economia.
 Nu a apărut nicio situație în care marja de tensiune să fie sub necesar.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmin=0, xmax=120, ymin=0,
-    ymax=880, ylabel={Putere (W)}, xticklabels={}, font=\footnotesize,
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none},
-    legend columns=3, grid=major, grid style={gray!20}]
-\addplot[blue!70!black, thick] table[x=t, y=w, col sep=comma]
-    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
-\addplot[orange!90!black] table[x=t, y=w, col sep=comma]
-    {results/timp_fix.csv}; \addlegendentry{Fix}
-\addplot[red, dashed, domain=0:120, samples=2] {800}; \addlegendentry{800\,W}
-\end{axis}
-\begin{axis}[yshift=-3.8cm, width=\linewidth, height=4.2cm, xmin=0, xmax=120,
-    ylabel={$T_{\max}$ (\textdegree C)}, xlabel={Timp (s)},
-    font=\footnotesize, grid=major, grid style={gray!20},
-    legend style={draw=none, fill=none, at={(0.5,1.0)}, anchor=south},
-    legend columns=2]
-\addplot[blue!70!black, thick] table[x=t, y=tmax, col sep=comma]
-    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
-\addplot[green!50!black] table[x=t, y=tmax, col sep=comma]
-    {results/timp_e.csv}; \addlegendentry{E}
-\end{axis}
-\end{tikzpicture}
-\caption{Sarcina \texttt{suprasarcina}, cu vârfuri la 21--30\,s și 81--90\,s}
-\label{fig:surge}
-\end{figure}
 
 \subsection{De ce nu se atinge pragul}
 
@@ -94,39 +66,11 @@ Parametrii fiind ipoteze, i-am variat pe rând cu $\pm$50\%
 (tabelul~\ref{tab:sens}). Economia rămâne între $-$2,2\% și 2,7\%, deci
 respingerea ipotezei H1 nu depinde de valoarea exactă a unui singur parametru.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Parametru & $-$50\% & +50\% \\
-        \midrule
-        \tabinput{results/sensibilitate.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Economia VdoC față de E (\%) la variația unui parametru; sarcina
-    \texttt{mixt}, o singură sămânță. În ordine: scurgeri, putere dinamică, marja fixă de tensiune, rezerva de 10\,mV, consumul
-    stratului molecular, răcirea dependentă de debit, pompa și pierderile de conversie}
-    \label{tab:sens}
-\end{table}
-
 \subsection{Profiluri de fabrică}
 
 Tabelul~\ref{tab:profres} arată că plafonul este respectat în toate profilurile.
 Pe \texttt{edge}, consumul atinge chiar limita de 300\,W, deci plafonarea este
 activă. Economia rămâne aproape de zero și în medii mai calde.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Profil & Plafon & Economie (\%) & Vârf & $T_{\max}$ \\
-        \midrule
-        \tabinput{results/profile.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{VdoC față de E pe sarcina \texttt{mixt} (W, \textdegree C)}
-    \label{tab:profres}
-\end{table}
 
 \subsection{Respectarea limitei de 800\,W}
 

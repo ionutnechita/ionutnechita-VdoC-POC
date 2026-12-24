@@ -61,17 +61,3 @@ are un model separat, cu pas de 1\,\textmu s și întârziere a senzorului de
 Comparăm patru variante: fără limitator, buclă software la 1\,ms, limitator
 hardware reactiv și limitator reactiv cu rampă de cel mult 20\,W/\textmu s. Limitatorul
 intervine de la 740\,W, ca să rămână o rezervă de 60\,W.
-
-\subsection{Exemplu de utilizare}
-
-\begin{lstlisting}[caption={Compararea politicilor}, label={lst:demo}]
-from sim.model import *
-
-trace = make_workload("mixt", 60, 0.005, 0)
-profile = PROFILES["edge"]      # plafon 300 W
-
-for policy in POLICIES:
-    r = simulate(policy, profile, trace, 0.005)
-    print(policy.name, r["j_per_work"],
-          r["peak_w"], r["tmax_c"])
-\end{lstlisting}

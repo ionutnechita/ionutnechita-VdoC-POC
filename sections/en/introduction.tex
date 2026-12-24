@@ -56,31 +56,14 @@ same performance, without exceeding 800\,W.
 \subsection{Contributions}
 
 \begin{itemize}
-\item a reference architecture with 8 circular layers that brings together the AI, quantum,
-modular, molecular and blockchain domains (Section~\ref{sec:architecture});
-\item a power budget with an absolute limit of 800\,W, enforced by an independent
-hardware limiter;
-\item a reproducible simulator with no external dependencies
-(Section~\ref{sec:implementation});
-\item an evaluation of H1, with the separate contribution of each adaptive layer and its
-upper bound (Section~\ref{sec:results});
-\item an improved version, VdoC-3, evaluated for energy, sustained throughput and aging
-over 15 years (Section~\ref{sec:strategies});
-\item a check on real inference traces, and a yield and cost model
-(Section~\ref{sec:realworld});
-\item an evaluation of the molecular and quantum layers against their electronic alternatives
-(Section~\ref{sec:layers23});
-\item a quantum error decoder with counted operations, compared with a dedicated circuit
-(Section~\ref{sec:decoder});
-\item the integrated VdoC-4 configuration, in two editions, re-evaluated on new data
-(Section~\ref{sec:vdoc4});
-\item an evaluation of AI and ZK workloads running together, calibrated on published accelerators
-(Section~\ref{sec:aizk});
-\item an analysis of classical computing and of when adapting power pays off
-(Section~\ref{sec:classic});
-\item VdoC-5, a projection for 2029 with reconfigurable blocks (Section~\ref{sec:vdoc5});
-\item an analysis of 3D memory bonded on top of the chiplets (Section~\ref{sec:memory});
-\item the cost of VdoC-5 compared with current processors (Section~\ref{sec:cost5});
-\item a check of continuous operation at 740\,W, including after 10 years and with spare AI tiles (Section~\ref{sec:continuous});
+\item a reference architecture with 8 circular layers for AI, quantum, modular, molecular and blockchain, with an absolute limit of
+800\,W enforced by a hardware limiter (Section~\ref{sec:architecture});
+\item a reproducible simulator with no external dependencies (Section~\ref{sec:implementation}), used for every hypothesis, including the
+rejected ones;
+\item the VdoC-3 and VdoC-4 versions, evaluated for energy, cost and aging on real traces, with a rule for choosing the edition
+(Sections~\ref{sec:results}--\ref{sec:realworld}, \ref{sec:vdoc4} and~\ref{sec:continuous});
+\item the molecular and quantum layers, an error decoder and ZK proofs, compared with published alternatives
+(Sections~\ref{sec:layers23}, \ref{sec:decoder} and~\ref{sec:aizk});
+\item VdoC-5, a projection for 2029: classical computing, 3D memory and cost (Sections~\ref{sec:classic}--\ref{sec:cost5});
 \item the limiter circuit, formally verified, and a prototype plan (Section~\ref{sec:prototype}).
 \end{itemize}

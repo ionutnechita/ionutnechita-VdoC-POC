@@ -57,45 +57,10 @@ the gain comes from the manufacturing process, which everyone will have.
 
 \subsection{What Is Missing to Reach 4}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.8cm, xmin=0.2, xmax=1, ymin=2, ymax=4.6, x dir=reverse,
-    xlabel={Memory and communication energy (1 = today)}, ylabel={Relative to Venice},
-    font=\footnotesize, grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=energie_comunicatie, y=baza, col sep=comma]
-    {results/v9_comunicatie.csv}; \addlegendentry{base}
-\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
-    table[x=energie_comunicatie, y=optimist, col sep=comma]
-    {results/v9_comunicatie.csv}; \addlegendentry{optimistic}
-\addplot[red!80!black, thick, densely dotted] coordinates {(0.2,4) (1,4)}; \addlegendentry{target of 4}
-\end{axis}
-\end{tikzpicture}
-\caption{General programs on VdoC-5 Classic at 740\,W}
-\label{fig:comm5}
-\end{figure}
-
 Once the cores are efficient, the limit is moving data. Figure~\ref{fig:comm5} shows that the target of 4 on general
 programs needs two things at once: reconfiguration at the optimistic level, and memory and communication energy
 70--80\% lower. Without them it would take about 1400\,W. \textbf{This is the research direction we propose for 2029}:
 the communication and memory layers, not more cores.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        & \multicolumn{2}{c}{General} & \multicolumn{2}{c}{Data (58\%)} \\
-        \cmidrule(lr){2-3}\cmidrule(l){4-5}
-        Parameter & pess. & opt. & pess. & opt. \\
-        \midrule
-        \tabinput{results/en/v9_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Sensitivity of VdoC-5 Classic, changing one parameter at a time: A14 power (0.8; 0.65), block speed (1.1;
-    1.6), efficiency (1.2; 1.8) and area (1.5; 1.1), communication energy (1.3; 0.5), disc (70; 110\,mm)}
-    \label{tab:sens5}
-\end{table}
 
 The conclusions do not hinge on a single parameter (Table~\ref{tab:sens5}): none of the variations takes general
 programs to 4, and none brings data platforms below 4.

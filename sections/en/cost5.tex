@@ -49,28 +49,6 @@ replaces several servers. Against the estimated successor of Venice, at the same
 \textbf{H14c is rejected}: at Venice's markup, VdoC-5 would be 57\% more expensive. Costs are equal at a markup of 6.4.
 \textbf{VdoC-5 is therefore attractive to the buyer only if the manufacturer accepts a much lower markup than Venice's.}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.8cm, xmin=6, xmax=31, ymin=0, ymax=55000,
-    xlabel={CPU chiplets}, ylabel={\$ per Venice},
-    scaled y ticks=false, ytick={0,10000,20000,30000,40000,50000},
-    yticklabels={0,10k,20k,30k,40k,50k},
-    font=\footnotesize, grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=chipleturi, y=tco_pe_perf_usd, col sep=comma]
-    {results/v11_editii.csv}; \addlegendentry{markup 3}
-\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
-    table[x=chipleturi, y=tco_adaos_venice_usd, col sep=comma]
-    {results/v11_editii.csv}; \addlegendentry{markup 11}
-\addplot[red!80!black, thick, densely dotted] table[x=chipleturi, y=tco_venice_usd, col sep=comma]
-    {results/v11_editii.csv}; \addlegendentry{Venice}
-\end{axis}
-\end{tikzpicture}
-\caption{Total 5-year cost for the performance of one Venice, by edition size}
-\label{fig:cost5}
-\end{figure}
-
 \textbf{H14d is rejected}: the minimum is at 20 chiplets, but only 6.5\% below the full disc (Figure~\ref{fig:cost5}). This
 edition still keeps 87\% of the performance at 72\% of the manufacturing cost, so it is a more cautious first product. At a
 markup of 11, no size reaches the cost of Venice.
@@ -86,22 +64,6 @@ Designing a 2\,nm chip is estimated at \$725 million~\cite{toms2023design}, and 
 cannot be an individual project on A14; a realistic prototype would use an older process and existing chiplets.
 
 \subsection{Sensitivity}
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Parameter & pessimistic (\%) & optimistic (\%) \\
-        \midrule
-        \tabinput{results/en/v11_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{The H14b gain, changing one parameter at a time: \texttt{a14} \$60,000/35,000; \texttt{d0} 0.2/0.05;
-    \texttt{dram} \$15,000/2,500 per wafer; \texttt{layer\_yield} 0.95/0.995; \texttt{bond\_yield} 0.97/0.998;
-    \texttt{cooling} \$3,000/500; \texttt{markup} 5/2; \texttt{kwh} \$0.1/0.3; \texttt{venice\_list} \$9,000/14,904;
-    \texttt{hit} 60\%/all optimistic memory values}
-    \label{tab:sens11}
-\end{table}
 
 H14b withstands almost any single change (Table~\ref{tab:sens11}); it fails only at a markup of 5, where the gain is 18\%.
 If all values are pessimistic at once, VdoC-5 becomes 57\% more expensive.

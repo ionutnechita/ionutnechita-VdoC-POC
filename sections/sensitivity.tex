@@ -1,0 +1,372 @@
+\section{Tabele și figuri suplimentare} \label{sec:sensitivity}
+
+Întâi sunt ipotezele și tabelele de sensibilitate, apoi rezultatele de detaliu la care trimite textul.
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parametru & $-$50\% & +50\% \\
+        \midrule
+        \tabinput{results/sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia VdoC față de E (\%) la variația unui parametru; sarcina
+    \texttt{mixt}, o singură sămânță. În ordine: scurgeri, putere dinamică, marja fixă de tensiune, rezerva de 10\,mV, consumul
+    stratului molecular, răcirea dependentă de debit, pompa și pierderile de conversie}
+    \label{tab:sens}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Profil & Plafon & Economie (\%) & Vârf & $T_{\max}$ \\
+        \midrule
+        \tabinput{results/profile.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC față de E pe sarcina \texttt{mixt} (W, \textdegree C)}
+    \label{tab:profres}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}p{3.6cm}lr@{}}
+        \toprule
+        Parametru & Nume & Valoare \\
+        \midrule
+        scurgeri eliminate în repaus & \texttt{gate\_eff}   & 70\% \\
+        cost dinamic al opririi      & \texttt{gate\_cost}  & 3,3\% \\
+        trafic servit de memoria 3D  & \texttt{near\_hit}   & 60\% \\
+        energie de acces relativă    & \texttt{near\_cost}  & 0,2 \\
+        operații AI analogice        & \texttt{cim\_share}  & 50\% \\
+        energie analogică relativă   & \texttt{cim\_cost}   & 0,5 \\
+        consum static eliminat la trafic zero & \texttt{uncore\_eff} & 50\% \\
+        frecvență minimă             & \texttt{low\_f}      & 0,2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Ipotezele strategiilor. Memoria 3D și circuitele analogice adaugă 8\,W,
+    respectiv 6\,W consum static}
+    \label{tab:v2params}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Strategie eliminată & ai & mixt \\
+        \midrule
+        \tabinput{results/v2_ablatie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia pierdută (puncte procentuale) când o strategie este
+    eliminată din VdoC-3; \texttt{wide} = 8 module, \texttt{adapt} = VdoC-1}
+    \label{tab:v2ablation}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parametru & Pesimist & Optimist \\
+        \midrule
+        \tabinput{results/v2_sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia VdoC-3 pe \texttt{mixt} (\%) la variația unei singure
+    ipoteze; o sămânță}
+    \label{tab:v2sens}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{Amortizare (ani)} & \multicolumn{2}{c}{Câștig pe debit (\%)} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        Parametru & jos & sus & jos & sus \\
+        \midrule
+        \tabinput{results/v3_cost_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Sensibilitatea costului. Valori jos/sus: \texttt{d0} 0,05/0,2;
+    \texttt{bond\_yield} 0,97/0,998; \texttt{extra\_usd} 200/1000; \texttt{markup} 1,5/5;
+    \texttt{kwh\_usd} 0,1/0,3; \texttt{ai\_cm2} 1/2,5}
+    \label{tab:costsens}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Variantă & Umid. & + OECT & + electrod \\
+        \midrule
+        \tabinput{results/v4_scurgeri_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Detectarea la timp (\%) în pachetul etanș, cu OECT nou, când se schimbă ipotezele fizice}
+    \label{tab:leaksens}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Ipoteză schimbată & Qubiți logici \\
+        \midrule
+        \tabinput{results/v5_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Capacitatea la $d = 25$, $p = 0{,}5\%$, în funcție de eficiența presupusă a modulelor AI}
+    \label{tab:decsens}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Componentă (W) & VdoC-3 & VdoC-4 Max \\
+        \midrule
+        \tabinput{results/v6_buget.tex}
+        \midrule
+        \textbf{Total} & \textbf{800} & \textbf{800} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Puterea simulată pe straturi la debit AI maxim, cu CPU și ZK la 30\% și decodorul
+    pornit la VdoC-4}
+    \label{tab:v4budget}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{General} & \multicolumn{2}{c}{Date (58\%)} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        Parametru & pesimist & optimist & pesimist & optimist \\
+        \midrule
+        \tabinput{results/v9_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Sensibilitatea lui VdoC-5 Clasic, cu câte un parametru schimbat: puterea A14 (0,8; 0,65), viteza (1,1;
+    1,6), eficiența (1,2; 1,8) și aria (1,5; 1,1) blocurilor, energia comunicației (1,3; 0,5), discul (70; 110\,mm)}
+    \label{tab:sens5}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parametru & pesimist (\%) & optimist (\%) \\
+        \midrule
+        \tabinput{results/v11_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Câștigul din H14b, cu câte un parametru schimbat: \texttt{a14} 60\,000/35\,000\,\$; \texttt{d0} 0,2/0,05;
+    \texttt{dram} 15\,000/2500\,\$ pe plachetă; \texttt{layer\_yield} 0,95/0,995; \texttt{bond\_yield} 0,97/0,998;
+    \texttt{cooling} 3000/500\,\$; \texttt{markup} 5/2; \texttt{kwh} 0,1/0,3\,\$; \texttt{venice\_list} 9000/14\,904\,\$;
+    \texttt{hit} 60\%/toate valorile optimiste ale memoriei}
+    \label{tab:sens11}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmin=0, xmax=120, ymin=0,
+    ymax=880, ylabel={Putere (W)}, xticklabels={}, font=\footnotesize,
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none},
+    legend columns=3, grid=major, grid style={gray!20}]
+\addplot[blue!70!black, thick] table[x=t, y=w, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[orange!90!black] table[x=t, y=w, col sep=comma]
+    {results/timp_fix.csv}; \addlegendentry{Fix}
+\addplot[red, dashed, domain=0:120, samples=2] {800}; \addlegendentry{800\,W}
+\end{axis}
+\begin{axis}[yshift=-3.8cm, width=\linewidth, height=4.2cm, xmin=0, xmax=120,
+    ylabel={$T_{\max}$ (\textdegree C)}, xlabel={Timp (s)},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={draw=none, fill=none, at={(0.5,1.0)}, anchor=south},
+    legend columns=2]
+\addplot[blue!70!black, thick] table[x=t, y=tmax, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[green!50!black] table[x=t, y=tmax, col sep=comma]
+    {results/timp_e.csv}; \addlegendentry{E}
+\end{axis}
+\end{tikzpicture}
+\caption{Sarcina \texttt{suprasarcina}, cu vârfuri la 21--30\,s și 81--90\,s}
+\label{fig:surge}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.2cm, xmin=0, xmax=57, ymin=0,
+    ymax=14, xlabel={Minute}, ylabel={Cerere / medie}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
+\addplot[orange!90!black] table[x=min, y=cerere, col sep=comma]
+    {results/v3_cerere_code.csv}; \addlegendentry{\texttt{code}}
+\addplot[blue!70!black, thick] table[x=min, y=cerere, col sep=comma]
+    {results/v3_cerere_conv.csv}; \addlegendentry{\texttt{conv}}
+\end{axis}
+\end{tikzpicture}
+\caption{Cererea reală, medie pe 10\,s, raportată la media urmei}
+\label{fig:traces}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=8, ymin=0,
+    ymax=105, xlabel={Module AI defecte}, ylabel={Debit (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20}, legend style={draw=none}]
+\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
+    table[x=defecte, y=debit, col sep=comma]
+    {results/v3_degradare_e.csv}; \addlegendentry{E}
+\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
+    table[x=defecte, y=debit, col sep=comma]
+    {results/v3_degradare_vdoc-3.csv}; \addlegendentry{VdoC-3}
+\end{axis}
+\end{tikzpicture}
+\caption{Debitul susținut la 800\,W după defectarea unor module, raportat la cipul întreg}
+\label{fig:degrade}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, ymode=log, xmin=10, xmax=100000,
+    xlabel={Măsurători pe iterație}, ylabel={Timp pe iterație (ms)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick] table[x=masuratori, y=cloud, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{la distanță}
+\addplot[orange!90!black, thick] table[x=masuratori, y=local, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{local}
+\addplot[blue!70!black, dashed, thick] table[x=masuratori, y=VdoC, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{VdoC}
+\end{axis}
+\end{tikzpicture}
+\caption{Durata unei iterații variaționale. \emph{VdoC} este cazul ideal, în care dispar toate cele 5\,ms de rețea}
+\label{fig:vqa}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}rrrr@{}}
+        \toprule
+        Decodare (\textmu s) & NVQLink & VdoC & Câștig (\%) \\
+        \midrule
+        \tabinput{results/v4_reactie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Timpul de reacție (\textmu s) pentru o fereastră de 5 cicluri, plus legătură și decodare}
+    \label{tab:reaction}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Mărime & E* & Eco & Max \\
+        \midrule
+        \tabinput{results/v6_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Costul la aceeași sarcină (\texttt{conv}, 40\%). Decodorul, opțional la toate, nu este
+    inclus}
+    \label{tab:v4cost}
+\end{table}
+
+\begin{table}[!ht]
+    \centering\small
+    \begin{tabular}{@{}rrrrr@{}}
+        \toprule
+        Lucru (s) & Latență (s) & \multicolumn{2}{c}{Energie (J)} & Economie \\
+        \cmidrule(lr){3-4}
+        la $f=1$ & rapid & rapid & în ritm & (\%) \\
+        \midrule
+        \tabinput{results/v7_dimensiune.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Energia suplimentară pe dovadă, pe \texttt{conv}, pentru dovezi de dimensiuni diferite. În
+    ritm, latența este mereu de 9\,s}
+    \label{tab:pace}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=49, ymin=5, ymax=7.8,
+    xlabel={Dovezi pe minut}, ylabel={Debit AI}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
+\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_max.csv}; \addlegendentry{Max (8+1)}
+\addplot[orange!90!black, thick, mark=square*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_zk.csv}; \addlegendentry{ZK (7+3)}
+\end{axis}
+\end{tikzpicture}
+\caption{Debitul AI susținut la 740\,W, în funcție de numărul de dovezi generate simultan}
+\label{fig:frontier}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0.2, xmax=1, ymin=2, ymax=4.6, x dir=reverse,
+    xlabel={Energia memoriei și a comunicației (1 = azi)}, ylabel={Față de Venice},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=energie_comunicatie, y=baza, col sep=comma]
+    {results/v9_comunicatie.csv}; \addlegendentry{bază}
+\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
+    table[x=energie_comunicatie, y=optimist, col sep=comma]
+    {results/v9_comunicatie.csv}; \addlegendentry{optimist}
+\addplot[red!80!black, thick, densely dotted] coordinates {(0.2,4) (1,4)}; \addlegendentry{ținta de 4}
+\end{axis}
+\end{tikzpicture}
+\caption{Programe generale pe VdoC-5 Clasic, la 740\,W}
+\label{fig:comm5}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=6, xmax=31, ymin=0, ymax=55000,
+    xlabel={Chipleturi CPU}, ylabel={\$ pe un Venice},
+    scaled y ticks=false, ytick={0,10000,20000,30000,40000,50000},
+    yticklabels={0,10k,20k,30k,40k,50k},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=chipleturi, y=tco_pe_perf_usd, col sep=comma]
+    {results/v11_editii.csv}; \addlegendentry{adaos 3}
+\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
+    table[x=chipleturi, y=tco_adaos_venice_usd, col sep=comma]
+    {results/v11_editii.csv}; \addlegendentry{adaos 11}
+\addplot[red!80!black, thick, densely dotted] table[x=chipleturi, y=tco_venice_usd, col sep=comma]
+    {results/v11_editii.csv}; \addlegendentry{Venice}
+\end{axis}
+\end{tikzpicture}
+\caption{Costul total pe 5 ani pentru performanța unui Venice, după mărimea ediției}
+\label{fig:cost5}
+\end{figure}
+
+\begin{table}[!ht]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{3}{c}{\$ pe unitate, 5 ani} & Răcire \\
+        \cmidrule(lr){2-4}
+        Configurație & 500\,W & 650\,W & 740\,W & max. (\$) \\
+        \midrule
+        \tabinput{results/v13_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Costul pe unitatea de debit AI, respectiv pe un Venice, la putere continuă. Ultima coloană arată cât poate costa
+    răcirea în plus la 740\,W până se pierde avantajul față de 500\,W}
+    \label{tab:contcost}
+\end{table}

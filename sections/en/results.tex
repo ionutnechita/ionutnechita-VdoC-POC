@@ -24,40 +24,12 @@ The proposed threshold was 15\%.
 
 The real gain comes from electronic adaptation: the fixed configuration uses 2.7\% to
 18.9\% more energy than E. Under overload it also accumulates a mean delay of 227\,ms, while
-the adaptive policies have no delay.
+the adaptive policies have no delay (Figure~\ref{fig:surge}).
 
 The additional layers behave differently. The mechanical one helps the \texttt{zk} workload
 (1.5\%), where a single zone is hot, but loses on \texttt{mixed} and \texttt{overload}. The
 molecular one helps when power is high (0.9\% under overload), but on \texttt{zk} its own
 5\,W exceed the saving. The voltage margin never fell below the requirement.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmin=0, xmax=120, ymin=0,
-    ymax=880, ylabel={Power (W)}, xticklabels={}, font=\footnotesize,
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none},
-    legend columns=3, grid=major, grid style={gray!20}]
-\addplot[blue!70!black, thick] table[x=t, y=w, col sep=comma]
-    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
-\addplot[orange!90!black] table[x=t, y=w, col sep=comma]
-    {results/timp_fix.csv}; \addlegendentry{Fixed}
-\addplot[red, dashed, domain=0:120, samples=2] {800}; \addlegendentry{800\,W}
-\end{axis}
-\begin{axis}[yshift=-3.8cm, width=\linewidth, height=4.2cm, xmin=0, xmax=120,
-    ylabel={$T_{\max}$ (\textdegree C)}, xlabel={Time (s)},
-    font=\footnotesize, grid=major, grid style={gray!20},
-    legend style={draw=none, fill=none, at={(0.5,1.0)}, anchor=south},
-    legend columns=2]
-\addplot[blue!70!black, thick] table[x=t, y=tmax, col sep=comma]
-    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
-\addplot[green!50!black] table[x=t, y=tmax, col sep=comma]
-    {results/timp_e.csv}; \addlegendentry{E}
-\end{axis}
-\end{tikzpicture}
-\caption{The \texttt{overload} workload, with surges at 21--30\,s and 81--90\,s}
-\label{fig:surge}
-\end{figure}
 
 \subsection{Why the Threshold Is Not Reached}
 
@@ -91,39 +63,11 @@ Because the parameters are assumptions, we varied each one by $\pm$50\%
 (Table~\ref{tab:sens}). The saving stays between $-$2.2\% and 2.7\%, so the rejection of H1
 does not depend on the exact value of any single parameter.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Parameter & $-$50\% & +50\% \\
-        \midrule
-        \tabinput{results/en/sensibilitate.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{VdoC saving vs. E (\%) when one parameter changes; \texttt{mixed} workload, one
-    seed. In order: leakage, dynamic power, fixed voltage margin, the 10\,mV reserve, molecular layer power, flow-dependent cooling,
-    pump and conversion losses}
-    \label{tab:sens}
-\end{table}
-
 \subsection{Factory Profiles}
 
 Table~\ref{tab:profres} shows that the limit is respected in every profile. On \texttt{edge},
 power reaches the 300\,W limit itself, so capping is active. The saving stays close to zero
 in warmer environments too.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        Profile & Limit & Saving (\%) & Peak & $T_{\max}$ \\
-        \midrule
-        \tabinput{results/en/profile.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{VdoC vs. E on the \texttt{mixed} workload (W, \textdegree C)}
-    \label{tab:profres}
-\end{table}
 
 \subsection{Holding the 800\,W Limit}
 

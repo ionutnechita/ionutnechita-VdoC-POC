@@ -23,30 +23,7 @@ până la 0,2~\cite{dreslinski2010ntc}.
 consumul lor static, când nu există trafic.
 \end{itemize}
 
-În stiva din figura~\ref{fig:stack}, modulele AI ocupă stratul 7, memoria 3D și
-calculul analogic stratul 6, iar controlerul stratul 4. Stratul molecular rămâne
-senzor de mediu și de îmbătrânire; VdoC-4 mută al doilea rol în siliciu. Tabelul~\ref{tab:v2params} listează ipotezele.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}p{3.6cm}lr@{}}
-        \toprule
-        Parametru & Nume & Valoare \\
-        \midrule
-        scurgeri eliminate în repaus & \texttt{gate\_eff}   & 70\% \\
-        cost dinamic al opririi      & \texttt{gate\_cost}  & 3,3\% \\
-        trafic servit de memoria 3D  & \texttt{near\_hit}   & 60\% \\
-        energie de acces relativă    & \texttt{near\_cost}  & 0,2 \\
-        operații AI analogice        & \texttt{cim\_share}  & 50\% \\
-        energie analogică relativă   & \texttt{cim\_cost}   & 0,5 \\
-        consum static eliminat la trafic zero & \texttt{uncore\_eff} & 50\% \\
-        frecvență minimă             & \texttt{low\_f}      & 0,2 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Ipotezele strategiilor. Memoria 3D și circuitele analogice adaugă 8\,W,
-    respectiv 6\,W consum static}
-    \label{tab:v2params}
-\end{table}
+Tabelul~\ref{tab:v2params} listează ipotezele.
 
 \subsection{Ipoteze și metodă}
 
@@ -89,20 +66,6 @@ inactive cresc consumul cu 11\% prin scurgeri; abia oprirea alimentării
 le face utile. Strategiile trebuie deci proiectate împreună.
 Tabelul~\ref{tab:v2ablation} arată cât se pierde când lipsește câte una. Cea mai
 valoroasă este oprirea memoriei și a rețelei inactive.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Strategie eliminată & ai & mixt \\
-        \midrule
-        \tabinput{results/v2_ablatie.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Economia pierdută (puncte procentuale) când o strategie este
-    eliminată din VdoC-3; \texttt{wide} = 8 module, \texttt{adapt} = VdoC-1}
-    \label{tab:v2ablation}
-\end{table}
 
 \subsection{Debit susținut sub plafon}
 
@@ -189,20 +152,6 @@ păstrează la o sarcină dublă. Aceasta înseamnă însă circa jumătate din 
 uzura este mai mare (secțiunea~\ref{sec:continuous}).
 
 \subsection{Sensibilitate și limite}
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrr@{}}
-        \toprule
-        Parametru & Pesimist & Optimist \\
-        \midrule
-        \tabinput{results/v2_sensibilitate.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Economia VdoC-3 pe \texttt{mixt} (\%) la variația unei singure
-    ipoteze; o sămânță}
-    \label{tab:v2sens}
-\end{table}
 
 Nicio ipoteză luată separat nu coboară economia sub 24\%
 (tabelul~\ref{tab:v2sens}). Dacă însă toate sunt nefavorabile simultan, ea scade la

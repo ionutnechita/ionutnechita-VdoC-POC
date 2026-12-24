@@ -20,26 +20,8 @@ cât 8 tokeni de intrare și durează 30\,ms, apoi scalăm media pe oră la o fr
 capacitatea lui E. Referința primește sarcina împărțită perfect egal între module, ceea ce
 o avantajează.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.2cm, xmin=0, xmax=57, ymin=0,
-    ymax=14, xlabel={Minute}, ylabel={Cerere / medie}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
-\addplot[orange!90!black] table[x=min, y=cerere, col sep=comma]
-    {results/v3_cerere_code.csv}; \addlegendentry{\texttt{code}}
-\addplot[blue!70!black, thick] table[x=min, y=cerere, col sep=comma]
-    {results/v3_cerere_conv.csv}; \addlegendentry{\texttt{conv}}
-\end{axis}
-\end{tikzpicture}
-\caption{Cererea reală, medie pe 10\,s, raportată la media urmei}
-\label{fig:traces}
-\end{figure}
-
-Cele două servicii arată foarte diferit (figura~\ref{fig:traces}): \texttt{conv} variază
-lin, iar \texttt{code} alternează pauze lungi cu vârfuri de 13 ori peste medie. Simulăm 12
-ferestre de 60\,s, distribuite uniform.
+Serviciul \texttt{conv} variază lin, iar \texttt{code} alternează pauze lungi cu vârfuri de 13 ori peste medie
+(figura~\ref{fig:traces}). Simulăm 12 ferestre de 60\,s, distribuite uniform.
 
 \begin{table*}[t]
     \centering\small
@@ -73,34 +55,13 @@ energie.
 \subsection{Modularitate și defecte}
 \label{sec:modular}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=8, ymin=0,
-    ymax=105, xlabel={Module AI defecte}, ylabel={Debit (\%)}, font=\footnotesize,
-    grid=major, grid style={gray!20}, legend style={draw=none}]
-\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
-    table[x=defecte, y=debit, col sep=comma]
-    {results/v3_degradare_e.csv}; \addlegendentry{E}
-\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
-    table[x=defecte, y=debit, col sep=comma]
-    {results/v3_degradare_vdoc-3.csv}; \addlegendentry{VdoC-3}
-\end{axis}
-\end{tikzpicture}
-\caption{Debitul susținut la 800\,W după defectarea unor module, raportat la cipul întreg}
-\label{fig:degrade}
-\end{figure}
-
 Figura~\ref{fig:degrade} arată debitul rămas după defecte. E pierde 25\% cu
 fiecare modul. VdoC-3 pierde doar 9\% la primul defect, deoarece puterea eliberată permite
 celorlalte 7 module să urce la frecvența maximă. Cu 4 module defecte din 8, VdoC-3 are încă
 debitul unui E intact.
 
-Modulele nu pot fi schimbate individual după lipire, deci modularitatea nu înseamnă
-reparare în teren. Ea ajută în trei moduri: cipurile mici au randament mai bun,
-defectele de asamblare pot fi tolerate, iar aceeași familie de chipleturi poate acoperi
-mai multe profiluri. Doar cartușul molecular și partea de răcire sunt gândite ca piese
-înlocuibile.
+Modulele nu pot fi schimbate individual după lipire. Modularitatea ajută altfel: cipurile mici au randament mai bun, defectele de
+asamblare pot fi tolerate, iar aceeași familie de chipleturi acoperă mai multe profiluri.
 
 \subsection{Randament și cost}
 
@@ -147,42 +108,14 @@ Prețul de vânzare este presupus de 3 ori costul de fabricație, energia costă
 VdoC-3 nu se justifică deci ca înlocuitor economic pentru un cip puțin încărcat. Se
 justifică acolo unde este nevoie de debit mare și continuu sub un plafon fix de putere.
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}lrrrr@{}}
-        \toprule
-        & \multicolumn{2}{c}{Amortizare (ani)} & \multicolumn{2}{c}{Câștig pe debit (\%)} \\
-        \cmidrule(lr){2-3}\cmidrule(l){4-5}
-        Parametru & jos & sus & jos & sus \\
-        \midrule
-        \tabinput{results/v3_cost_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Sensibilitatea costului. Valori jos/sus: \texttt{d0} 0,05/0,2;
-    \texttt{bond\_yield} 0,97/0,998; \texttt{extra\_usd} 200/1000; \texttt{markup} 1,5/5;
-    \texttt{kwh\_usd} 0,1/0,3; \texttt{ai\_cm2} 1/2,5}
-    \label{tab:costsens}
-\end{table}
-
 Respingerea H6a este robustă: în nicio variantă din tabelul~\ref{tab:costsens}
 amortizarea nu coboară sub 7,7 ani. H6b este mai fragilă. Ea cade sub prag dacă memoria 3D,
 circuitele analogice și supapele costă 1000\,\$ în loc de 400\,\$ (10,8\%) sau dacă toate ipotezele
 tehnice sunt nefavorabile (8,3\%).
 
-\subsection{Trei exemple de utilizare}
-
-\textbf{Serviciu de conversație.} Un cip VdoC-3 care servește urma \texttt{conv} la 40\% din
-capacitatea lui E consumă în medie 187\,W în loc de 243\,W, adică cu circa 490\,kWh mai puțin
-pe an, fără răcirea clădirii. Plafonul de 800\,W rămâne o rezervă pentru vârfuri.
-
-\textbf{Vehicul.} Profilul \texttt{auto} coboară plafonul la 600\,W și presupune 45\,\textdegree C
-în jur. VdoC-3 economisește 24,2\% pe \texttt{mixt} și susține un debit de 1,52 ori mai mare. Aici
-contează mai ales degradarea lină: un modul defect nu oprește funcția.
+\textbf{Exemplu: vehicul.} Profilul \texttt{auto} coboară plafonul la 600\,W și presupune 45\,\textdegree C în jur. VdoC-3
+economisește 24,2\% pe \texttt{mixt} și susține un debit de 1,52 ori mai mare, iar un modul defect nu oprește funcția.
 Certificarea de siguranță auto nu este tratată.
-
-\textbf{Dovezi ZK.} Pe sarcina \texttt{zk}, economia este de doar 14,9\%, deoarece modulele AI stau
-aproape inactive. Pentru un operator care generează numai dovezi, un chiplet ZK în
-locul câtorva module AI ar fi o alegere mai bună, iar modularitatea permite această variantă.
 
 \subsection{Limitele analizei}
 

@@ -74,20 +74,6 @@ depend on an organic material.
 exceeds 83\%.
 \end{itemize}
 
-\begin{table}[t]
-    \centering\small
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{@{}lrrr@{}}
-        \toprule
-        Variant & Humid. & + OECT & + electrode \\
-        \midrule
-        \tabinput{results/en/v4_scurgeri_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Detection in time (\%) in the sealed package, with a new OECT, when the physical assumptions change}
-    \label{tab:leaksens}
-\end{table}
-
 Table~\ref{tab:leaksens} shows that H7a depends on the assumed physics: the 95\% threshold is no
 longer met if the liquid evaporates 10 times more slowly, as a glycol mixture might, or if the
 short circuit occurs within 10\,s.
@@ -116,25 +102,6 @@ shots. On the Rigetti platform $T_V$ fell from 1\,s to 36\,ms, and $T_Q$ from 27
 through colocating the classical computer, parametric compilation and active
 reset~\cite{karalekas2020cloud}. The local network accounts for only 5\,ms.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, ymode=log, xmin=10, xmax=100000,
-    xlabel={Shots per iteration}, ylabel={Time per iteration (ms)}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[red!80!black, thick] table[x=masuratori, y=cloud, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{remote}
-\addplot[orange!90!black, thick] table[x=masuratori, y=local, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{local}
-\addplot[blue!70!black, dashed, thick] table[x=masuratori, y=VdoC, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{VdoC}
-\end{axis}
-\end{tikzpicture}
-\caption{Duration of one variational iteration. \emph{VdoC} is the ideal case in which all 5\,ms of networking disappear}
-\label{fig:vqa}
-\end{figure}
-
 Even if VdoC removed the network entirely, an iteration with 2500 shots would fall from 88.5 to
 83.5\,ms, or 5.6\% (Figure~\ref{fig:vqa}). The large, 19-fold jump comes from the local platform, not
 from a special chip. \textbf{For variational algorithms VdoC brings no significant advantage.}
@@ -143,19 +110,6 @@ from a special chip. \textbf{For variational algorithms VdoC brings no significa
 demonstrated by Google has a mean latency of 63\,\textmu s at distance
 5~\cite{google2025threshold}. The NVQLink connection, over ordinary Ethernet, measures at most
 3.96\,\textmu s round trip~\cite{caldwell2025nvqlink}. We assume 1\,\textmu s for VdoC's direct link.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}rrrr@{}}
-        \toprule
-        Decoding (\textmu s) & NVQLink & VdoC & Gain (\%) \\
-        \midrule
-        \tabinput{results/en/v4_reactie.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Reaction time (\textmu s) for a window of 5 cycles, plus link and decoding}
-    \label{tab:reaction}
-\end{table}
 
 With today's decoder the gain is only 4\% (Table~\ref{tab:reaction}). It exceeds 20\% only once
 decoding falls to about 5\,\textmu s. The priority is therefore a fast decoder, not a
@@ -168,6 +122,5 @@ cycle~\cite{terhal2015qec}. With 5\,W for the link and 10\,pJ/bit (an assumption
 enough for about 880 logical qubits at $d = 25$. This is a limit of the link; decoding is
 covered in Section~\ref{sec:decoder}.
 
-The rest of the budget covers the random number generator. An ML-DSA signature uses 32 random
-bytes~\cite{fips204}, so 1\,Mbit/s is enough for almost 3900 signatures per second. Generator speed
+The random number generator has little to do: an ML-DSA signature needs 32 random bytes~\cite{fips204}. Generator speed
 is not a problem; what matters is that the source can be verified and has a backup.

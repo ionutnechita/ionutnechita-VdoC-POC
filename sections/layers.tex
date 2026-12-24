@@ -74,20 +74,6 @@ depinde de un material organic.
 de 83\%.
 \end{itemize}
 
-\begin{table}[t]
-    \centering\small
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{@{}lrrr@{}}
-        \toprule
-        Variantă & Umid. & + OECT & + electrod \\
-        \midrule
-        \tabinput{results/v4_scurgeri_sens.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Detectarea la timp (\%) în pachetul etanș, cu OECT nou, când se schimbă ipotezele fizice}
-    \label{tab:leaksens}
-\end{table}
-
 Tabelul~\ref{tab:leaksens} arată că H7a depinde de fizica presupusă: pragul de 95\% nu mai este
 atins dacă lichidul se evaporă de 10 ori mai lent, cum ar fi un amestec cu glicol, sau dacă
 scurtcircuitul apare în 10\,s.
@@ -116,25 +102,6 @@ numărul de măsurători. Pe platforma Rigetti, $T_V$ a scăzut de la 1\,s la 36
 21\,\textmu s, prin apropierea calculatorului clasic, compilare parametrică și resetare
 activă~\cite{karalekas2020cloud}. Rețeaua locală reprezintă doar 5\,ms.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, ymode=log, xmin=10, xmax=100000,
-    xlabel={Măsurători pe iterație}, ylabel={Timp pe iterație (ms)}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
-\addplot[red!80!black, thick] table[x=masuratori, y=cloud, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{la distanță}
-\addplot[orange!90!black, thick] table[x=masuratori, y=local, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{local}
-\addplot[blue!70!black, dashed, thick] table[x=masuratori, y=VdoC, col sep=comma]
-    {results/v4_iteratie.csv}; \addlegendentry{VdoC}
-\end{axis}
-\end{tikzpicture}
-\caption{Durata unei iterații variaționale. \emph{VdoC} este cazul ideal, în care dispar toate cele 5\,ms de rețea}
-\label{fig:vqa}
-\end{figure}
-
 Chiar dacă VdoC ar elimina complet rețeaua, o iterație cu 2500 de măsurători ar scădea de la 88,5 la
 83,5\,ms, adică 5,6\% (figura~\ref{fig:vqa}). Saltul mare, de 19 ori, vine din platforma locală, nu dintr-un
 cip special. \textbf{Pentru algoritmii variaționali, VdoC nu aduce un avantaj important.}
@@ -143,19 +110,6 @@ cip special. \textbf{Pentru algoritmii variaționali, VdoC nu aduce un avantaj i
 decodorul demonstrat de Google are o latență medie de 63\,\textmu s la distanța
 5~\cite{google2025threshold}. Legătura NVQLink, prin Ethernet obișnuit, măsoară cel mult 3,96\,\textmu s
 dus-întors~\cite{caldwell2025nvqlink}. Presupunem 1\,\textmu s pentru legătura directă a VdoC.
-
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}rrrr@{}}
-        \toprule
-        Decodare (\textmu s) & NVQLink & VdoC & Câștig (\%) \\
-        \midrule
-        \tabinput{results/v4_reactie.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Timpul de reacție (\textmu s) pentru o fereastră de 5 cicluri, plus legătură și decodare}
-    \label{tab:reaction}
-\end{table}
 
 Cu decodorul de astăzi câștigul este de numai 4\% (tabelul~\ref{tab:reaction}). El depășește 20\% abia când
 decodarea coboară la circa 5\,\textmu s. Prioritatea este deci un decodor rapid,
@@ -168,7 +122,5 @@ ciclu~\cite{terhal2015qec}. Cu 5\,W pentru legătură și 10\,pJ/bit (ipoteză),
 pentru circa 880 de qubiți logici la $d = 25$. Este o limită a legăturii; decodarea este
 tratată în secțiunea~\ref{sec:decoder}.
 
-Restul bugetului acoperă generatorul de numere aleatoare. O semnătură ML-DSA folosește 32
-de octeți aleatori~\cite{fips204}, deci 1\,Mbit/s ajunge pentru aproape 3900 de semnături pe
-secundă. Viteza generatorului nu este o problemă; contează ca sursa să fie verificabilă și să
+Generatorul de numere aleatoare are puțin de lucru: o semnătură ML-DSA folosește 32 de octeți aleatori~\cite{fips204}. Viteza generatorului nu este o problemă; contează ca sursa să fie verificabilă și să
 existe una de rezervă.

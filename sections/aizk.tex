@@ -63,22 +63,6 @@ opresc practic un singur chiplet. Păstrăm deci ordinea inițială: AI, ZK, CPU
 
 \subsection{Dovezi în ritmul termenului}
 
-\begin{table}[t]
-    \centering\small
-    \begin{tabular}{@{}rrrrr@{}}
-        \toprule
-        Lucru (s) & Latență (s) & \multicolumn{2}{c}{Energie (J)} & Economie \\
-        \cmidrule(lr){3-4}
-        la $f=1$ & rapid & rapid & în ritm & (\%) \\
-        \midrule
-        \tabinput{results/v7_dimensiune.tex}
-        \bottomrule
-    \end{tabular}
-    \caption{Energia suplimentară pe dovadă, pe \texttt{conv}, pentru dovezi de dimensiuni diferite. În
-    ritm, latența este mereu de 9\,s}
-    \label{tab:pace}
-\end{table}
-
 O dovadă gata în 4\,s nu valorează mai mult decât una gata în 9\,s, dacă termenul este de 10\,s.
 Controlerul poate deci lucra la frecvență și tensiune mai mici. \textbf{H10c este confirmată}: energia
 scade de la 212 la 165\,J, adică 22,3\%.
@@ -102,23 +86,6 @@ când lucrul umple cel mult circa 60\% din termen.
     Ultima linie este pentru dovezi continue}
     \label{tab:zkedition}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=49, ymin=5, ymax=7.8,
-    xlabel={Dovezi pe minut}, ylabel={Debit AI}, font=\footnotesize,
-    grid=major, grid style={gray!20},
-    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
-\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
-    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_max.csv}; \addlegendentry{Max (8+1)}
-\addplot[orange!90!black, thick, mark=square*, mark size=1.4pt]
-    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_zk.csv}; \addlegendentry{ZK (7+3)}
-\end{axis}
-\end{tikzpicture}
-\caption{Debitul AI susținut la 740\,W, în funcție de numărul de dovezi generate simultan}
-\label{fig:frontier}
-\end{figure}
 
 Un modul AI ocupă aproape aceeași arie ca două chipleturi ZK. Ediția \emph{ZK} face acest schimb
 (tabelul~\ref{tab:zkedition}, figura~\ref{fig:frontier}). \textbf{H10d este confirmată}: ea păstrează 83,5\%
