@@ -9,8 +9,8 @@ from .run import OUT, num, write_csv, write_tex
 from .run_v6 import DC, P4, SET_W
 
 XEON, XEON_W = 668.0, 350.0
-TURIN, VENICE_GAIN = 3190.0 / 2, 1.93              # EPYC 9965; castigul lui 9996
-TILE = TURIN * VENICE_GAIN / 8 / XEON              # un chiplet de 32 de nuclee
+TURIN, VENICE = 3190.0 / 2, 5470.0 / 2             # EPYC 9965 si 9996, rezultate SPEC oficiale
+TILE = VENICE / 8 / XEON                           # un chiplet de 32 de nuclee
 CPU_SCALE = 0.867                                  # recalibrat: 8 chipleturi = 600 W, fara pierderi
 CPU_DYN, CPU_LEAK = 50.0 * CPU_SCALE, 12.0 * CPU_SCALE
 MAX_TILES = 24                                     # 36 cm2 pe un disc de 38 cm2
@@ -110,7 +110,7 @@ def main():
     need = [(name, 1 - (b / 21)) if g is None else (name, (1 - b / 21) / (1 - 1 / g))
             for name, b, g in (("Clasic", accel, ACCEL), ("limita", accel_l, ACCEL))]
 
-    power = [(n, *(power_for(21, n) or ("", ""))) for n in (24, 37, 48, 64)]
+    power = [(n, *(power_for(21, n) or ("", ""))) for n in (24, 42, 48, 64)]
     write_csv("v8_putere21.csv", ("chipleturi", "putere_w", "tmax_c"), power)
 
     # Universal (8 + 9) este o explorare facuta dupa rezultatul H11d, nu o ipoteza

@@ -1,5 +1,5 @@
 Edițiile din secțiunea~\ref{sec:classic} folosesc nuclee de azi, deci depășesc cu puțin cel mai bun procesor de azi:
-la 740\,W, Clasic este de 5,2 ori mai rapid decât un Xeon cu 64 de nuclee, de 2,2 ori decât un EPYC~9965, dar numai de
+la 740\,W, Clasic este de 4,6 ori mai rapid decât un Xeon cu 64 de nuclee, de 1,9 ori decât un EPYC~9965, dar numai de
 1,1 ori decât un EPYC~9996 \emph{Venice}. Autorul propune o țintă mai grea pentru 2029:
 \textbf{de 4 ori un Venice}, tot în 800\,W. VdoC-5 adună toate pârghiile disponibile până atunci.
 
@@ -110,5 +110,6 @@ programele generale la 4 și niciuna nu coboară platformele de date sub 4.
 un nucleu Zen~6c câștigul poate fi mai mic.
 \item Platformele de date nu includ așteptarea după rețea și discuri, care poate anula mare parte din câștig.
 \item Nucleele Clasic lucrează la jumătate din frecvență: câștigul apare numai la multe sarcini paralele.
-\item Costul și banda de memorie pentru aproape 1000 de nuclee nu sunt modelate.
+\item Costul nu este modelat, iar memoria este considerată suficient de rapidă. Secțiunea~\ref{sec:memory} arată că
+această presupunere nu ține cu memorie externă și corectează H12b.
 \end{itemize}

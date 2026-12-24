@@ -6,8 +6,8 @@ configurația care se apropie cel mai mult de ea.
 
 Referința externă este un Xeon 6767P, cu 64 de nuclee și 350\,W, care obține 668 la
 SPECrate2017~int~\cite{spec2025xeon}. Chipletul CPU este calibrat pe EPYC~9996 \emph{Venice}, cu 8 chipleturi a
-câte 32 de nuclee și 600\,W. Două procesoare EPYC~9965 obțin 3190~\cite{spec2025epyc}, iar Venice este cu
-93\% mai rapid într-un test independent~\cite{toms2026venice}. Rezultă că un chiplet valorează 0,58 dintr-un Xeon
+câte 32 de nuclee și 600\,W. Două procesoare EPYC~9965 obțin
+3190~\cite{spec2025epyc}, iar două EPYC~9996 obțin 5470~\cite{spec2026venice}. Rezultă că un chiplet valorează 0,51 dintr-un Xeon
 întreg. Aria lui, estimată la 155\,mm$^2$~\cite{wccftech2026venice}, este cât a unui modul AI, deci îi poate lua locul.
 
 Prima calibrare a dat 722\,W pentru 8 chipleturi, peste toleranța de 15\% fixată dinainte, așa că am respins-o.
@@ -45,14 +45,14 @@ fixă.
     \label{tab:classic}
 \end{table}
 
-\textbf{H11a și H11b sunt respinse} (tabelul~\ref{tab:classic}). Clasic este de 5,2 ori mai rapid decât un Xeon
+\textbf{H11a și H11b sunt respinse} (tabelul~\ref{tab:classic}). Clasic este de 4,6 ori mai rapid decât un Xeon
 și de 9 ori mai rapid decât partea CPU a lui Max. Nici umplerea discului nu ajunge: 24 de
-chipleturi, adică 768 de nuclee la tensiune mică, dau 7,3.
+chipleturi, adică 768 de nuclee la tensiune mică, dau 6,5.
 
-Limita este fizică. Pentru 21 ar fi nevoie de cel puțin 37 de chipleturi la frecvență maximă și de circa
-2800\,W, sau de 64 de chipleturi și 2000\,W. Adaptarea poate muta puterea, dar nu poate micșora energia fiecărei
-instrucțiuni. Pe un procesor de serie, performanța pe watt a crescut de circa 1,6 ori de la EPYC~9965 la
-Venice; dacă ritmul s-ar păstra, 21 ar deveni posibil abia peste aproximativ trei generații.
+Limita este fizică. Pentru 21 ar fi nevoie de cel puțin 42 de chipleturi la frecvență maximă și de circa
+3200\,W, sau de 64 de chipleturi și 2400\,W. Adaptarea poate muta puterea, dar nu poate micșora energia fiecărei
+instrucțiuni. Pe un procesor de serie, performanța pe watt a crescut de circa 1,4 ori de la EPYC~9965 la
+Venice; dacă ritmul s-ar păstra, 21 ar deveni posibil abia peste mai mult de patru generații.
 
 \subsection{Programe cu acceleratoare}
 
@@ -77,9 +77,9 @@ Venice; dacă ritmul s-ar păstra, 21 ar deveni posibil abia peste aproximativ t
 În platformele de date de la Google, 58--68\% din ciclurile CPU sunt calcul specific sau taxe comune, precum
 compresia și serializarea; restul sunt taxe de sistem~\cite{gonzalez2023profiling}. Presupunem
 că circuite dedicate, cu 10\% din putere, execută toată această parte de 20 de ori mai repede.
-\textbf{H11c este respinsă}: accelerarea ajunge la 10,9--13,8.
+\textbf{H11c este respinsă}: accelerarea ajunge la 9,7--12,3.
 
-Figura~\ref{fig:coverage} arată condiția exactă: \textbf{21 se atinge când circa 81\% din timp este preluat de
+Figura~\ref{fig:coverage} arată condiția exactă: \textbf{21 se atinge când circa 83\% din timp este preluat de
 circuite dedicate}. Pentru dovezile ZK acest lucru este deja adevărat
 (secțiunea~\ref{sec:aizk}), dar pentru un program oarecare nu. Studiul Google mai arată că, fără eliminarea
 așteptărilor după rețea și discuri, nici acceleratoarele ideale nu depășesc un câștig de 1,4--2,2 ori.
@@ -100,7 +100,7 @@ dispozitiv \emph{vibrant} are cel mai mare efect.
 
 \begin{itemize}
 \item SPECrate măsoară multe programe independente. Un singur program cu un singur fir nu devine mai rapid.
-\item Raportul dintre Venice și EPYC~9965 provine din SPEC CPU 2026 și este aplicat la SPEC CPU 2017.
+
 \item Performanța este considerată proporțională cu frecvența și cu numărul de chipleturi; memoria nu
 limitează.
 \item Cele 24 de chipleturi ar acoperi 97\% din disc, ceea ce este optimist; la o acoperire de 80\% ar

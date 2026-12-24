@@ -259,3 +259,43 @@ Transparență: o explorare anterioară, fără blocuri reconfigurabile și cu 2
 - Explorare după rezultate: 4x la programe generale cere circa 1400 W, sau reconfigurare optimistă și o energie a
   memoriei și comunicației redusă cu 70-80%.
 - H12b rămâne la 4,2x și fără blocurile reconfigurabile, deci nu depinde de ele.
+
+## Corecție: rezultatul oficial al lui Venice
+
+SPEC a publicat 5470 pentru două EPYC 9996 (SPECrate2017_int_base). Noi îl estimasem la 6157 (3190 x 1,93), cu 12,6% prea
+mult. Rapoartele față de Venice și față de VdoC-4 Max nu se schimbă; cele față de Xeon scad cu 11%. Verdictele rămân.
+
+# Iterația a zecea: memoria lui VdoC-5 (fixată înainte de rulare)
+
+Date măsurate: la EPYC 9996, trecerea de la DDR5-8000 la MRDIMM-12800 mărește banda cu 58%, scurtează compilarea nucleului
+Linux de la 99,4 la 93,9 s și un calcul OpenFOAM cu 21% (StorageReview; platforme diferite). De aici, cu MRDIMM, timpul
+petrecut așteptând banda este de circa 9,5% la programe generale și 46% la cele limitate de memorie.
+
+Memoria 3D: DRAM lipit direct peste chipleturi, 0,66-0,88 pJ/bit, adică 17-23% din energia HBM. Ipoteze ale noastre: 85% din
+accesări servite local (60-95%), 80% din traficul rețelei este trafic de memorie, 4 straturi DRAM, 0,24 Gb/mm² cu 80% arie
+utilă, 0,03 W/GB în repaus, rezistență termică 0,2 K cm²/W (pesimist 0,6). Cerința AI este cea a unui H100: 3,35 TB/s la un
+debit de 7,4 (echivalență presupusă).
+
+- **H13a:** doar cu memoria externă a lui Venice (16 canale MRDIMM), Clasic păstrează cel puțin 90% din cele 2,4x.
+- **H13b:** memoria 3D reduce cu cel puțin 70% energia memoriei și comunicației pe unitatea de lucru.
+- **H13c:** cu memoria 3D, Clasic ajunge la 4x Venice la programe generale (reconfigurare de bază).
+- **H13d:** DRAM-ul lipit rămâne sub 85 °C, în ambele ediții, la 740 W.
+- **H13e:** pe Vibrant cu memorie 3D, AI și clasic simultan pierd cel mult 5% din cauza benzii.
+
+Transparență: un calcul pe hârtie făcut înainte de rulare sugera că H13a, H13b și H13c vor fi la limită sau respinse.
+
+## Rezultatul iterației a zecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H13a, doar memoria externă a lui Venice | 90% din 2,4x | 2,1x (88%) | respinsă |
+| H13b, energia memoriei și comunicației | -70% | -49% (-68% cu totul optimist) | respinsă |
+| H13c, 4x Venice la programe generale | 4x | 3,2x (4,2x cu totul optimist) | respinsă |
+| H13d, DRAM sub 85 °C | 85 °C | 63 °C (77 °C pesimist) | confirmată |
+| H13e, AI și clasic simultan | pierdere de cel mult 5% | 0% (62% fără memoria 3D) | confirmată |
+
+- Fracția de așteptare la programe generale este 10,1%, nu 9,5% cât era notat înainte de rulare.
+- H12b presupunea memorie nelimitată. Cu memoria externă a lui Venice, platformele de date dau 3,5-4,0x, deci pragul nu mai
+  este atins la 58%; cu memoria 3D dau 6,2-7,7x.
+- Cifre corectate în iterația a opta (calibrarea SPEC oficială): H11a 4,6x (6,5x cu discul plin), H11c 9,7-12,3x, acoperire
+  necesară 83%, 21x la 2400-3200 W.

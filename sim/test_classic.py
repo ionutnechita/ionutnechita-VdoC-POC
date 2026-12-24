@@ -6,7 +6,7 @@ from . import classic as c
 
 class TestClassic(unittest.TestCase):
     def test_calibration(self):
-        self.assertAlmostEqual(8 * c.TILE * c.XEON, 3190 / 2 * 1.93)
+        self.assertAlmostEqual(8 * c.TILE * c.XEON, 5470 / 2)
         w = c.Mixed(0, 8).steady(0, 1.0, 0, 8)[0] / (1 + c.P4.loss)
         self.assertAlmostEqual(w / 600, 1, places=1)
 

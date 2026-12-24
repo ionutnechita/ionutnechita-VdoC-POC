@@ -1,0 +1,121 @@
+Section~\ref{sec:vdoc5} showed that VdoC-5 is limited by moving data, but assumed that memory can keep up. Here we check
+both sides: how much bandwidth VdoC-5 needs, and how much DRAM bonded directly on top of the chiplets can save.
+
+\subsection{How Much Bandwidth Matters}
+
+On an EPYC~9996, moving from DDR5-8000 to MRDIMM-12800 raised measured bandwidth by 58\%. The Linux kernel build became
+5.5\% shorter and a large OpenFOAM run 21\% shorter~\cite{storagereview2026venice}. From this we estimate the time spent
+waiting for memory: 10\% on general programs and 46\% on memory-bound ones. As cores get faster, this part stays the
+same and comes to dominate.
+
+\subsection{3D Memory}
+
+Hybrid-bonded DRAM needs 0.66--0.88\,pJ/bit, 77--83\% less than HBM~\cite{li2026atlas}. Each chiplet receives 4 DRAM
+layers. At 0.24\,Gb/mm$^2$, Classic would have about 480\,GB and 33\,TB/s with a single active layer, against a
+theoretical 1.6\,TB/s for Venice. We assume that 85\% of accesses are served locally and that 80\% of network traffic is
+memory traffic, which therefore shrinks with them.
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+\item \textbf{H13a}: with only Venice's external memory, Classic keeps at least 90\% of its general performance;
+\item \textbf{H13b}: 3D memory cuts memory and communication energy by at least 70\%;
+\item \textbf{H13c}: with 3D memory, Classic reaches 4 times Venice on general programs;
+\item \textbf{H13d}: the bonded DRAM stays below 85\,°C;
+\item \textbf{H13e}: on Vibrant, AI and classical programs running together lose at most 5\% because of bandwidth.
+\end{itemize}
+
+\subsection{Results}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & No & \multicolumn{2}{c}{Real bandwidth} & Energy \\
+        \cmidrule(lr){3-4}
+        Memory & limit & general & mem. & (W) \\
+        \midrule
+        \tabinput{results/en/v10_clasic.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC-5 Classic at 740\,W, relative to an EPYC~9996. The \emph{mem.} column is for memory-bound programs;
+    energy covers memory and communication, for the performance of one Venice}
+    \label{tab:mem}
+\end{table}
+
+\textbf{H13a is rejected}: with Venice's external memory, general performance drops from 2.4 to 2.1, and memory-bound
+programs stay at 1.5 (Table~\ref{tab:mem}). The H12b result also needs correcting: data platforms reach 3.5--4.0, not
+4.8--6.1. \textbf{Without a new memory, the target of 4 is not certain even there.}
+
+\textbf{H13b is rejected}: the saving is 49\%, not 70\%. Memory becomes much cheaper, but static power and non-local
+traffic remain.
+
+\textbf{H13c is rejected}: general programs reach 3.2, memory-bound ones 3.9, and data platforms 6.2--7.7.
+With all optimistic values, general programs reach 4.2.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=60, xmax=95, ymin=2, ymax=4.4,
+    xlabel={Accesses served by 3D memory (\%)}, ylabel={Relative to Venice},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=local_pct, y=baza, col sep=comma]
+    {results/v10_local.csv}; \addlegendentry{base}
+\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
+    table[x=local_pct, y=optimist, col sep=comma]
+    {results/v10_local.csv}; \addlegendentry{optimistic reconf.}
+\addplot[red!80!black, thick, densely dotted] coordinates {(60,4) (95,4)}; \addlegendentry{target of 4}
+\end{axis}
+\end{tikzpicture}
+\caption{General programs on VdoC-5 Classic with 3D memory}
+\label{fig:local}
+\end{figure}
+
+Figure~\ref{fig:local} shows what matters most: \textbf{data locality}. From 60\% to 95\% local accesses, performance grows
+from 2.7 to 3.5.
+
+\textbf{H13d is confirmed}: the DRAM reaches at most 63\,°C, or 77\,°C with three times the thermal resistance. A large
+disc with slow cores heats up little, which makes it well suited to bonded memory.
+
+\textbf{H13e is confirmed}: AI and classical programs together are not limited by bandwidth. At the bandwidth demand of an
+H100, 3.35\,TB/s~\cite{nvidia2023h100}, the AI tiles alone need 3.6\,TB/s. With Venice's external memory, simultaneous
+workloads would lose 62\%. \textbf{3D memory is a requirement for the Vibrant edition, not an add-on.}
+
+\subsection{Comparison with Today's Processors}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{2.6pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & & Power & Bandwidth & General \\
+        Processor & Cores & (W) & (TB/s) & programs \\
+        \midrule
+        Xeon 6767P & 64 & 350 & 0.5 & 0.24 \\
+        EPYC 9965 & 192 & 500 & 0.6 & 0.58 \\
+        EPYC 9996 & 256 & 600 & 1.6 & 1.0 \\
+        NVIDIA H100 & -- & 700 & 3.35 & -- \\
+        \midrule
+        VdoC-5, external & 992 & 740 & 1.6 & 2.1 \\
+        VdoC-5, 3D & 992 & 740 & 33 & 3.2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Theoretical peak bandwidth and general performance relative to an EPYC~9996. Existing processors have
+    published SPEC results~\cite{spec2025xeon,spec2025epyc,spec2026venice}; VdoC-5 is a model result}
+    \label{tab:cpus}
+\end{table}
+
+Table~\ref{tab:cpus} puts the figures side by side. Processor power excludes external memory modules, for VdoC-5 as well.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item The share of local accesses is assumed. The 480\,GB amount to 0.5\,GB per core, which is little for servers, so
+large programs may fall below 85\%.
+\item Waiting time comes from two programs, measured on different platforms. Latency is not modelled.
+\item For data platforms we used the same waiting time as for general programs.
+\item The equivalence between 7.4 units of AI throughput and one H100 is an assumption.
+\item The cost and manufacturing yield of the DRAM layers are not calculated.
+\end{itemize}

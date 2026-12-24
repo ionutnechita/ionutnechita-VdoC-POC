@@ -1,0 +1,123 @@
+Secțiunea~\ref{sec:vdoc5} a arătat că VdoC-5 este limitat de mutarea datelor, dar a presupus că memoria poate ține pasul.
+Verificăm aici ambele lucruri: câtă bandă cere VdoC-5 și cât poate economisi memoria DRAM lipită direct peste
+chipleturi.
+
+\subsection{Cât contează banda}
+
+La un EPYC~9996, trecerea de la DDR5-8000 la MRDIMM-12800 a mărit banda măsurată cu 58\%. Compilarea nucleului Linux a
+devenit cu 5,5\% mai scurtă, iar un calcul OpenFOAM mare cu 21\%~\cite{storagereview2026venice}. De aici estimăm timpul
+petrecut așteptând memoria: 10\% la programe generale și 46\% la cele limitate de memorie. Pe măsură ce nucleele devin
+mai rapide, această parte rămâne pe loc și ajunge să domine.
+
+\subsection{Memoria 3D}
+
+DRAM-ul legat hibrid cere 0,66--0,88\,pJ/bit, cu 77--83\% mai puțin decât HBM~\cite{li2026atlas}. Fiecare chiplet
+primește 4 straturi DRAM. La 0,24\,Gb/mm$^2$, Clasic ar avea circa 480\,GB și 33\,TB/s, cu un singur strat activ, față de
+1,6\,TB/s teoretic la Venice. Presupunem că 85\% din accesări sunt servite local și că 80\% din traficul rețelei este
+trafic de memorie, deci scade odată cu ele.
+
+\subsection{Ipoteze}
+
+\begin{itemize}
+\item \textbf{H13a}: doar cu memoria externă a lui Venice, Clasic păstrează cel puțin 90\% din performanța generală;
+\item \textbf{H13b}: memoria 3D reduce energia memoriei și a comunicației cu cel puțin 70\%;
+\item \textbf{H13c}: cu memoria 3D, Clasic ajunge la 4 ori Venice la programe generale;
+\item \textbf{H13d}: DRAM-ul lipit rămâne sub 85\,°C;
+\item \textbf{H13e}: pe Vibrant, AI și programele clasice rulate simultan pierd cel mult 5\% din cauza benzii.
+\end{itemize}
+
+\subsection{Rezultate}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & Fără & \multicolumn{2}{c}{Cu banda reală} & Energie \\
+        \cmidrule(lr){3-4}
+        Memorie & limită & general & mem. & (W) \\
+        \midrule
+        \tabinput{results/v10_clasic.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC-5 Clasic la 740\,W, față de un EPYC~9996. Coloana \emph{mem.} este pentru programe limitate de memorie;
+    energia este cea a memoriei și comunicației, pentru performanța unui Venice}
+    \label{tab:mem}
+\end{table}
+
+\textbf{H13a este respinsă}: cu memoria externă a lui Venice, performanța generală scade de la 2,4 la 2,1, iar la
+programele limitate de memorie rămâne 1,5 (tabelul~\ref{tab:mem}). Și rezultatul din H12b trebuie corectat:
+platformele de date ating 3,5--4,0, nu 4,8--6,1. \textbf{Fără o memorie nouă, ținta de 4 nu este sigură nici acolo.}
+
+\textbf{H13b este respinsă}: economia este de 49\%, nu de 70\%. Memoria este mult mai ieftină, dar rămân consumul static și
+traficul care nu este local.
+
+\textbf{H13c este respinsă}: programele generale ajung la 3,2, cele limitate de memorie la 3,9, iar
+platformele de date la 6,2--7,7. Cu toate valorile optimiste, programele generale ajung la 4,2.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=60, xmax=95, ymin=2, ymax=4.4,
+    xlabel={Accesări servite de memoria 3D (\%)}, ylabel={Față de Venice},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[blue!70!black, thick, mark=*, mark size=1.2pt] table[x=local_pct, y=baza, col sep=comma]
+    {results/v10_local.csv}; \addlegendentry{bază}
+\addplot[green!50!black, thick, dashed, mark=square*, mark size=1.2pt, mark options=solid]
+    table[x=local_pct, y=optimist, col sep=comma]
+    {results/v10_local.csv}; \addlegendentry{reconf. optimistă}
+\addplot[red!80!black, thick, densely dotted] coordinates {(60,4) (95,4)}; \addlegendentry{ținta de 4}
+\end{axis}
+\end{tikzpicture}
+\caption{Programe generale pe VdoC-5 Clasic cu memorie 3D}
+\label{fig:local}
+\end{figure}
+
+Figura~\ref{fig:local} arată ce contează cel mai mult: \textbf{localitatea datelor}. De la 60\% la 95\% accesări locale,
+performanța crește de la 2,7 la 3,5.
+
+\textbf{H13d este confirmată}: DRAM-ul ajunge la cel mult 63\,°C, sau 77\,°C cu o rezistență termică de trei ori mai mare.
+Un disc mare, cu nuclee lente, se încălzește puțin, deci este potrivit pentru memorie lipită.
+
+\textbf{H13e este confirmată}: AI și programele clasice împreună nu sunt limitate de bandă. La cerința de bandă a unui
+H100, de 3,35\,TB/s~\cite{nvidia2023h100}, numai modulele AI cer 3,6\,TB/s. Cu memoria externă a lui Venice, sarcinile
+simultane ar pierde 62\%. \textbf{Memoria 3D este condiția pentru ediția Vibrant, nu un adaos.}
+
+\subsection{Comparație cu procesoarele de azi}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{2.6pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & & Putere & Bandă & Programe \\
+        Procesor & Nuclee & (W) & (TB/s) & generale \\
+        \midrule
+        Xeon 6767P & 64 & 350 & 0,5 & 0,24 \\
+        EPYC 9965 & 192 & 500 & 0,6 & 0,58 \\
+        EPYC 9996 & 256 & 600 & 1,6 & 1,0 \\
+        NVIDIA H100 & -- & 700 & 3,35 & -- \\
+        \midrule
+        VdoC-5, extern & 992 & 740 & 1,6 & 2,1 \\
+        VdoC-5, 3D & 992 & 740 & 33 & 3,2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Banda teoretică maximă și performanța generală față de un EPYC~9996. Procesoarele existente au rezultate
+    SPEC publicate~\cite{spec2025xeon,spec2025epyc,spec2026venice}; VdoC-5 este un rezultat de model}
+    \label{tab:cpus}
+\end{table}
+
+Tabelul~\ref{tab:cpus} pune alături cifrele. Puterea procesoarelor nu include modulele de memorie externe, nici la
+VdoC-5.
+
+\subsection{Limite}
+
+\begin{itemize}
+\item Procentul de accesări locale este presupus. Cei 480\,GB înseamnă 0,5\,GB pe nucleu, puțin pentru servere, deci
+programele mari pot coborî sub 85\%.
+\item Timpul de așteptare vine din două programe, măsurate pe platforme diferite. Latența nu este modelată.
+\item Pentru platformele de date am folosit aceeași așteptare ca la programele generale.
+\item Echivalența dintre 7,4 unități de debit AI și un H100 este o presupunere.
+\item Costul și randamentul de fabricație ale straturilor DRAM nu sunt calculate.
+\end{itemize}

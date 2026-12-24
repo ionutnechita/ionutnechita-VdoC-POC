@@ -21,6 +21,7 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/run_v7.py` | AI și dovezi ZK simultan |
 | `sim/classic.py` | calculul clasic și ediția Universal |
 | `sim/vdoc5.py` | VdoC-5, proiecția pentru 2029 |
+| `sim/memory.py` | memoria 3D pentru VdoC-5 |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
 | `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
 | `results/` | CSV-uri și tabele LaTeX generate de simulator |
@@ -40,7 +41,8 @@ python3 -m sim.run_v6                          # VdoC-4 (circa 1,5 minute)
 python3 -m sim.run_v7                          # AI și ZK simultan
 python3 -m sim.classic                         # calcul clasic
 python3 -m sim.vdoc5                           # VdoC-5
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5   # teste
+python3 -m sim.memory                          # memoria 3D
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 
