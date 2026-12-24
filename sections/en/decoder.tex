@@ -106,6 +106,49 @@ under 1\,\textmu s per cycle, but only up to distance 11 and with a latency belo
 commercial accelerators~\cite{senior2026alphaqubit}. For $d = 25$ it therefore remains an option for
 the future.
 
+\subsection{A Decoder in Verilog}
+\label{sec:decoderrtl}
+
+We also wrote the decoder as a circuit (\texttt{rtl/decoder.v}), with one small unit for each measurement in the window of $2d$ cycles.
+Units send their cluster label and parity to their neighbours, so clusters grow in parallel. Helios uses the same idea and reached
+$d = 21$ on a large FPGA~\cite{liyanage2023helios}. The hypotheses, fixed before writing the circuit, are:
+\begin{itemize}
+\item \textbf{H19a}: the correction always cancels the syndrome, clusters are identical to those in Python, and single errors at $d = 3$ and
+pairs at $d = 5$ are corrected;
+\item \textbf{H19b}: at $d = 5$ and $p = 1\%$, the number of logical errors differs by at most 5\% from Python;
+\item \textbf{H19c}: the $d = 5$ version fits in an ECP5-25F and exceeds 100\,MHz;
+\item \textbf{H19d}: at $d = 5$ and $p = 0.5\%$, 99.9\% of windows finish within 5.5\,\textmu s, the duration of $d$ cycles;
+\item \textbf{H19e}: the number of LUTs per unit grows by at most 25\% from $d = 3$ to $d = 7$.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Clock cycles} & 99.9\% & Limit \\
+        \cmidrule(lr){4-5}
+        $d$ & Units & LUTs & mean & 99.9\% & (\textmu s) & (\textmu s) \\
+        \midrule
+        \tabinput{results/en/v16_decodor.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{The decoder in Verilog, at $p = 0.5\%$. LUTs are counted after synthesis, and time uses 107\,MHz, the lowest frequency
+    obtained at $d = 5$; the $d = 3$ and $d = 7$ versions were not placed on the FPGA}
+    \label{tab:decrtl}
+\end{table}
+
+\textbf{H19a is confirmed}: no deviation in the 4096 possible syndromes at $d = 3$ with 3 cycles, in the 63,903 error pairs at $d = 5$, or
+in 540,000 random windows. \textbf{H19b is confirmed}: 3240 logical errors against 3223, in 200,000 windows. Decisions sometimes
+differ, because a cluster can have several equally good corrections.
+
+\textbf{H19c and H19d are confirmed} (Table~\ref{tab:decrtl}): the circuit takes 9331 LUTs after placement, 38\% of the FPGA, and reaches
+107--114\,MHz. 99.9\% of windows finish within 1.4\,\textmu s, four times faster than needed.
+
+\textbf{H19e is rejected}: the cost per unit grows by 37\%, from 60 to 83 LUTs, partly because labels get longer. At $d = 25$ it would take 15,600
+units, or more than 1.2 million LUTs for a single error type. \textbf{This form is fast, but too large for 880 logical qubits.} A real
+chiplet must reuse its units, as compact circuits such as the one in Table~\ref{tab:asic} do; the spare speed shows that there is room for it.
+
 \subsection{Consequence for the Architecture}
 
 We propose a dedicated \textbf{decoder chiplet} in layer 3. For 880 logical qubits it needs 14\,W, plus 5\,W for the link, so it takes
@@ -118,5 +161,6 @@ We propose a dedicated \textbf{decoder chiplet} in layer 3. For 880 logical qubi
 \item Phenomenological noise is simpler than real noise; gate errors would increase the cost.
 \item Operations are counted, but their energy, utilization and duration are assumed.
 \item Cost is measured on separate windows; stitching them together is not simulated.
+\item The circuit is simulated and placed for an FPGA, but has not run on a board. It does not check the 14\,W, which come from another circuit.
 \item We decode a quantum memory, not logical operations between qubits.
 \end{itemize}

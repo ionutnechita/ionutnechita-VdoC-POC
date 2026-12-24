@@ -26,15 +26,16 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/continuous.py` | funcționarea continuă la 740 W și îmbătrânirea la sarcină plină |
 | `sim/spares.py` | module AI de rezervă la VdoC-4 Max |
 | `sim/editions.py` | Eco, Max cu 8 și Max cu 10 module pe urmele reale |
-| `rtl/` | limitatorul de putere în Verilog, bancul de test și proprietățile formale |
-| `sim/rtl.py` | verificarea circuitului |
+| `rtl/` | limitatorul de putere și decodorul cuantic în Verilog, bancurile de test și proprietățile formale |
+| `sim/rtl.py` | verificarea limitatorului |
+| `sim/rtl_decoder.py` | verificarea decodorului cuantic în Verilog |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
 | `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
 | `results/` | CSV-uri și tabele LaTeX generate de simulator |
 
 ## Comenzi
 
-Simulatorul cere doar Python 3.10+, fără pachete suplimentare. Excepție: `sim.rtl` cere
+Simulatorul cere doar Python 3.10+, fără pachete suplimentare. Excepție: `sim.rtl` și `sim.rtl_decoder` cer
 [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) în `PATH`; fără el, testul circuitului este sărit.
 
 ```bash
@@ -53,8 +54,9 @@ python3 -m sim.cost5                           # costul lui VdoC-5
 python3 -m sim.continuous                      # 740 W continuu
 python3 -m sim.spares                          # module AI de rezervă
 python3 -m sim.editions                        # edițiile pe urme reale (circa 1,5 minute)
-python3 -m sim.rtl                             # circuitul; cere OSS CAD Suite în PATH
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_spares sim.test_editions sim.test_rtl   # teste
+python3 -m sim.rtl                             # limitatorul; cere OSS CAD Suite în PATH
+python3 -m sim.rtl_decoder                     # decodorul; cere și un compilator C++ (până la 9 minute)
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_spares sim.test_editions sim.test_rtl sim.test_rtl_decoder   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 

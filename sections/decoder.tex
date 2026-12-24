@@ -106,6 +106,50 @@ decodează în timp real, sub 1\,\textmu s pe ciclu, dar numai până la distan�
 500\,\textmu s, pe acceleratoare comerciale~\cite{senior2026alphaqubit}. Pentru $d = 25$ rămâne deci o opțiune
 de viitor.
 
+\subsection{Un decodor în Verilog}
+\label{sec:decoderrtl}
+
+Am scris decodorul și ca circuit (\texttt{rtl/decoder.v}), cu câte o unitate mică pentru fiecare măsurătoare din fereastra de $2d$
+cicluri. Unitățile își trimit vecinilor eticheta grupului și paritatea, deci grupurile cresc în paralel. Ideea este folosită și de
+Helios, care a ajuns la $d = 21$ pe un FPGA mare~\cite{liyanage2023helios}. Ipotezele, fixate înainte de scrierea circuitului, sunt:
+\begin{itemize}
+\item \textbf{H19a}: corecția anulează mereu sindromul, grupurile sunt identice cu cele din Python, iar erorile simple la $d = 3$ și
+perechile la $d = 5$ sunt corectate;
+\item \textbf{H19b}: la $d = 5$ și $p = 1\%$, numărul erorilor logice diferă cu cel mult 5\% față de Python;
+\item \textbf{H19c}: varianta $d = 5$ încape într-un ECP5-25F și trece de 100\,MHz;
+\item \textbf{H19d}: la $d = 5$ și $p = 0{,}5\%$, 99,9\% din ferestre se termină în 5,5\,\textmu s, durata a $d$ cicluri;
+\item \textbf{H19e}: numărul de LUT pe unitate crește cu cel mult 25\% de la $d = 3$ la $d = 7$.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Cicluri de ceas} & 99,9\% & Limită \\
+        \cmidrule(lr){4-5}
+        $d$ & Unități & LUT & medie & 99,9\% & (\textmu s) & (\textmu s) \\
+        \midrule
+        \tabinput{results/v16_decodor.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Decodorul în Verilog, la $p = 0{,}5\%$. LUT sunt cele de după sinteză, iar timpul folosește 107\,MHz, frecvența cea mai mică
+    obținută la $d = 5$; variantele $d = 3$ și $d = 7$ nu au fost plasate pe FPGA}
+    \label{tab:decrtl}
+\end{table}
+
+\textbf{H19a este confirmată}: nicio abatere în cele 4096 de sindroame posibile la $d = 3$ cu 3 cicluri, în cele 63\,903 perechi de erori
+la $d = 5$ și în 540\,000 de ferestre aleatoare. \textbf{H19b este confirmată}: 3240 de erori logice față de 3223, în 200\,000 de ferestre.
+Deciziile diferă uneori, pentru că un grup poate avea mai multe corecții la fel de bune.
+
+\textbf{H19c și H19d sunt confirmate} (tabelul~\ref{tab:decrtl}): circuitul ocupă 9331 de LUT după plasare, 38\% din FPGA, și ajunge la
+107--114\,MHz. 99,9\% din ferestre se termină în 1,4\,\textmu s, de patru ori mai repede decât este nevoie.
+
+\textbf{H19e este respinsă}: costul pe unitate crește cu 37\%, de la 60 la 83 de LUT, în parte pentru că etichetele devin mai lungi. La $d = 25$ ar fi
+nevoie de 15\,600 de unități, adică de peste 1,2 milioane de LUT pentru un singur tip de eroare. \textbf{Forma aceasta este rapidă, dar prea
+mare pentru 880 de qubiți logici.} Un chiplet real trebuie să refolosească unitățile, cum fac circuitele compacte precum
+cel din tabelul~\ref{tab:asic}; viteza rămasă liberă arată că este loc pentru aceasta.
+
 \subsection{Consecința pentru arhitectură}
 
 Propunem un \textbf{chiplet decodor} dedicat în stratul 3. Pentru 880 de qubiți logici are nevoie de 14\,W, plus 5\,W pentru legătură,
@@ -118,5 +162,6 @@ deci de 9\,W din rezervă peste cei 10\,W alocați; în cei 5\,W care rămân du
 \item Zgomotul fenomenologic este mai simplu decât cel real; erorile din porți ar crește costul.
 \item Operațiile sunt numărate, dar energia, utilizarea și durata lor sunt presupuse.
 \item Costul este măsurat pe ferestre separate; îmbinarea lor nu este simulată.
+\item Circuitul este simulat și plasat pentru FPGA, dar nu a rulat pe o placă. El nu verifică cei 14\,W, care vin din alt circuit.
 \item Decodăm o memorie cuantică, nu operații logice între qubiți.
 \end{itemize}

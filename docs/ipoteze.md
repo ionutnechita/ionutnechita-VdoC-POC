@@ -481,3 +481,33 @@ ieftină ediție care ține întârzierea medie sub 100 ms.
 - Explorare după aflarea rezultatului: cu pași de 5%, Max 10 duce 130% (98,6 ms) și costă cu 3,9% mai puțin pe unitatea de sarcină
   decât Max 8 la 120%. Verdictul nu s-ar schimba.
 - Regula: Eco până la 60%, Max 8 între 80 și 120%, Max 10 pentru sarcină continuă la plafon.
+
+# Iterația a șaisprezecea: decodorul în Verilog (fixată înainte de scrierea circuitului)
+
+Circuit Union-Find distribuit: o unitate pentru fiecare măsurătoare, fereastră de 2d cicluri, un singur tip de eroare. Referința este
+`sim/decoder.py`. Ținta este același FPGA ca la limitator, ECP5-25F. O fereastră trebuie terminată în timpul a d cicluri cuantice de
+1,1 µs, deci 5,5 µs la d = 5.
+
+- **H19a (corectitudine):** corecția anulează sindromul în toate cazurile, inclusiv pentru toate cele 4096 de sindroame la d = 3 cu 3
+  cicluri; toate erorile simple la d = 3 și toate perechile de erori la d = 5 sunt corectate; grupurile crescute sunt identice cu cele
+  din Python.
+- **H19b (precizie):** la d = 5 și p = 1%, pe aceleași erori, numărul erorilor logice diferă cu cel mult 5% față de Python.
+- **H19c (încape):** decodorul pentru d = 5 încape în ECP5-25F (24 288 LUT) și ajunge la cel puțin 100 MHz.
+- **H19d (timp):** la d = 5 și p = 0,5%, 99,9% din ferestre se termină în 5,5 µs la frecvența obținută pe FPGA.
+- **H19e (scalare):** numărul de LUT pe unitate crește cu cel mult 25% de la d = 3 la d = 7, deci costul total poate fi extrapolat.
+
+Nu verific cei 14 W din articol: ei vin dintr-un ASIC publicat, cu altă arhitectură.
+
+## Rezultatul iterației a șaisprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H19a, corectitudine | nicio abatere | 0 din 4096 sindroame, 74 erori simple, 63 903 perechi și 540 000 ferestre aleatoare | confirmată |
+| H19b, erori logice la d = 5, p = 1% | ±5% față de Python | 3240 față de 3223 (+0,5%) | confirmată |
+| H19c, încape la d = 5 | 24 288 LUT, 100 MHz | 9331 LUT, 107-114 MHz | confirmată |
+| H19d, timp la d = 5, p = 0,5% | 99,9% în 5,5 µs | 149 de cicluri, 1,39 µs | confirmată |
+| H19e, LUT pe unitate, d = 3 la d = 7 | cel mult +25% | 60,5 la 83,0 (+37%) | respinsă |
+
+- LUT pe unitate sunt numărate după sinteză; 9331 este numărul de după plasare. Variantele d = 3 și d = 7 nu au fost plasate.
+- La d = 25 forma distribuită ar cere 15 600 de unități pentru un tip de eroare, deci peste 1,2 milioane de LUT.
+- Circuitul nu a rulat pe o placă și nu verifică cei 14 W.

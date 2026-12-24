@@ -63,17 +63,18 @@ def syndrome(g, errors):
     return hot
 
 
-def decode(g, hot):
+def decode(g, hot, full=None):
     """Intoarce (muchiile corectiei, operatii elementare, pasi de crestere).
 
     O operatie = un acces la starea unui varf, a unei muchii sau a unui grup.
+    `full`, daca este dat, primeste muchiile complet crescute.
     """
     ops = steps = 0
     parent, size = {v: v for v in hot}, dict.fromkeys(hot, 1)
     odd = dict.fromkeys(hot, True)             # radacina -> paritate
     edge_of = dict.fromkeys(hot, False)        # radacina -> atinge marginea
     front = {v: [v] for v in hot}
-    grown, full = {}, []
+    grown, full = {}, [] if full is None else full
     border, ends, adj = g.border, g.ends, g.adj
     ops += 4 * len(hot)
 
