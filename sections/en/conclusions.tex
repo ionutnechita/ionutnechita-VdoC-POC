@@ -20,6 +20,8 @@ confirmed), but at low load payback takes 15.5 years (H6a rejected).
 loses its effect in about two weeks, and a simple electrode does just as well.
 \item A direct link to the QPU brings only 4--6\% with current technology; the advantage appears only
 if decoding falls to a few microseconds.
+\item The AI tiles can decode quantum errors in real time (H8a--H8c confirmed, with assumed
+efficiency), but a dedicated chiplet would do the same with about 14\,W instead of 463\,W.
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -35,6 +37,6 @@ proof generation.
 \item \textbf{Cost}: current prices, and design cost as a function of volume.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
-\item \textbf{Quantum layer}: a decoder running on the AI tiles, with measured latency.
+\item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
 \item \textbf{Variants}: a different mix of AI, CPU and ZK chiplets for each profile.
 \end{itemize}

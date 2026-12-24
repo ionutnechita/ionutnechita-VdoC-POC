@@ -32,10 +32,11 @@ python3 -m sim.run
 python3 -m sim.run_v2
 python3 -m sim.run_v3
 python3 -m sim.layers
+python3 -m sim.run_v5
 python3 -m unittest sim.test_sim \
     sim.test_v2 sim.test_v3 \
-    sim.test_layers
+    sim.test_layers sim.test_decoder
 \end{lstlisting}
 
-Commands two to five regenerate the files in \texttt{results/}, from which the paper
+Commands two to six regenerate the files in \texttt{results/}, from which the paper
 takes its result tables and plots directly.

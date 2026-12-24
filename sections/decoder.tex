@@ -1,0 +1,140 @@
+Capitolul anterior arată că stratul 3 are nevoie întâi de un decodor rapid. Aici construim
+unul, îi numărăm operațiile și verificăm dacă modulele AI sunt locul potrivit pentru el.
+
+\subsection{Algoritm și model}
+
+Folosim decodorul Union-Find~\cite{delfosse2021unionfind}. Fiecare măsurătoare schimbată
+pornește un grup, grupurile cresc până se unesc sau ating marginea codului, iar corecția se
+citește din arborele fiecărui grup. Codul este cel de suprafață rotit, iar la fiecare ciclu orice
+qubit și orice măsurătoare greșesc cu probabilitatea $p$ (zgomot fenomenologic).
+
+Pentru decodarea continuă folosim ferestre de $2d$ cicluri, din care $d$ sunt
+definitive, după ideea ferestrelor suprapuse~\cite{skoric2023window}. Fiecare qubit logic are două
+decodoare, pentru erori X și Z. Implementarea numără fiecare acces la starea unui nod, a unei
+muchii sau a unui grup.
+
+Pentru un modul AI presupunem 20\,pJ pe operație și o utilizare de 5\%, fiindcă algoritmul este
+neregulat. Rezultă $1{,}9 \times 10^{11}$ operații pe secundă. Ipotezele, fixate înainte de rulare, sunt:
+\begin{itemize}
+\item \textbf{H8a}: la $p = 1\%$, eroarea logică scade de cel puțin 2 ori când distanța crește cu 2;
+\item \textbf{H8b}: la $d = 25$ și $p = 0{,}5\%$, VdoC-3 decodează în timp real cel puțin 880 de
+qubiți logici, cât permite legătura;
+\item \textbf{H8c}: în aceleași condiții, un singur fir la 1\,ns pe operație termină 99,9\% din
+ferestre în mai puțin de 27,5\,\textmu s, deci fără restanțe.
+\end{itemize}
+
+\subsection{Corectitudine}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, ymode=log, xmin=0.4, xmax=3.1,
+    xlabel={Eroare fizică $p$ (\%)}, ylabel={Eroare logică pe ciclu}, font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.97,0.04)}, anchor=south east, draw=none, fill=none}]
+\addplot[red!80!black, thick, mark=square*, mark size=1.3pt]
+    table[x=p, y=d3, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=3$}
+\addplot[orange!90!black, thick, mark=triangle*, mark size=1.5pt]
+    table[x=p, y=d5, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=5$}
+\addplot[green!50!black, thick, mark=diamond*, mark size=1.5pt]
+    table[x=p, y=d7, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=7$}
+\addplot[blue!70!black, thick, mark=*, mark size=1.3pt]
+    table[x=p, y=d9, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=9$}
+\end{axis}
+\end{tikzpicture}
+\caption{Eroarea logică a decodorului; 40\,000 de ferestre de $d$ cicluri pe punct}
+\label{fig:decoder}
+\end{figure}
+
+Decodorul corectează toate erorile de cel mult $(d-1)/2$ locații, cum cere teoria: am verificat
+exhaustiv $d=3$ și $d=5$ (cu 2 cicluri) și 5000 de cazuri aleatoare la $d=7$.
+\textbf{H8a este confirmată}: la $p = 1\%$, eroarea pe ciclu scade în medie de 2,96 ori la fiecare pas
+(figura~\ref{fig:decoder}). Eroarea pe fereastră nu mai scade cu distanța de la circa 2,5\%,
+apropiat de pragul publicat de 2,6\%.
+
+\subsection{Cost și capacitate}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        $d$ & $p$ (\%) & Op./ciclu & Medie & 99,9\% & Limită & Qubiți \\
+        \midrule
+        \tabinput{results/v5_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Costul decodării: operații pe ciclu util pentru un tip de eroare, latența ferestrei la 1\,ns pe operație (\textmu s) și qubiții logici deserviți de VdoC-3}
+    \label{tab:decoder}
+\end{table}
+
+\textbf{H8b și H8c sunt confirmate} (tabelul~\ref{tab:decoder}). La $d = 25$ și $p = 0{,}5\%$,
+VdoC-3 ar deservi circa 1520 de qubiți logici, iar 99,9\% din ferestre se termină în 17,0\,\textmu s.
+Calitatea qubiților fizici contează însă mult: la $p = 1\%$ capacitatea scade la 674, iar un singur fir
+nu mai ține pasul.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Ipoteză schimbată & Qubiți logici \\
+        \midrule
+        \tabinput{results/v5_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Capacitatea la $d = 25$, $p = 0{,}5\%$, în funcție de eficiența presupusă a modulelor AI}
+    \label{tab:decsens}
+\end{table}
+
+H8b depinde direct de eficiența presupusă (tabelul~\ref{tab:decsens}). La o utilizare de 1\%,
+posibilă pentru cod foarte neregulat, capacitatea scade la 304 și ipoteza nu ar mai fi
+confirmată.
+
+\subsection{Modul AI sau circuit dedicat?}
+
+Un decodor ASIC publicat, tot pe bază de grupuri, prelucrează un ciclu al unui cod cu 1057 de qubiți
+($d = 23$) în 240\,ns, cu 8\,mW și 0,06\,mm$^2$~\cite{barber2025decoder}.
+Tabelul~\ref{tab:asic} compară cele două soluții pentru 880 de qubiți logici, cu două circuite pentru
+fiecare.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Soluție & Putere (W) & Arie (mm$^2$) \\
+        \midrule
+        module AI & 463 & 669 \\
+        circuite dedicate & 14 & 106 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Decodarea pentru 880 de qubiți logici. Pentru circuitele dedicate folosim valorile de la $d = 23$, fără interconectare}
+    \label{tab:asic}
+\end{table}
+
+Circuitul dedicat consumă de circa 33 de ori mai puțin. Diferența este atât de mare încât concluzia
+rămâne valabilă și la o utilizare de 20\% a modulelor AI, când raportul ar fi de circa 8.
+\textbf{Modulele AI pot decoda, dar nu ele ar trebui să o facă.}
+
+Rețelele neuronale se potrivesc mai bine cu modulele AI și sunt mai precise. AlphaQubit 2
+decodează în timp real, sub 1\,\textmu s pe ciclu, dar numai până la distanța 11 și cu o latență sub
+500\,\textmu s, pe acceleratoare comerciale~\cite{senior2026alphaqubit}. Pentru $d = 25$ rămâne deci o opțiune
+de viitor.
+
+\subsection{Consecința pentru arhitectură}
+
+Propunem un \textbf{chiplet decodor} dedicat în stratul 3. Pentru 880 de qubiți logici ar avea
+nevoie de 14\,W, plus 5\,W pentru legătură, deci mai mult decât cei 10\,W alocați. Sunt două variante:
+\begin{itemize}
+\item în bugetul actual, cu 5\,W pentru decodare, circa 310 qubiți logici;
+\item cu încă 9\,W din rezerva de 45\,W, toți cei 880.
+\end{itemize}
+Modulele AI rămân libere pentru sarcina lor și pot prelua decodarea neuronală
+la distanțe mici.
+
+\subsection{Limite}
+
+\begin{itemize}
+\item Zgomotul fenomenologic este mai simplu decât cel real; erorile din porți ar crește costul.
+\item Operațiile sunt numărate, dar energia, utilizarea și durata lor sunt presupuse.
+\item Costul este măsurat pe ferestre separate; îmbinarea lor nu este simulată.
+\item Decodăm o memorie cuantică, nu operații logice între qubiți.
+\end{itemize}

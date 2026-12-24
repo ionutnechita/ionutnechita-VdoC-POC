@@ -158,15 +158,15 @@ demonstrated by Google has a mean latency of 63\,\textmu s at distance
 \end{table}
 
 With today's decoder the gain is only 4\% (Table~\ref{tab:reaction}). It exceeds 20\% only once
-decoding falls to about 5\,\textmu s. The priority is therefore a fast decoder on the AI tiles,
-not a shorter link.
+decoding falls to about 5\,\textmu s. The priority is therefore a fast decoder, not a
+shorter link (Section~\ref{sec:decoder}).
 
 \subsection{What Fits in 10\,W}
 
 A surface-code logical qubit at distance $d$ produces $d^2-1$ syndrome bits per
 cycle~\cite{terhal2015qec}. With 5\,W for the link and 10\,pJ/bit (an assumption), the bandwidth is
-enough for about 880 logical qubits at $d = 25$. This is a limit of the link, not of decoding,
-which is not included.
+enough for about 880 logical qubits at $d = 25$. This is a limit of the link; decoding is
+covered in Section~\ref{sec:decoder}.
 
 The rest of the budget covers the random number generator. An ML-DSA signature uses 32 random
 bytes~\cite{fips204}, so 1\,Mbit/s is enough for almost 3900 signatures per second. Generator speed

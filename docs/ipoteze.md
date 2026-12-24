@@ -76,3 +76,30 @@ Strat 3: fără ipoteză. Limitele rezultă direct din latențele publicate, dec
 Limite: OECT la 16 zile 49,5%, la 30 de zile 48,7%; umiditate + electrod 98,9%.
 Corectură între rulări: sensibilitatea OECT îmbătrânit fusese citită greșit din articol (76% și 56%
 în loc de 34% și 27%). H7a și H7b folosesc un senzor nou și nu sunt afectate.
+
+# Iterația a cincea: decodor de erori cuantice (fixată înainte de rulare)
+
+Decodor Union-Find real pentru codul de suprafață rotit, cu zgomot fenomenologic (eroare p pe
+qubit și pe măsurătoare, la fiecare ciclu de 1,1 µs). Operațiile elementare sunt numărate în cod.
+Decodarea continuă folosește ferestre de 2d cicluri, din care d sunt definitive. Fiecare qubit
+logic cere două decodoare (X și Z). Pe modulele AI presupunem 20 pJ pe operație și 5% utilizare,
+deoarece codul este neregulat: 75 W / 20 pJ x 5% = 1,9 x 10^11 operații/s pe modul.
+
+- **H8a (corectitudine):** la p = 1%, eroarea logică pe ciclu scade de cel puțin 2 ori la fiecare
+  creștere a distanței cu 2 (medie geometrică, d = 3-9).
+- **H8b (capacitate):** la d = 25 și p = 0,5%, VdoC-3 decodează în timp real cel puțin 880 de
+  qubiți logici sub 800 W, adică limita legăturii de 5 W.
+- **H8c (latență):** la d = 25 și p = 0,5%, 99,9% din ferestre sunt decodate de un singur fir, la
+  1 ns pe operație, în mai puțin de d cicluri (27,5 µs), deci fără să se acumuleze întârziere.
+
+Comparație raportată indiferent de rezultat: un ASIC dedicat publicat (0,06 mm², 8 mW).
+
+## Rezultatul iterației a cincea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H8a, scăderea erorii la p = 1% | 2x | 2,96x | confirmată |
+| H8b, qubiți logici în timp real | 880 | circa 1520 (304 la utilizare 1%) | confirmată, dependentă de ipoteze |
+| H8c, latența la 99,9% | 27,5 µs | 17,0 µs (36,7 µs la p = 1%) | confirmată |
+
+Comparația cu ASIC-ul: 463 W pe module AI față de circa 14 W, deci arhitectura primește un chiplet decodor.

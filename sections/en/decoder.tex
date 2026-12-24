@@ -1,0 +1,139 @@
+The previous section shows that layer 3 first needs a fast decoder. Here we build one, count its
+operations, and check whether the AI tiles are the right place for it.
+
+\subsection{Algorithm and Model}
+
+We use the Union-Find decoder~\cite{delfosse2021unionfind}. Each changed measurement starts a
+cluster, clusters grow until they merge or reach the edge of the code, and the correction is read
+from each cluster's tree. The code is the rotated surface code, and in every cycle each qubit and
+each measurement fails with probability $p$ (phenomenological noise).
+
+For continuous decoding we use windows of $2d$ cycles, of which $d$ are final, following the idea
+of overlapping windows~\cite{skoric2023window}. Each logical qubit has two decoders, for X and Z
+errors. The implementation counts every access to the state of a node, an edge or a cluster.
+
+For an AI tile we assume 20\,pJ per operation and 5\% utilization, because the algorithm is
+irregular. This gives $1.9 \times 10^{11}$ operations per second. The hypotheses, fixed before
+running, are:
+\begin{itemize}
+\item \textbf{H8a}: at $p = 1\%$, the logical error falls at least 2 times when the distance grows
+by 2;
+\item \textbf{H8b}: at $d = 25$ and $p = 0.5\%$, VdoC-3 decodes at least 880 logical qubits in real
+time, as many as the link allows;
+\item \textbf{H8c}: under the same conditions, a single thread at 1\,ns per operation finishes
+99.9\% of windows in less than 27.5\,\textmu s, so no backlog builds up.
+\end{itemize}
+
+\subsection{Correctness}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, ymode=log, xmin=0.4, xmax=3.1,
+    xlabel={Physical error $p$ (\%)}, ylabel={Logical error per cycle}, font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.97,0.04)}, anchor=south east, draw=none, fill=none}]
+\addplot[red!80!black, thick, mark=square*, mark size=1.3pt]
+    table[x=p, y=d3, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=3$}
+\addplot[orange!90!black, thick, mark=triangle*, mark size=1.5pt]
+    table[x=p, y=d5, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=5$}
+\addplot[green!50!black, thick, mark=diamond*, mark size=1.5pt]
+    table[x=p, y=d7, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=7$}
+\addplot[blue!70!black, thick, mark=*, mark size=1.3pt]
+    table[x=p, y=d9, col sep=comma] {results/v5_acuratete_grafic.csv}; \addlegendentry{$d=9$}
+\end{axis}
+\end{tikzpicture}
+\caption{Logical error of the decoder; 40,000 windows of $d$ cycles per point}
+\label{fig:decoder}
+\end{figure}
+
+The decoder corrects all errors of at most $(d-1)/2$ locations, as theory requires: we checked
+$d=3$ and $d=5$ (with 2 cycles) exhaustively, and 5000 random cases at $d=7$. \textbf{H8a is
+confirmed}: at $p = 1\%$ the error per cycle falls on average 2.96 times per step
+(Figure~\ref{fig:decoder}). The error per window stops falling with distance at about 2.5\%, close
+to the published threshold of 2.6\%.
+
+\subsection{Cost and Capacity}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        $d$ & $p$ (\%) & Op./cycle & Mean & 99.9\% & Limit & Qubits \\
+        \midrule
+        \tabinput{results/en/v5_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Decoding cost: operations per useful cycle for one error type, window latency at 1\,ns per operation (\textmu s), and logical qubits served by VdoC-3}
+    \label{tab:decoder}
+\end{table}
+
+\textbf{H8b and H8c are confirmed} (Table~\ref{tab:decoder}). At $d = 25$ and $p = 0.5\%$, VdoC-3
+would serve about 1520 logical qubits, and 99.9\% of windows finish within 17.0\,\textmu s. The quality
+of the physical qubits matters a great deal, however: at $p = 1\%$ capacity falls to 674, and a single
+thread no longer keeps up.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Changed assumption & Logical qubits \\
+        \midrule
+        \tabinput{results/en/v5_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Capacity at $d = 25$, $p = 0.5\%$, by assumed efficiency of the AI tiles}
+    \label{tab:decsens}
+\end{table}
+
+H8b depends directly on the assumed efficiency (Table~\ref{tab:decsens}). At 1\% utilization, which is
+possible for very irregular code, capacity falls to 304 and the hypothesis would no longer be
+confirmed.
+
+\subsection{AI Tile or Dedicated Circuit?}
+
+A published ASIC decoder, also cluster based, processes one cycle of a 1057-qubit code
+($d = 23$) in 240\,ns, using 8\,mW and 0.06\,mm$^2$~\cite{barber2025decoder}. Table~\ref{tab:asic}
+compares the two solutions for 880 logical qubits, with two circuits for each.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Solution & Power (W) & Area (mm$^2$) \\
+        \midrule
+        AI tiles & 463 & 669 \\
+        dedicated circuits & 14 & 106 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Decoding for 880 logical qubits. For the dedicated circuits we use the $d = 23$ values, without interconnect}
+    \label{tab:asic}
+\end{table}
+
+The dedicated circuit uses about 33 times less power. The gap is so large that the conclusion holds
+even at 20\% utilization of the AI tiles, where the ratio would be about 8. \textbf{The AI tiles can
+decode, but they are not the ones that should.}
+
+Neural networks fit the AI tiles better and are more accurate. AlphaQubit 2 decodes in real time,
+under 1\,\textmu s per cycle, but only up to distance 11 and with a latency below 500\,\textmu s, on
+commercial accelerators~\cite{senior2026alphaqubit}. For $d = 25$ it therefore remains an option for
+the future.
+
+\subsection{Consequence for the Architecture}
+
+We propose a dedicated \textbf{decoder chiplet} in layer 3. For 880 logical qubits it would need
+14\,W, plus 5\,W for the link, which is more than the 10\,W allocated. There are two options:
+\begin{itemize}
+\item within the current budget, with 5\,W for decoding, about 310 logical qubits;
+\item with another 9\,W from the 45\,W reserve, all 880.
+\end{itemize}
+The AI tiles stay free for their own work and can take over neural decoding at small distances.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item Phenomenological noise is simpler than real noise; gate errors would increase the cost.
+\item Operations are counted, but their energy, utilization and duration are assumed.
+\item Cost is measured on separate windows; stitching them together is not simulated.
+\item We decode a quantum memory, not logical operations between qubits.
+\end{itemize}
