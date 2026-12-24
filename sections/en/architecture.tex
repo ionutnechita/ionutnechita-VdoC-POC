@@ -65,8 +65,9 @@ the hardware limiter. The limiter sits here because it must work even when the l
 it hang.
 
 \textbf{Layer 2, molecular}, holds OECT arrays that measure humidity, corrosive compounds
-and coolant leaks, and slowly record aging history. Its response time, on the order of
-seconds, rules it out of any fast loop.
+and coolant leaks, and slowly record aging history. Its response time, from seconds to
+minutes, rules it out of any fast loop. Section~\ref{sec:layer2change} narrows its role based on
+simulations.
 
 \textbf{Layer 3, the quantum interface}, provides random numbers for keys and a digital link
 to an external QPU. In variational algorithms, a classical computer optimizes the parameters

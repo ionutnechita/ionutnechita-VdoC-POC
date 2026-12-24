@@ -15,6 +15,7 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/model.py`, `sim/transient.py` | VdoC-1 și limitatorul de putere |
 | `sim/v2.py`, `sim/lifetime.py` | VdoC-2, VdoC-3 și îmbătrânirea pe 15 ani |
 | `sim/traces.py`, `sim/cost.py`, `sim/run_v3.py` | sarcini reale, randament și cost |
+| `sim/layers.py` | stratul molecular (scurgeri) și stratul cuantic (latențe) |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
 | `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
 | `results/` | CSV-uri și tabele LaTeX generate de simulator |
@@ -28,7 +29,8 @@ python3 -m sim.run demo                        # exemplu scurt în terminal
 python3 -m sim.run                             # VdoC-1 și limitatorul
 python3 -m sim.run_v2                          # VdoC-3: energie, debit, longevitate
 python3 -m sim.run_v3                          # sarcini reale și cost
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3   # teste
+python3 -m sim.layers                          # straturile 2 și 3 (1-3 minute)
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 

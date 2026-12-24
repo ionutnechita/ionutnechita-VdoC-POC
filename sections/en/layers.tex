@@ -1,0 +1,173 @@
+The molecular and quantum layers are the most original part of the concept and the least
+tested so far. For each we ask what it can do, using parameters measured by others, and compare
+it with the usual electronic solution.
+
+\subsection{Layer 2: What Is Known About the Sensors}
+
+A textile PEDOT:PSS OECT studied over 34 days has a time constant of 25--100\,s when new and
+70--350\,s after 16 days. Its sensitivity falls by 64\% in the first 13 days, and uninterrupted
+operation is reported for up to 30 days~\cite{manfredi2023textile}. A capacitive humidity sensor
+responds in 8\,s and typically drifts by less than 0.25\% per year~\cite{sht3x}. The OECT is
+therefore neither faster nor more stable. Its possible advantage is that it reacts to ions, that
+is, to the liquid itself rather than to air humidity.
+
+\subsection{Experiment: Detecting a Leak}
+
+Liquid cooling brings water within millimetres of conductors. We simulate leaks between 0.1 and
+100\,\textmu L/min in a package with 10\,cm$^3$ of air. The liquid accumulates, some of it
+evaporates, and at 5\,\textmu L it bridges two conductors. A short circuit follows after another
+40\,s, in line with a water drop test on copper lines, at 39--51\,s~\cite{angelopoulos1999dendrite}.
+An alarm is useful if it comes at least 10\,s earlier, the time needed to stop the pump.
+
+The humidity detector tracks the difference from the average of the last hour. Its threshold is
+set for one false alarm per year over 40 simulated years; over another 40 years it gave 1.2 in the
+sealed package. The hypotheses, fixed before running for the sealed package and a new OECT, are:
+\begin{itemize}
+\item \textbf{H7a}: humidity and OECT detect at least 95\% of leaks in time;
+\item \textbf{H7b}: the OECT adds at least 10 percentage points over humidity alone.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Sensors & Sealed & Vented \\
+        \midrule
+        \tabinput{results/en/v4_scurgeri.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Leaks detected in time (\%), out of 2000 for each package type. The electrode is a simple resistive contact with a 1\,s response}
+    \label{tab:leak}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, xmin=0.13, xmax=75, ymin=0,
+    ymax=105, xlabel={Leak rate (\textmu L/min)}, ylabel={Detected in time (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
+    table[x=ul_min, y=rh, col sep=comma] {results/v4_debit.csv}; \addlegendentry{humidity}
+\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
+    table[x=ul_min, y=oect, col sep=comma] {results/v4_debit.csv}; \addlegendentry{+ OECT}
+\addplot[blue!70!black, dashed, thick]
+    table[x=ul_min, y=electrod, col sep=comma] {results/v4_debit.csv}; \addlegendentry{+ electrode}
+\end{axis}
+\end{tikzpicture}
+\caption{Detection in time in the sealed package, by leak rate}
+\label{fig:leak}
+\end{figure}
+
+\textbf{Both hypotheses are confirmed} (Table~\ref{tab:leak}): detection rises from 48.7\% to
+98.1\%. Humidity catches slow leaks but misses fast ones (Figure~\ref{fig:leak}),
+because the air has no time to fill with vapour.
+
+The confirmation has three serious limits, however:
+\begin{itemize}
+\item \textbf{Aging.} With a 16-day-old OECT detection falls to 49.5\%, and at 30 days to
+48.7\%, the same as without it. The data are for a textile sensor;
+one integrated on a chip could behave differently.
+\item \textbf{Competition.} A much simpler resistive electrode reaches 98.9\% and does not
+depend on an organic material.
+\item \textbf{Environment.} In the vented package humidity no longer helps at all, and no variant
+exceeds 83\%.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Variant & Humid. & + OECT & + electrode \\
+        \midrule
+        \tabinput{results/en/v4_scurgeri_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Detection in time (\%) in the sealed package, with a new OECT, when the physical assumptions change}
+    \label{tab:leaksens}
+\end{table}
+
+Table~\ref{tab:leaksens} shows that H7a depends on the assumed physics: the 95\% threshold is no
+longer met if the liquid evaporates 10 times more slowly, as a glycol mixture might, or if the
+short circuit occurs within 10\,s.
+
+\subsection{Consequence for the Architecture}
+\label{sec:layer2change}
+
+Based on these results we change the role of layer 2:
+\begin{itemize}
+\item \textbf{protection} moves to resistive electrodes and a humidity sensor, wired directly to
+the pump shutdown;
+\item \textbf{the OECT} remains for diagnosis: which ions the liquid contains and how corrosion
+evolves, information a simple electrode does not give;
+\item \textbf{the organic cartridge} must be replaced at least monthly with the tested materials,
+or more than 120 times in 10 years. A product would need stability of at least one year.
+\end{itemize}
+The diagnostic role is a proposal; we did not simulate it.
+
+\subsection{Layer 3: Where the Time Goes}
+
+For the quantum layer we state no hypothesis, because the limits follow directly from published
+latencies. There are two different regimes.
+
+\textbf{Variational algorithms.} One iteration takes $T = T_V + N\,T_Q$, where $N$ is the number of
+shots. On the Rigetti platform $T_V$ fell from 1\,s to 36\,ms, and $T_Q$ from 270 to 21\,\textmu s,
+through colocating the classical computer, parametric compilation and active
+reset~\cite{karalekas2020cloud}. The local network accounts for only 5\,ms.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, ymode=log, xmin=10, xmax=100000,
+    xlabel={Shots per iteration}, ylabel={Time per iteration (ms)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick] table[x=masuratori, y=cloud, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{remote}
+\addplot[orange!90!black, thick] table[x=masuratori, y=local, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{local}
+\addplot[blue!70!black, dashed, thick] table[x=masuratori, y=VdoC, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{VdoC}
+\end{axis}
+\end{tikzpicture}
+\caption{Duration of one variational iteration. \emph{VdoC} is the ideal case in which all 5\,ms of networking disappear}
+\label{fig:vqa}
+\end{figure}
+
+Even if VdoC removed the network entirely, an iteration with 2500 shots would fall from 88.5 to
+83.5\,ms, or 5.6\% (Figure~\ref{fig:vqa}). The large, 19-fold jump comes from the local platform, not
+from a special chip. \textbf{For variational algorithms VdoC brings no significant advantage.}
+
+\textbf{Error correction.} Here microseconds matter. One cycle takes 1.1\,\textmu s, and the decoder
+demonstrated by Google has a mean latency of 63\,\textmu s at distance
+5~\cite{google2025threshold}. The NVQLink connection, over ordinary Ethernet, measures at most
+3.96\,\textmu s round trip~\cite{caldwell2025nvqlink}. We assume 1\,\textmu s for VdoC's direct link.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}rrrr@{}}
+        \toprule
+        Decoding (\textmu s) & NVQLink & VdoC & Gain (\%) \\
+        \midrule
+        \tabinput{results/en/v4_reactie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Reaction time (\textmu s) for a window of 5 cycles, plus link and decoding}
+    \label{tab:reaction}
+\end{table}
+
+With today's decoder the gain is only 4\% (Table~\ref{tab:reaction}). It exceeds 20\% only once
+decoding falls to about 5\,\textmu s. The priority is therefore a fast decoder on the AI tiles,
+not a shorter link.
+
+\subsection{What Fits in 10\,W}
+
+A surface-code logical qubit at distance $d$ produces $d^2-1$ syndrome bits per
+cycle~\cite{terhal2015qec}. With 5\,W for the link and 10\,pJ/bit (an assumption), the bandwidth is
+enough for about 880 logical qubits at $d = 25$. This is a limit of the link, not of decoding,
+which is not included.
+
+The rest of the budget covers the random number generator. An ML-DSA signature uses 32 random
+bytes~\cite{fips204}, so 1\,Mbit/s is enough for almost 3900 signatures per second. Generator speed
+is not a problem; what matters is that the source can be verified and has a backup.

@@ -51,3 +51,28 @@ Cererea medie pe oră este 40% din capacitatea lui E. E primește sarcina împă
 | H5, `conv` / `code` | 25% | 23,1% / 23,2%; întârziere mai mică | respinsă |
 | H6a, amortizare | 5 ani | 15,5 ani (7,7-31,0 în analiza de sensibilitate) | respinsă |
 | H6b, cost pe debit | 15% | 21,7% (8,3% pesimist) | confirmată |
+
+# Iterația a patra: straturile 2 și 3 (fixată înainte de rulare)
+
+Strat 2: scurgeri de lichid de 0,1-100 µL/min într-un pachet etanș. O scurgere este detectată
+„la timp" dacă alarma vine cu cel puțin 10 s înainte de scurtcircuit. Pragul senzorului de
+umiditate este calibrat la o alarmă falsă pe an. Senzor OECT nou.
+
+- **H7a:** umiditate + OECT detectează la timp cel puțin 95% din scurgerile periculoase.
+- **H7b:** OECT adaugă cel puțin 10 puncte procentuale față de umiditate singură.
+
+Se raportează și: pachet ventilat, OECT la 16 și 30 de zile, un electrod rezistiv simplu în locul OECT.
+
+Strat 3: fără ipoteză. Limitele rezultă direct din latențele publicate, deci un prag „fixat
+înainte" nu ar fi un test real.
+
+## Rezultatul iterației a patra
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H7a, detecție la timp | 95% | 98,1% | confirmată |
+| H7b, câștig față de umiditate | 10 pp | 49,4 pp | confirmată |
+
+Limite: OECT la 16 zile 49,5%, la 30 de zile 48,7%; umiditate + electrod 98,9%.
+Corectură între rulări: sensibilitatea OECT îmbătrânit fusese citită greșit din articol (76% și 56%
+în loc de 34% și 27%). H7a și H7b folosesc un senzor nou și nu sunt afectate.

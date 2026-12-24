@@ -1,0 +1,174 @@
+Straturile molecular și cuantic sunt cele mai originale din concept și cele mai puțin
+testate până aici. Pentru fiecare întrebăm ce poate face, cu parametri măsurați de alții, și
+îl comparăm cu soluția electronică obișnuită.
+
+\subsection{Stratul 2: ce știm despre senzori}
+
+Un OECT textil din PEDOT:PSS, studiat timp de 34 de zile, are o constantă de timp de 25--100\,s
+când este nou și de 70--350\,s după 16 zile. Sensibilitatea scade cu 64\% în primele 13 zile, iar
+funcționarea neîntreruptă este raportată până la 30 de zile~\cite{manfredi2023textile}. Un senzor
+capacitiv de umiditate răspunde în 8\,s și derivă tipic cu mai puțin de 0,25\% pe
+an~\cite{sht3x}. OECT nu este deci nici mai rapid, nici mai stabil. Avantajul lui posibil este că
+reacționează la ioni, adică la lichidul însuși, nu la umiditatea aerului.
+
+\subsection{Experiment: detectarea unei scurgeri}
+
+Răcirea cu lichid aduce apa la câțiva milimetri de conductoare. Simulăm scurgeri între 0,1 și
+100\,\textmu L/min într-un pachet cu 10\,cm$^3$ de aer. Lichidul se adună, o parte se evaporă, iar la
+5\,\textmu L unește două conductoare. De aici mai trec 40\,s până la scurtcircuit, conform
+unui test cu picătură pe linii de cupru, la 39--51\,s~\cite{angelopoulos1999dendrite}. O alarmă
+este utilă dacă vine cu cel puțin 10\,s înainte, timp în care pompa se oprește.
+
+Detectorul de umiditate urmărește diferența față de media ultimei ore. Pragul lui este ales
+pentru o alarmă falsă pe an, pe 40 de ani simulați; pe alți 40 de ani a dat 1,2 în pachetul
+etanș. Ipotezele, fixate înainte de rulare pentru pachetul etanș și un OECT nou, sunt:
+\begin{itemize}
+\item \textbf{H7a}: umiditatea și OECT detectează la timp cel puțin 95\% din scurgeri;
+\item \textbf{H7b}: OECT adaugă cel puțin 10 puncte procentuale față de umiditate singură.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Senzori & Etanș & Ventilat \\
+        \midrule
+        \tabinput{results/v4_scurgeri.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Scurgeri detectate la timp (\%), din 2000 pentru fiecare tip de pachet. Electrodul este un simplu contact rezistiv, cu răspuns de 1\,s}
+    \label{tab:leak}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, xmin=0.13, xmax=75, ymin=0,
+    ymax=105, xlabel={Debitul scurgerii (\textmu L/min)}, ylabel={Detectate la timp (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
+    table[x=ul_min, y=rh, col sep=comma] {results/v4_debit.csv}; \addlegendentry{umiditate}
+\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
+    table[x=ul_min, y=oect, col sep=comma] {results/v4_debit.csv}; \addlegendentry{+ OECT}
+\addplot[blue!70!black, dashed, thick]
+    table[x=ul_min, y=electrod, col sep=comma] {results/v4_debit.csv}; \addlegendentry{+ electrod}
+\end{axis}
+\end{tikzpicture}
+\caption{Detectarea la timp în pachetul etanș, în funcție de debitul scurgerii}
+\label{fig:leak}
+\end{figure}
+
+\textbf{Ambele ipoteze sunt confirmate} (tabelul~\ref{tab:leak}): detecția crește de la 48,7\% la
+98,1\%. Umiditatea prinde scurgerile lente, dar le ratează pe cele rapide
+(figura~\ref{fig:leak}), pentru că aerul nu are timp să se umple cu vapori.
+
+Confirmarea are însă trei limite serioase:
+\begin{itemize}
+\item \textbf{Îmbătrânirea.} Cu un OECT de 16 zile detecția scade la 49,5\%, iar la 30 de zile la
+48,7\%, adică exact cât fără el. Datele sunt pentru un
+senzor textil; unul integrat pe cip s-ar putea comporta altfel.
+\item \textbf{Concurența.} Un electrod rezistiv, mult mai simplu, ajunge la 98,9\% și nu
+depinde de un material organic.
+\item \textbf{Mediul.} În pachetul ventilat, umiditatea nu mai ajută deloc, iar nicio variantă nu trece
+de 83\%.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Variantă & Umid. & + OECT & + electrod \\
+        \midrule
+        \tabinput{results/v4_scurgeri_sens.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Detectarea la timp (\%) în pachetul etanș, cu OECT nou, când se schimbă ipotezele fizice}
+    \label{tab:leaksens}
+\end{table}
+
+Tabelul~\ref{tab:leaksens} arată că H7a depinde de fizica presupusă: pragul de 95\% nu mai este
+atins dacă lichidul se evaporă de 10 ori mai lent, cum ar fi un amestec cu glicol, sau dacă
+scurtcircuitul apare în 10\,s.
+
+\subsection{Consecința pentru arhitectură}
+\label{sec:layer2change}
+
+Pe baza acestor rezultate schimbăm rolul stratului 2:
+\begin{itemize}
+\item \textbf{protecția} revine unor electrozi rezistivi și unui senzor de umiditate, legați direct
+la oprirea pompei;
+\item \textbf{OECT} rămâne pentru diagnostic: ce ioni conține lichidul și cum evoluează
+coroziunea, informații pe care un electrod simplu nu le oferă;
+\item \textbf{cartușul} organic trebuie înlocuit cel puțin lunar cu materialele testate, deci de peste
+120 de ori în 10 ani. Pentru un produs ar fi nevoie de o stabilitate de cel puțin un an.
+\end{itemize}
+Rolul de diagnostic este o propunere; nu l-am simulat.
+
+\subsection{Stratul 3: unde se pierde timpul}
+
+Pentru stratul cuantic nu formulăm o ipoteză, deoarece limitele rezultă direct din latențele
+publicate. Sunt două regimuri diferite.
+
+\textbf{Algoritmi variaționali.} O iterație durează $T = T_V + N\,T_Q$, unde $N$ este
+numărul de măsurători. Pe platforma Rigetti, $T_V$ a scăzut de la 1\,s la 36\,ms, iar $T_Q$ de la 270 la
+21\,\textmu s, prin apropierea calculatorului clasic, compilare parametrică și resetare
+activă~\cite{karalekas2020cloud}. Rețeaua locală reprezintă doar 5\,ms.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmode=log, ymode=log, xmin=10, xmax=100000,
+    xlabel={Măsurători pe iterație}, ylabel={Timp pe iterație (ms)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick] table[x=masuratori, y=cloud, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{la distanță}
+\addplot[orange!90!black, thick] table[x=masuratori, y=local, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{local}
+\addplot[blue!70!black, dashed, thick] table[x=masuratori, y=VdoC, col sep=comma]
+    {results/v4_iteratie.csv}; \addlegendentry{VdoC}
+\end{axis}
+\end{tikzpicture}
+\caption{Durata unei iterații variaționale. \emph{VdoC} este cazul ideal, în care dispar toate cele 5\,ms de rețea}
+\label{fig:vqa}
+\end{figure}
+
+Chiar dacă VdoC ar elimina complet rețeaua, o iterație cu 2500 de măsurători ar scădea de la 88,5 la
+83,5\,ms, adică 5,6\% (figura~\ref{fig:vqa}). Saltul mare, de 19 ori, vine din platforma locală, nu dintr-un
+cip special. \textbf{Pentru algoritmii variaționali, VdoC nu aduce un avantaj important.}
+
+\textbf{Corecția erorilor.} Aici contează microsecundele. Un ciclu durează 1,1\,\textmu s, iar
+decodorul demonstrat de Google are o latență medie de 63\,\textmu s la distanța
+5~\cite{google2025threshold}. Legătura NVQLink, prin Ethernet obișnuit, măsoară cel mult 3,96\,\textmu s
+dus-întors~\cite{caldwell2025nvqlink}. Presupunem 1\,\textmu s pentru legătura directă a VdoC.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}rrrr@{}}
+        \toprule
+        Decodare (\textmu s) & NVQLink & VdoC & Câștig (\%) \\
+        \midrule
+        \tabinput{results/v4_reactie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Timpul de reacție (\textmu s) pentru o fereastră de 5 cicluri, plus legătură și decodare}
+    \label{tab:reaction}
+\end{table}
+
+Cu decodorul de astăzi câștigul este de numai 4\% (tabelul~\ref{tab:reaction}). El depășește 20\% abia când
+decodarea coboară la circa 5\,\textmu s. Prioritatea este deci un decodor rapid pe modulele AI,
+nu o legătură mai scurtă.
+
+\subsection{Ce încape în 10\,W}
+
+Un qubit logic cu cod de suprafață la distanța $d$ produce $d^2-1$ biți de sindrom pe
+ciclu~\cite{terhal2015qec}. Cu 5\,W pentru legătură și 10\,pJ/bit (ipoteză), fluxul ajunge
+pentru circa 880 de qubiți logici la $d = 25$. Este o limită a legăturii, nu a decodării, care nu
+este inclusă.
+
+Restul bugetului acoperă generatorul de numere aleatoare. O semnătură ML-DSA folosește 32
+de octeți aleatori~\cite{fips204}, deci 1\,Mbit/s ajunge pentru aproape 3900 de semnături pe
+secundă. Viteza generatorului nu este o problemă; contează ca sursa să fie verificabilă și să
+existe una de rezervă.
