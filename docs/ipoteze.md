@@ -299,3 +299,40 @@ Transparență: un calcul pe hârtie făcut înainte de rulare sugera că H13a, 
   este atins la 58%; cu memoria 3D dau 6,2-7,7x.
 - Cifre corectate în iterația a opta (calibrarea SPEC oficială): H11a 4,6x (6,5x cu discul plin), H11c 9,7-12,3x, acoperire
   necesară 83%, 21x la 2400-3200 W.
+
+# Iterația a unsprezecea: costul lui VdoC-5 (fixată înainte de rulare)
+
+Modelul de randament și cost este cel din iterația a treia. Prețuri (estimări din presă, nu prețuri oficiale): plachetă A14
+45 000 $ (35 000 optimist), N2 30 000 $, D0 = 0,1/cm² pentru toate. Venice: 8 chipleturi de 1,55 cm² pe N2 și 2 cipuri
+I/O de 3,75 cm² pe N6; preț de listă 14 904 $. Proiectarea unui cip de 2 nm: 725 mil. $ (IBS). H100: 30 000 $.
+
+Ipoteze ale noastre: plachetă DRAM 5000 $, D0 DRAM 0,05, 10 $ și randament 98% la fiecare strat lipit, 20 $ și 99% la
+fiecare chiplet așezat, disc 800 $, răcire și supape 1000 $, plachetă N6 10 000 $, capsulă Venice 150 $, server fără memorie
+5000 $ de procesor (8000 $ pentru VdoC-5). Memoria externă este considerată egală la aceeași muncă și nu este inclusă.
+Un chiplet din circa 15 poate lipsi; performanța este cea garantată, cu chipleturile lipsă.
+
+Două moduri de a fixa prețul: **adaos 3** (cel folosit în articol) și **adaosul lui Venice** (preț de listă / cost).
+Costul total pe 5 ani = preț + server + energie (0,20 $/kWh, PUE 1,3), pe unitatea de performanță generală.
+
+- **H14a:** costul de fabricație pe performanță al lui Clasic este de cel mult 1,5 ori cel al lui Venice.
+- **H14b:** la adaos 3, costul total pe performanță este cu cel puțin 20% mai mic decât la Venice.
+- **H14c:** la adaosul lui Venice, costul total pe performanță nu este mai mare decât la Venice.
+- **H14d:** o ediție cu mai puține chipleturi are un cost total pe performanță cu cel puțin 10% mai mic decât discul plin
+  (adaos 3).
+- **H14e:** Vibrant, folosit jumătate din timp pentru AI și jumătate pentru programe clasice, costă în 5 ani cel mult 70% din
+  echipamentul separat (un H100 și procesoare Venice de aceeași performanță, cu 30% din putere în repaus; adaos 3).
+
+## Rezultatul iterației a unsprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H14a, cost de fabricație pe performanță | 1,5x Venice | 2,5x | respinsă |
+| H14b, cost total pe performanță, adaos 3 | -20% | -43% | confirmată |
+| H14c, același, la adaosul lui Venice (11) | cel mult egal | +57% | respinsă |
+| H14d, ediție mai mică față de discul plin | -10% | -6,5% (20 de chipleturi) | respinsă |
+| H14e, Vibrant față de echipament separat | 70% | 42% (116% la adaosul lui Venice) | confirmată |
+
+- Costul total este egal cu al lui Venice la un adaos de 6,4. Cu toate valorile pesimiste, H14b cade (-57%).
+- Față de succesorul estimat al lui Venice (1,38x, la același preț și consum), câștigul scade de la 43% la 22%.
+- În prima rulare, plafonul pesimist pentru DRAM era de 45 000 $ pe plachetă, adică de trei ori peste prețul de contract după
+  adaos; l-am corectat la 15 000 $ (circa 28 $/GB după adaos). Verdictele nu depind de el.
