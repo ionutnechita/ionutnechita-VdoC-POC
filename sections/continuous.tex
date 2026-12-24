@@ -138,9 +138,53 @@ stă pe rând oprit. Ipotezele, fixate înainte de rulare, sunt:
 
 Prețul estimat crește cu 12\%, de la 4433 la 4978\,\$ cu toate modulele funcționale la livrare. Costul pe debit scade însă cu 7,5\%
 față de Max la 650\,W. Siliciul ocupă 47\% din discul de 70\,mm. \textbf{Pentru sarcină continuă propunem deci o ediție cu 10 module, toate
-active.} Ea înlocuiește recomandarea de 650\,W. Nu am simulat-o la sarcină mică, unde ne așteptăm ca
-modulele în plus să nu se amortizeze, ca la VdoC-3.
+active.} Ea înlocuiește recomandarea de 650\,W. Alegerea depinde însă de sarcină, după cum arată secțiunea următoare.
 Nici 10 module nu salvează varianta cu apă la 45\,°C: după 10 ani rămân 29\%.
+
+\subsection{Ce ediție se potrivește?}
+\label{sec:editions}
+
+Comparăm edițiile pe urmele Azure din secțiunea~\ref{sec:realworld}, în 12 ferestre noi, cu profilul \texttt{continuu}.
+\emph{Max 8} și \emph{Max 10} sunt edițiile cu 8 și 10 module. Ipotezele, fixate înainte de rulare, sunt:
+\begin{itemize}
+\item \textbf{H18a}: la 40\% sarcină, Max 10 consumă cu cel puțin 25\% mai puțin decât E*, pe ambele urme;
+\item \textbf{H18b}: la aceeași sarcină, consumă cu cel mult 2\% mai mult decât Max 8;
+\item \textbf{H18c}: pe \texttt{code}, la 80\%, întârzierea este cu cel puțin 25\% mai mică decât la Max 8;
+\item \textbf{H18d}: la cea mai mare sarcină dusă cu cel mult 100\,ms întârziere medie, costul pe unitatea de sarcină este cu cel
+puțin 5\% mai mic decât la Max 8.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}rrrrrrr@{}}
+        \toprule
+        Sarcină & \multicolumn{3}{c}{Cost pe 5 ani (\$)} & \multicolumn{3}{c}{Întârziere (ms)} \\
+        \cmidrule(lr){2-4}\cmidrule(l){5-7}
+        (\%) & Eco & Max 8 & Max 10 & Eco & Max 8 & Max 10 \\
+        \midrule
+        \tabinput{results/v15_regula.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Un singur cip pe urma \texttt{conv}; sarcina este raportată la capacitatea lui E. Costul include cipul și energia și
+    lipsește unde întârzierea medie trece de 100\,ms}
+    \label{tab:editions}
+\end{table}
+
+\textbf{H18a și H18b sunt confirmate}: Max 10 economisește 26,5\% pe \texttt{conv} și 31,3\% pe \texttt{code} față de E* și consumă
+cu 0,4\%, respectiv 2,8\% mai puțin decât Max 8. Modulele oprite costă puțin, iar cele active lucrează mai lent.
+
+\textbf{H18c este respinsă}: întârzierea scade cu 18\%, de la 4,3 la 3,5\,s. Vârfurile din \texttt{code} depășesc ambele cipuri.
+
+\textbf{H18d este respinsă}: ambele ajung la 120\%, iar Max 10 costă cu 1\% mai mult. Cu pași mai fini, adăugați după aflarea
+rezultatului, Max 10 ajunge la 130\% și devine cu 4\% mai ieftin, tot sub prag.
+
+Tabelul~\ref{tab:editions} dă regula de alegere:
+\begin{itemize}
+\item \textbf{Eco} până la circa 60\% sarcină;
+\item \textbf{Max 8} între 80 și 120\%;
+\item \textbf{Max 10} când cipul lucrează aproape mereu la plafon, mai ales dacă trebuie să țină 10 ani.
+\end{itemize}
 
 \subsection{Limite}
 
@@ -149,5 +193,6 @@ Nici 10 module nu salvează varianta cu apă la 45\,°C: după 10 ani rămân 29
 \item Defectele memoriei lipite, ale CPU-ului și ZK-ului din Max și ale pompei nu sunt modelate.
 \item Temperatura lichidului este constantă. La o încălzire de 10\,°C a apei, 740\,W cer circa 1,1\,L/min.
 \item Tabelul~\ref{tab:contcost} nu ține seama de debitul pierdut prin îmbătrânire; tabelul~\ref{tab:spares} o face.
+\item Tabelul~\ref{tab:editions} nu include îmbătrânirea, serverul și decodorul.
 \item Rețeaua internă pentru 10 module este considerată la fel de scumpă ca pentru 8.
 \end{itemize}

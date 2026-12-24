@@ -44,6 +44,9 @@ and AI and classical programs can run together (H13e confirmed).
 \item At 740\,W held continuously, VdoC-5 keeps 99.9\% of its performance after 10 years (H16d confirmed), but VdoC-4 Max only
 89.9\% (H16c rejected). With 10 AI tiles instead of 8, all active, 98.0\% is left, initial throughput reaches 1.97 times the baseline, and cost
 per throughput falls by 7.5\% compared with Max at 650\,W (H17a--H17d confirmed).
+\item On the real traces, Max with 10 tiles saves 26.5--31.3\% over the baseline (H18a and H18b confirmed), but it is no better value than Max
+with 8 under variable load (H18c and H18d rejected). We choose Eco up to 60\% load, Max with 8 tiles between 80 and 120\%, and Max with 10 for
+continuous operation at the limit.
 \item The power limiter fits in 727 LUTs on an FPGA and holds the cap in simulation, even if the load draws 50\% above the
 command (H15b--H15f confirmed). The condition is a sensor with at most 4\,\textmu s of delay.
 \end{enumerate}
@@ -62,6 +65,6 @@ proof times, the share of local accesses and AI--ZK contention for memory bandwi
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
-\item \textbf{Wear}: energy on real traces for the Max edition with 10 tiles, and failures of the bonded memory.
+\item \textbf{Wear}: failures of the bonded memory, the CPU and the internal network.
 \item \textbf{Variants}: the cost of the Universal edition, and variants for the \texttt{auto} and \texttt{edge} profiles.
 \end{itemize}

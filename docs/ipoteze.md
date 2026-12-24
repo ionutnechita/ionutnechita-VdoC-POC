@@ -452,3 +452,32 @@ statistică să nu decidă verdictul. Aria pe disc se verifică și ea, dar făr
 - Cu 2000 de cipuri, Max cu 8 module păstrează 90,4% (89,9% cu 400 de cipuri la H16c).
 - 10 module ocupă 47% din disc; prețul crește cu 12%.
 - Explorare: 10 module cu apă la 45 °C păstrează doar 29%.
+
+# Iterația a cincisprezecea: Max cu 10 module pe urmele reale (fixată înainte de rulare)
+
+Compar E\*, Eco (4 module), Max 8 și Max 10 pe urmele Azure, în profilul `continuu` (740 W), cu decodorul oprit. Ferestrele de 60 s
+sunt noi: încep la 72 s după cele de la H5 și nu se suprapun cu nicio fereastră folosită. Sarcina este procent din capacitatea lui E
+și urcă până la 180%, pentru că Max 10 are de aproape două ori capacitatea lui E.
+
+- **H18a (energie):** la 40% sarcină, Max 10 consumă cu cel puțin 25% mai puțin decât E\* pe `conv` și pe `code`, fără întârziere
+  mai mare.
+- **H18b (preț în energie):** la 40% sarcină, Max 10 consumă cu cel mult 2% mai mult decât Max 8, pe ambele urme.
+- **H18c (vârfuri):** pe `code`, la 80% sarcină, întârzierea medie este cu cel puțin 25% mai mică decât la Max 8.
+- **H18d (cost):** la cea mai mare sarcină `conv` pe care o duce fiecare cu o întârziere medie de cel mult 100 ms, Max 10 costă pe
+  5 ani, pe unitatea de sarcină, cu cel puțin 5% mai puțin decât Max 8. Costul include cipul, serverul de 5000 $ și energia.
+
+Prețurile cer toate modulele funcționale la livrare, ca la H17. Regula de alegere rezultă din tabel: la fiecare sarcină, cea mai
+ieftină ediție care ține întârzierea medie sub 100 ms.
+
+## Rezultatul iterației a cincisprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H18a, energie față de E\* la 40% | 25% pe ambele urme | 26,5% `conv`, 31,3% `code` | confirmată |
+| H18b, energie față de Max 8 la 40% | cel mult +2% | -0,4% și -2,8% | confirmată |
+| H18c, întârziere pe `code` la 80% | -25% | -18% (4,28 s la 3,50 s) | respinsă |
+| H18d, cost pe sarcină la 100 ms | -5% | +1%; ambele duc 120% | respinsă |
+
+- Explorare după aflarea rezultatului: cu pași de 5%, Max 10 duce 130% (98,6 ms) și costă cu 3,9% mai puțin pe unitatea de sarcină
+  decât Max 8 la 120%. Verdictul nu s-ar schimba.
+- Regula: Eco până la 60%, Max 8 între 80 și 120%, Max 10 pentru sarcină continuă la plafon.
