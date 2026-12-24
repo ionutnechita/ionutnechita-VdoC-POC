@@ -418,3 +418,37 @@ Fără ipoteză, doar calcul: costul pe 5 ani și pe debit la 500, 650 și 740 W
   are 49% după 5 ani și 4% după 10.
 - Observație despre simulator: cei 500 W nominali nu limitează nimic cât timp există credit peste 650 W, deci profilul
   `datacenter` impune de fapt doar limita de 10 s peste 650 W.
+
+# Iterația a paisprezecea: module AI de rezervă la Max (fixată înainte de rulare)
+
+VdoC-4 Max primește 1 sau 2 module AI în plus (9 sau 10 în loc de 8), la același plafon de 740 W continuu, cu lichid la 30 °C,
+cazul sever (eta = 15 ani) și sarcină maximă. Trei moduri de folosire:
+
+- **toate active:** toate modulele lucrează, mai lent;
+- **rezervă rece:** lucrează 8, celelalte sunt oprite și pornesc doar când unul cedează; un modul oprit nu se uzează;
+- **rotație:** lucrează 8, dar fiecare modul stă pe rând oprit, deci uzura se împarte egal.
+
+Procentul păstrat se raportează la debitul inițial al aceleiași variante, ca la H16c. Se raportează și debitul absolut.
+
+- **H17a:** cu 9 module, cel puțin un mod păstrează 95% după 10 ani.
+- **H17b:** cu 10 module, cel puțin un mod păstrează 95% după 10 ani.
+- **H17c:** la 10 module, „toate active" dă după 10 ani un debit absolut mai mare decât „rezervă rece".
+- **H17d (cost):** cea mai bună variantă la 740 W costă, pe unitatea de debit livrată în 10 ani, cel mult cât Max cu 8 module la
+  650 W. Costul include cipul, serverul (5000 $, ca la Venice) și energia pe 10 ani; debitul ține seama de îmbătrânire.
+
+Pentru cost, toate modulele trebuie să funcționeze la livrare, la toate variantele, pentru că modelul de îmbătrânire pornește cu
+toate. De aceea prețul lui Max diferă de cei 4101 $ de până acum. Se folosesc 2000 de cipuri în loc de 400, ca eroarea
+statistică să nu decidă verdictul. Aria pe disc se verifică și ea, dar fără ipoteză.
+
+## Rezultatul iterației a paisprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H17a, 9 module | 95% după 10 ani | 95,9% toate active, 96,9% rece, 97,0% rotație | confirmată, la limită |
+| H17b, 10 module | 95% după 10 ani | 98,0% toate active, 99,2% rece, 99,4% rotație | confirmată |
+| H17c, debit absolut după 10 ani | toate active peste rezervă rece | 7,74 față de 7,19 | confirmată |
+| H17d, cost pe debit livrat în 10 ani | cel mult Max la 650 W | 3421 $ față de 3700 $ (-7,5%) | confirmată |
+
+- Cu 2000 de cipuri, Max cu 8 module păstrează 90,4% (89,9% cu 400 de cipuri la H16c).
+- 10 module ocupă 47% din disc; prețul crește cu 12%.
+- Explorare: 10 module cu apă la 45 °C păstrează doar 29%.

@@ -78,8 +78,8 @@ def run(name, chips=400, years=15, eta=30.0, seed=0, config=None, p=Params(),
         cap=None, cond=None):
     """Intoarce, pe ani: (debit mediu %, cipuri cu debit >= 95 %, debit absolut).
 
-    `cap[k]` (debitul) si `cond[k]` (o singura stare de uzura, egala pentru toate)
-    pot fi date direct, pentru k unitati functionale; altfel se calculeaza din `config`.
+    `cap[k]` (debitul) si `cond[k]` (o stare de uzura egala pentru toate sau o lista,
+    cu modulele oprite la sfarsit) pot fi date direct, pentru k unitati functionale; altfel se calculeaza din `config`.
     """
     pr = PROFILES["datacenter"]
     ref = max(em_rate(*z) for z in stress(Strategy(), False, 4, DEMAND))
@@ -90,7 +90,7 @@ def run(name, chips=400, years=15, eta=30.0, seed=0, config=None, p=Params(),
         cond = {k: stress(s, rotate, k, demand) for k in range(1, m + 1)}
     else:
         m = max(cap)
-        cond = {k: [z] * k for k, z in cond.items()}
+        cond = {k: z if isinstance(z, list) else [z] * k for k, z in cond.items()}
     rng = random.Random(f"{name}-{seed}")
     dt = 1 / 12
     result = [[] for _ in range(years + 1)]
@@ -102,7 +102,7 @@ def run(name, chips=400, years=15, eta=30.0, seed=0, config=None, p=Params(),
             if month % 12 == 0:
                 # marja fixa de 50 mV acopera 15 mV de zgomot plus imbatranirea
                 slow = [max(0.0, x["dv"] + 0.015 - 0.050) / (0.25 / 0.6)
-                        for x in tiles]
+                        for x, z in zip(tiles, cond[len(tiles)] if tiles else ()) if z[3] > 0]
                 now = cap[len(tiles)] * (1 - (st.fmean(slow) if slow else 0.0))
                 result[month // 12].append(now)
             if not tiles:

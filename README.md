@@ -24,6 +24,7 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/memory.py` | memoria 3D pentru VdoC-5 |
 | `sim/cost5.py` | costul lui VdoC-5 |
 | `sim/continuous.py` | funcționarea continuă la 740 W și îmbătrânirea la sarcină plină |
+| `sim/spares.py` | module AI de rezervă la VdoC-4 Max |
 | `rtl/` | limitatorul de putere în Verilog, bancul de test și proprietățile formale |
 | `sim/rtl.py` | verificarea circuitului |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
@@ -49,8 +50,9 @@ python3 -m sim.vdoc5                           # VdoC-5
 python3 -m sim.memory                          # memoria 3D
 python3 -m sim.cost5                           # costul lui VdoC-5
 python3 -m sim.continuous                      # 740 W continuu
+python3 -m sim.spares                          # module AI de rezervă
 python3 -m sim.rtl                             # circuitul; cere OSS CAD Suite în PATH
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_rtl   # teste
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_spares sim.test_rtl   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 

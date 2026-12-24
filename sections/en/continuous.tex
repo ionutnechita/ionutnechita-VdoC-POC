@@ -100,8 +100,46 @@ cost difference between 650 and 740\,W is 1--4\%. We therefore propose:
 \begin{itemize}
 \item \textbf{VdoC-5}: 740\,W continuous;
 \item \textbf{Max, 5 years}: 740\,W continuous, with 98.1\% of throughput retained;
-\item \textbf{Max, 10 years}: 650\,W continuous, or 1.65 times the baseline throughput.
+\item \textbf{Max with 8 tiles, 10 years}: 650\,W continuous, or 1.65 times the baseline throughput.
 \end{itemize}
+
+\subsection{Spare AI Tiles}
+
+H16c fails because there are no spares. We therefore test 9 and 10 AI tiles at the same 740\,W, in three modes: \emph{all active},
+but slower; \emph{cold spare}, with 8 active and the rest off until the first failure; \emph{rotation}, where each tile takes its turn
+being off. The hypotheses, fixed before running, are:
+\begin{itemize}
+\item \textbf{H17a} and \textbf{H17b}: with 9 and 10 tiles respectively, at least one mode keeps 95\% of its own throughput after 10 years;
+\item \textbf{H17c}: with 10 tiles, \emph{all active} gives more throughput after 10 years than \emph{cold spare};
+\item \textbf{H17d}: the best variant costs, per throughput delivered over 10 years, at most as much as Max with 8 tiles at 650\,W.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}rlrrrrr@{}}
+        \toprule
+        & & Power & \multicolumn{2}{c}{Throughput} & Kept & \$ per \\
+        \cmidrule(lr){4-5}
+        Tiles & Mode & (W) & new & 10 y & (\%) & thr. \\
+        \midrule
+        \tabinput{results/en/v14_rezerve.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC-4 Max with spare AI tiles, severe case. Cost covers the chip, a \$5000 server and energy over 10 years. We use
+    2000 simulated chips instead of 400, which is why Max with 8 tiles has 90.4\%, not 89.9\%}
+    \label{tab:spares}
+\end{table}
+
+\textbf{All four hypotheses are confirmed} (Table~\ref{tab:spares}). With 9 active tiles 95.9\% is left, just above the threshold, and with
+10 tiles 98.0\%. A cold spare keeps a higher share, 99.2\%, but of a lower throughput: silicon that is off does no work. When all
+10 tiles run at 79\% of their frequency, initial throughput rises to 7.90, or 1.97 times the baseline.
+
+The estimated price grows by 12\%, from \$4433 to \$4978 with every tile working at delivery. Cost per throughput nevertheless falls by 7.5\%
+compared with Max at 650\,W. The silicon covers 47\% of the 70\,mm disc. \textbf{For continuous load we therefore propose an edition with 10
+tiles, all active.} It replaces the 650\,W recommendation. We did not simulate it at low load,
+where we expect that the extra tiles do not pay for themselves, as with VdoC-3.
+Even 10 tiles do not save the variant with water at 45\,°C: 29\% is left after 10 years.
 
 \subsection{Limitations}
 
@@ -109,5 +147,6 @@ cost difference between 650 and 740\,W is 1--4\%. We therefore propose:
 \item Aging is relative to the baseline E, and $\eta$ is an assumption. The gap between its two values shows how much it matters.
 \item Failures of the bonded memory, of the CPU and ZK chiplets in Max, and of the pump are not modelled.
 \item Coolant temperature is constant. If the water warms by 10\,°C, 740\,W need about 1.1\,L/min.
-\item Cost ignores the throughput lost to aging.
+\item Table~\ref{tab:contcost} ignores the throughput lost to aging; Table~\ref{tab:spares} includes it.
+\item The internal network for 10 tiles is assumed to cost the same as for 8.
 \end{itemize}

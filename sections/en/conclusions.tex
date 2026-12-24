@@ -42,7 +42,8 @@ and AI and classical programs can run together (H13e confirmed).
 \item VdoC-5 costs 2.5 times more to manufacture per performance than Venice (H14a rejected). Total 5-year cost is still
 43\% lower at a markup of 3 (H14b confirmed), but 57\% higher at Venice's markup (H14c rejected). Design is paid back after about 34,000 chips.
 \item At 740\,W held continuously, VdoC-5 keeps 99.9\% of its performance after 10 years (H16d confirmed), but VdoC-4 Max only
-89.9\% (H16c rejected). For 10 years, Max must be held at 650\,W, where throughput is 1.65 times the baseline.
+89.9\% (H16c rejected). With 10 AI tiles instead of 8, all active, 98.0\% is left, initial throughput reaches 1.97 times the baseline, and cost
+per throughput falls by 7.5\% compared with Max at 650\,W (H17a--H17d confirmed).
 \item The power limiter fits in 727 LUTs on an FPGA and holds the cap in simulation, even if the load draws 50\% above the
 command (H15b--H15f confirmed). The condition is a sensor with at most 4\,\textmu s of delay.
 \end{enumerate}
@@ -61,6 +62,6 @@ proof times, the share of local accesses and AI--ZK contention for memory bandwi
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
-\item \textbf{Wear}: spare AI tiles in VdoC-4 Max, for 740\,W over 10 years, and failures of the bonded memory.
+\item \textbf{Wear}: energy on real traces for the Max edition with 10 tiles, and failures of the bonded memory.
 \item \textbf{Variants}: the cost of the Universal edition, and variants for the \texttt{auto} and \texttt{edge} profiles.
 \end{itemize}

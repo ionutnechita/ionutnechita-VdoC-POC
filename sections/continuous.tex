@@ -101,8 +101,46 @@ Pentru Max, diferența de cost dintre 650 și 740\,W este de 1--4\%. Propunem de
 \begin{itemize}
 \item \textbf{VdoC-5}: 740\,W continuu;
 \item \textbf{Max, 5 ani}: 740\,W continuu, cu 98,1\% din debit păstrat;
-\item \textbf{Max, 10 ani}: 650\,W continuu, adică un debit de 1,65 ori referința.
+\item \textbf{Max cu 8 module, 10 ani}: 650\,W continuu, adică un debit de 1,65 ori referința.
 \end{itemize}
+
+\subsection{Module AI de rezervă}
+
+Cauza respingerii H16c este lipsa rezervei. Testăm deci 9 și 10 module AI la aceiași 740\,W, în trei moduri: \emph{toate
+active}, mai lente; \emph{rezervă rece}, cu 8 active și restul oprite până la primul defect; \emph{rotație}, în care fiecare
+stă pe rând oprit. Ipotezele, fixate înainte de rulare, sunt:
+\begin{itemize}
+\item \textbf{H17a} și \textbf{H17b}: cu 9, respectiv 10 module, cel puțin un mod păstrează 95\% din debitul propriu după 10 ani;
+\item \textbf{H17c}: cu 10 module, \emph{toate active} dă după 10 ani mai mult debit decât \emph{rezervă rece};
+\item \textbf{H17d}: cea mai bună variantă costă, pe debitul livrat în 10 ani, cel mult cât Max cu 8 module la 650\,W.
+\end{itemize}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}rlrrrrr@{}}
+        \toprule
+        & & Putere & \multicolumn{2}{c}{Debit} & Păstrat & \$ pe \\
+        \cmidrule(lr){4-5}
+        Module & Mod & (W) & nou & 10 ani & (\%) & debit \\
+        \midrule
+        \tabinput{results/v14_rezerve.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC-4 Max cu module AI de rezervă, cazul sever. Costul include cipul, un server de 5000\,\$ și energia pe 10 ani. Folosim
+    2000 de cipuri simulate în loc de 400, de aceea Max cu 8 module are 90,4\%, nu 89,9\%}
+    \label{tab:spares}
+\end{table}
+
+\textbf{Toate cele patru ipoteze sunt confirmate} (tabelul~\ref{tab:spares}). Cu 9 module active rămân 95,9\%, puțin peste prag, iar cu
+10 rămân 98,0\%. Rezerva rece păstrează un procent mai mare, 99,2\%, dar din mai puțin debit: siliciul oprit nu lucrează. Când toate cele
+10 module lucrează la 79\% din frecvență, debitul inițial urcă la 7,90, adică de 1,97 ori referința.
+
+Prețul estimat crește cu 12\%, de la 4433 la 4978\,\$ cu toate modulele funcționale la livrare. Costul pe debit scade însă cu 7,5\%
+față de Max la 650\,W. Siliciul ocupă 47\% din discul de 70\,mm. \textbf{Pentru sarcină continuă propunem deci o ediție cu 10 module, toate
+active.} Ea înlocuiește recomandarea de 650\,W. Nu am simulat-o la sarcină mică, unde ne așteptăm ca
+modulele în plus să nu se amortizeze, ca la VdoC-3.
+Nici 10 module nu salvează varianta cu apă la 45\,°C: după 10 ani rămân 29\%.
 
 \subsection{Limite}
 
@@ -110,5 +148,6 @@ Pentru Max, diferența de cost dintre 650 și 740\,W este de 1--4\%. Propunem de
 \item Îmbătrânirea este relativă la referința E, iar $\eta$ este o ipoteză. Diferența dintre cele două valori arată cât contează.
 \item Defectele memoriei lipite, ale CPU-ului și ZK-ului din Max și ale pompei nu sunt modelate.
 \item Temperatura lichidului este constantă. La o încălzire de 10\,°C a apei, 740\,W cer circa 1,1\,L/min.
-\item Costul nu ține seama de debitul pierdut prin îmbătrânire.
+\item Tabelul~\ref{tab:contcost} nu ține seama de debitul pierdut prin îmbătrânire; tabelul~\ref{tab:spares} o face.
+\item Rețeaua internă pentru 10 module este considerată la fel de scumpă ca pentru 8.
 \end{itemize}
