@@ -125,7 +125,7 @@ Table~\ref{tab:budget} shows the VdoC-4 design budget under overload, and
 Table~\ref{tab:v4budget} the simulated values. Nominal power is 500\,W and
 \emph{boost} mode reaches 650\,W. Operation above that level is limited to 10\,s. The time simulations follow this rule. The \emph{sustained} throughputs, from
 Section~\ref{sec:strategies} on, instead assume power delivery and cooling that hold the limit continuously;
-Section~\ref{sec:vdoc4} shows what is left without this condition.
+Section~\ref{sec:continuous} checks this condition.
 
 \begin{table}[t]
     \centering\small
@@ -207,10 +207,11 @@ values.
         Profile & Nominal & Boost & Limit & Ambient \\
         \midrule
         datacenter & 500\,W & 650\,W & 800\,W & 25\,\textdegree C \\
+        continuous & 740\,W & 740\,W & 800\,W & 25\,\textdegree C \\
         auto       & 400\,W & 500\,W & 600\,W & 45\,\textdegree C \\
         edge       & 220\,W & 260\,W & 300\,W & 35\,\textdegree C \\
         \bottomrule
     \end{tabular}
-    \caption{Factory profiles}
+    \caption{Factory profiles. The \texttt{continuous} profile is evaluated in Section~\ref{sec:continuous}}
     \label{tab:profiles}
 \end{table}

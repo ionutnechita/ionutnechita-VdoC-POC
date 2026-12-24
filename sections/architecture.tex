@@ -129,7 +129,7 @@ suprasarcină, iar tabelul~\ref{tab:v4budget} valorile simulate.
 Consumul nominal este de 500\,W, iar modul \emph{boost} ajunge la 650\,W.
 Peste acest prag, funcționarea este limitată la 10\,s. Simulările în timp respectă această regulă. Debitele
 \emph{susținute}, începând cu secțiunea~\ref{sec:strategies}, presupun în schimb o alimentare și o răcire care țin
-plafonul continuu; secțiunea~\ref{sec:vdoc4} arată ce rămâne fără această condiție.
+plafonul continuu; secțiunea~\ref{sec:continuous} verifică această condiție.
 
 \begin{table}[t]
     \centering\small
@@ -214,10 +214,11 @@ verificat la pornire; simulatorul verifică doar valorile.
         Profil & Nominal & Boost & Plafon & Mediu \\
         \midrule
         datacenter & 500\,W & 650\,W & 800\,W & 25\,\textdegree C \\
+        continuu   & 740\,W & 740\,W & 800\,W & 25\,\textdegree C \\
         auto       & 400\,W & 500\,W & 600\,W & 45\,\textdegree C \\
         edge       & 220\,W & 260\,W & 300\,W & 35\,\textdegree C \\
         \bottomrule
     \end{tabular}
-    \caption{Profiluri de fabrică}
+    \caption{Profiluri de fabrică. Profilul \texttt{continuu} este evaluat în secțiunea~\ref{sec:continuous}}
     \label{tab:profiles}
 \end{table}

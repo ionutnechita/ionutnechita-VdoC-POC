@@ -1,0 +1,113 @@
+The main results, 1.82 times the AI throughput and 3.2 times a Venice, need 740\,W held without interruption. Here we check
+whether such a regime lasts: over time, with warm water and after 10 years.
+
+\subsection{What Changes}
+
+The new profile, \texttt{continuous}, allows 740\,W with no time limit, while the absolute limit stays at 800\,W. Load is at
+maximum all the time. This is a harder test than the one in Section~\ref{sec:strategies}, where the chip worked at about
+half its capacity. The aging calibration stays the same, and when a tile fails, the others raise their frequency and wear faster.
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+\item \textbf{H16a}: over 10 minutes at maximum demand, VdoC-4 Max keeps at least 95\% of its steady throughput of 7.26;
+\item \textbf{H16b}: with coolant at 45\,°C instead of 30\,°C, Max and VdoC-5 Classic keep at least 95\% of their performance, and
+the DRAM stays below 85\,°C;
+\item \textbf{H16c}: after 10 years at 740\,W continuous, in the severe case, Max keeps at least 95\% of its throughput;
+\item \textbf{H16d}: under the same conditions, VdoC-5 Classic keeps at least 95\% of its performance.
+\end{itemize}
+
+\subsection{Power and Temperature}
+
+\textbf{H16a is confirmed}: Max sustains a throughput of 7.25 at 57\,°C. Under the same conditions, the \texttt{datacenter} profile
+averages 658\,W and a throughput of 6.56, or 1.64 times the baseline. The simulator does not enforce the nominal
+500\,W, only the 10\,s above 650\,W.
+
+\textbf{H16b is confirmed, but narrowly}: Max keeps 96.0\% of its throughput at 73\,°C, and Classic 95.1\% of its performance, with the
+DRAM at 59\,°C. A temperature of 45\,°C is the upper limit of class W4 in the ASHRAE guideline for cooling
+water~\cite{achrnews2011ashrae}.
+
+\subsection{Aging}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & Power & Coolant & \multicolumn{2}{c}{Severe case} & $\eta=30$ \\
+        \cmidrule(lr){4-5}
+        Config. & (W) & (°C) & 5 y & 10 y & 10 y \\
+        \midrule
+        \tabinput{results/en/v13_viata.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Mean throughput retained under continuous maximum load (\%). The severe case has $\eta=15$ years}
+    \label{tab:cont}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, xmin=0, xmax=15, ymin=60, ymax=102,
+    xlabel={Years}, ylabel={Throughput retained (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.04)}, anchor=south west, draw=none}]
+\addplot[green!50!black, thick, dashed] table[x=an, y=w500, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{500\,W}
+\addplot[orange!90!black, thick] table[x=an, y=w650, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{650\,W}
+\addplot[blue!70!black, thick] table[x=an, y=w740, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{740\,W}
+\addplot[red!80!black, thick, densely dotted] table[x=an, y=cald, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{740\,W, 45\,°C}
+\end{axis}
+\end{tikzpicture}
+\caption{Throughput retained by VdoC-4 Max under continuous maximum load, severe case}
+\label{fig:cont}
+\end{figure}
+
+\textbf{H16c is rejected}: Max keeps 89.9\% after 10 years, not 95\% (Table~\ref{tab:cont}, Figure~\ref{fig:cont}). At full
+load there are no spare tiles left, so each failure puts more stress on the others. With water at 45\,°C only 15\% is left. Warm
+cooling is therefore thermally possible, but not for a Max used at its maximum. In the milder case, with $\eta=30$, 98.1\% is left.
+
+\textbf{H16d is confirmed}: Classic keeps 99.9\%, and 99.0\% with warm water. Its cores run at half their frequency and at
+45\,°C, and 31 chiplets share the wear.
+
+After seeing the result we made two more calculations. Max stays above 95\% up to about 700\,W, and at 650\,W it keeps 98.0\%. The
+baseline E, held at full load in the same way, has 49\% left after 5 years and 4\% after 10, because it runs at 71\,°C and at
+maximum frequency. Max is therefore much more durable than E, but it does not reach our threshold.
+
+\subsection{Is 740\,W Worth It?}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{3}{c}{\$ per unit, 5 years} & Cooling \\
+        \cmidrule(lr){2-4}
+        Configuration & 500\,W & 650\,W & 740\,W & max. (\$) \\
+        \midrule
+        \tabinput{results/en/v13_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Cost per unit of AI throughput, or per Venice, at continuous power. The last column shows how much the extra
+    cooling at 740\,W may cost before the advantage over 500\,W is lost}
+    \label{tab:contcost}
+\end{table}
+
+For VdoC-5, 740\,W is the clear choice (Table~\ref{tab:contcost}): the silicon is expensive, so it should be used fully. For Max, the
+cost difference between 650 and 740\,W is 1--4\%. We therefore propose:
+\begin{itemize}
+\item \textbf{VdoC-5}: 740\,W continuous;
+\item \textbf{Max, 5 years}: 740\,W continuous, with 98.1\% of throughput retained;
+\item \textbf{Max, 10 years}: 650\,W continuous, or 1.65 times the baseline throughput.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item Aging is relative to the baseline E, and $\eta$ is an assumption. The gap between its two values shows how much it matters.
+\item Failures of the bonded memory, of the CPU and ZK chiplets in Max, and of the pump are not modelled.
+\item Coolant temperature is constant. If the water warms by 10\,°C, 740\,W need about 1.1\,L/min.
+\item Cost ignores the throughput lost to aging.
+\end{itemize}

@@ -1,0 +1,114 @@
+Rezultatele principale, de 1,82 ori la AI și de 3,2 ori un Venice, cer 740\,W ținuți fără întrerupere. Verificăm aici dacă un
+astfel de regim rezistă: în timp, cu apă caldă și după 10 ani.
+
+\subsection{Ce se schimbă}
+
+Profilul nou, \texttt{continuu}, permite 740\,W fără limită de timp, iar plafonul absolut rămâne 800\,W. Sarcina este maximă
+tot timpul. Este un test mai greu decât cel din secțiunea~\ref{sec:strategies}, unde cipul lucra la circa jumătate din
+capacitate. Calibrarea îmbătrânirii rămâne aceeași, iar când un modul cedează, celelalte urcă în frecvență și se uzează mai repede.
+
+\subsection{Ipoteze}
+
+\begin{itemize}
+\item \textbf{H16a}: în 10 minute la cerere maximă, VdoC-4 Max păstrează cel puțin 95\% din debitul staționar de 7,26;
+\item \textbf{H16b}: cu lichid la 45\,°C în loc de 30\,°C, Max și VdoC-5 Clasic păstrează cel puțin 95\% din performanță, iar
+DRAM-ul rămâne sub 85\,°C;
+\item \textbf{H16c}: după 10 ani la 740\,W continuu, în cazul sever, Max păstrează cel puțin 95\% din debit;
+\item \textbf{H16d}: în aceleași condiții, VdoC-5 Clasic păstrează cel puțin 95\% din performanță.
+\end{itemize}
+
+\subsection{Putere și temperatură}
+
+\textbf{H16a este confirmată}: Max susține un debit de 7,25 la 57\,°C. În aceleași condiții, profilul \texttt{datacenter} ajunge
+în medie la 658\,W și la un debit de 6,56, adică de 1,64 ori referința. Cei 500\,W nominali nu sunt impuși de
+simulator, doar cei 10\,s peste 650\,W.
+
+\textbf{H16b este confirmată, dar la limită}: Max păstrează 96,0\% din debit la 73\,°C, iar Clasic 95,1\% din performanță, cu DRAM-ul
+la 59\,°C. Temperatura de 45\,°C este limita superioară a clasei W4 din ghidul ASHRAE pentru apa de
+răcire~\cite{achrnews2011ashrae}.
+
+\subsection{Îmbătrânire}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & Putere & Lichid & \multicolumn{2}{c}{Cazul sever} & $\eta=30$ \\
+        \cmidrule(lr){4-5}
+        Config. & (W) & (°C) & 5 ani & 10 ani & 10 ani \\
+        \midrule
+        \tabinput{results/v13_viata.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Debitul mediu păstrat la sarcină maximă continuă (\%). Cazul sever are $\eta=15$ ani}
+    \label{tab:cont}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, xmin=0, xmax=15, ymin=60, ymax=102,
+    xlabel={Ani}, ylabel={Debit păstrat (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.04)}, anchor=south west, draw=none}]
+\addplot[green!50!black, thick, dashed] table[x=an, y=w500, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{500\,W}
+\addplot[orange!90!black, thick] table[x=an, y=w650, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{650\,W}
+\addplot[blue!70!black, thick] table[x=an, y=w740, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{740\,W}
+\addplot[red!80!black, thick, densely dotted] table[x=an, y=cald, col sep=comma]
+    {results/v13_viata_max.csv}; \addlegendentry{740\,W, 45\,°C}
+\end{axis}
+\end{tikzpicture}
+\caption{Debitul păstrat de VdoC-4 Max la sarcină maximă continuă, cazul sever}
+\label{fig:cont}
+\end{figure}
+
+\textbf{H16c este respinsă}: Max păstrează 89,9\% după 10 ani, nu 95\% (tabelul~\ref{tab:cont}, figura~\ref{fig:cont}). La
+sarcină plină nu mai există module de rezervă, deci fiecare defect le solicită mai mult pe celelalte. Cu apă la 45\,°C rămân doar
+15\%. Răcirea caldă este deci posibilă termic, dar nu pentru un Max folosit la maximum. În cazul mai blând, cu $\eta=30$,
+rămân 98,1\%.
+
+\textbf{H16d este confirmată}: Clasic păstrează 99,9\%, și 99,0\% cu apă caldă. Nucleele lui lucrează la jumătate din frecvență și
+la 45\,°C, iar 31 de chipleturi împart uzura.
+
+După aflarea rezultatului am făcut două calcule suplimentare. Max trece de 95\% până la circa 700\,W, iar la 650\,W păstrează 98,0\%.
+Referința E, ținută la fel la sarcină plină, mai are 49\% după 5 ani și 4\% după 10, pentru că lucrează la 71\,°C și la frecvență
+maximă. Max rămâne deci mult mai rezistent decât ea, dar nu ajunge la pragul nostru.
+
+\subsection{Merită 740\,W?}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & \multicolumn{3}{c}{\$ pe unitate, 5 ani} & Răcire \\
+        \cmidrule(lr){2-4}
+        Configurație & 500\,W & 650\,W & 740\,W & max. (\$) \\
+        \midrule
+        \tabinput{results/v13_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Costul pe unitatea de debit AI, respectiv pe un Venice, la putere continuă. Ultima coloană arată cât poate costa
+    răcirea în plus la 740\,W până se pierde avantajul față de 500\,W}
+    \label{tab:contcost}
+\end{table}
+
+Pentru VdoC-5, 740\,W este alegerea clară (tabelul~\ref{tab:contcost}): siliciul este scump, deci trebuie folosit la maximum.
+Pentru Max, diferența de cost dintre 650 și 740\,W este de 1--4\%. Propunem de aceea:
+\begin{itemize}
+\item \textbf{VdoC-5}: 740\,W continuu;
+\item \textbf{Max, 5 ani}: 740\,W continuu, cu 98,1\% din debit păstrat;
+\item \textbf{Max, 10 ani}: 650\,W continuu, adică un debit de 1,65 ori referința.
+\end{itemize}
+
+\subsection{Limite}
+
+\begin{itemize}
+\item Îmbătrânirea este relativă la referința E, iar $\eta$ este o ipoteză. Diferența dintre cele două valori arată cât contează.
+\item Defectele memoriei lipite, ale CPU-ului și ZK-ului din Max și ale pompei nu sunt modelate.
+\item Temperatura lichidului este constantă. La o încălzire de 10\,°C a apei, 740\,W cer circa 1,1\,L/min.
+\item Costul nu ține seama de debitul pierdut prin îmbătrânire.
+\end{itemize}

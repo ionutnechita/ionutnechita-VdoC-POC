@@ -379,3 +379,42 @@ Referința este modelul Python din `sim/transient.py` (senzor cu 2 µs întârzi
   1,50 față de E, iar VdoC-5 cu memorie 3D are 2,9 și 2,3 față de Venice (la 600 W).
 - Prețul de 45 000 $ pentru A14 vine dintr-un zvon despre „noduri mai avansate"; Tom's Hardware îl leagă de A16. Rămâne valoarea
   de bază, iar cazul de 60 000 $ era deja testat (câștigul H14b scade de la 43% la 38%).
+
+# Iterația a treisprezecea: profilul de 740 W continuu (fixată înainte de rulare)
+
+Profil nou, `continuu`: 740 W fără limită de timp (punctul de lucru al limitatorului); plafonul absolut rămâne 800 W.
+Sarcina este maximă tot timpul: toate modulele AI la VdoC-4 Max (decodor pornit, CPU și ZK la 30%), toate chipleturile
+CPU la VdoC-5 Clasic cu memorie 3D. Îmbătrânirea de până acum presupunea sarcină de 50% la Max și nu a fost calculată la VdoC-5.
+
+Știm deja, din regim staționar: 7,26 la Max și 57 °C; 45 °C la Clasic, cu apă la 30 °C. Nu știm nimic despre îmbătrânire la
+sarcină plină sau despre apă caldă.
+
+- **H16a (în timp):** într-o simulare de 10 minute la cerere maximă, Max păstrează cel puțin 95% din debitul staționar de 7,26,
+  sub 95 °C. Se raportează și ce face profilul vechi în aceleași condiții.
+- **H16b (apă caldă):** cu lichid la 45 °C în loc de 30 °C, Max și VdoC-5 Clasic păstrează fiecare cel puțin 95% din
+  performanță, iar DRAM-ul lipit rămâne sub 85 °C.
+- **H16c (îmbătrânire, Max):** după 10 ani la 740 W continuu, cu eta = 15 ani (cazul sever), Max păstrează în medie cel puțin
+  95% din debitul inițial.
+- **H16d (îmbătrânire, VdoC-5):** în aceleași condiții, Clasic păstrează în medie cel puțin 95% din performanță.
+
+Calibrarea îmbătrânirii nu se schimbă: cel mai solicitat modul din E, la sarcina lui de 50%. Când un modul cedează, celelalte
+urcă în frecvență în limita celor 740 W, iar uzura lor se recalculează.
+
+Fără ipoteză, doar calcul: costul pe 5 ani și pe debit la 500, 650 și 740 W continuu și cât poate costa răcirea în plus
+înainte ca 740 W să nu mai merite.
+
+## Rezultatul iterației a treisprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H16a, 10 minute la maximum | 95% din 7,26, sub 95 °C | 99,9%, 57 °C (profilul vechi: 658 W, 90,3%) | confirmată |
+| H16b, lichid la 45 °C | 95%, DRAM sub 85 °C | Max 96,0%, Clasic 95,1%, DRAM 59 °C | confirmată, la limită |
+| H16c, Max după 10 ani, cazul sever | 95% | 89,9% (98,1% la eta = 30) | respinsă |
+| H16d, VdoC-5 Clasic după 10 ani | 95% | 99,9% | confirmată |
+
+- Longevitatea de peste 99% de la H4 și de la VdoC-4 era calculată la circa jumătate de sarcină; articolul spune acum asta.
+- Combinația apă caldă și sarcină plină distruge Max: rămân 15% după 10 ani. Clasic păstrează 99,0%.
+- Explorare după aflarea rezultatului: Max trece de 95% până la circa 700 W; la 650 W păstrează 98,0%. E la sarcină plină mai
+  are 49% după 5 ani și 4% după 10.
+- Observație despre simulator: cei 500 W nominali nu limitează nimic cât timp există credit peste 650 W, deci profilul
+  `datacenter` impune de fapt doar limita de 10 s peste 650 W.

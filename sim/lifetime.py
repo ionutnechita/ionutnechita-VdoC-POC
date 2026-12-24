@@ -74,14 +74,23 @@ def bti_k(t, v):
             * math.exp(-BTI_EA / KB * (1 / (t + 273.15) - 1 / 358.15)))
 
 
-def run(name, chips=400, years=15, eta=30.0, seed=0, config=None, p=Params()):
-    """Intoarce, pe ani: (debit mediu %, cipuri cu debit >= 95 %, debit absolut)."""
-    s, rotate, demand = config or CONFIGS[name]
-    m = s.m
+def run(name, chips=400, years=15, eta=30.0, seed=0, config=None, p=Params(),
+        cap=None, cond=None):
+    """Intoarce, pe ani: (debit mediu %, cipuri cu debit >= 95 %, debit absolut).
+
+    `cap[k]` (debitul) si `cond[k]` (o singura stare de uzura, egala pentru toate)
+    pot fi date direct, pentru k unitati functionale; altfel se calculeaza din `config`.
+    """
     pr = PROFILES["datacenter"]
     ref = max(em_rate(*z) for z in stress(Strategy(), False, 4, DEMAND))
-    cap = {k: sustained(s, pr, p, alive=k)[0] for k in range(m + 1)}
-    cond = {k: stress(s, rotate, k, demand) for k in range(1, m + 1)}
+    if cap is None:
+        s, rotate, demand = config or CONFIGS[name]
+        m = s.m
+        cap = {k: sustained(s, pr, p, alive=k)[0] for k in range(m + 1)}
+        cond = {k: stress(s, rotate, k, demand) for k in range(1, m + 1)}
+    else:
+        m = max(cap)
+        cond = {k: [z] * k for k, z in cond.items()}
     rng = random.Random(f"{name}-{seed}")
     dt = 1 / 12
     result = [[] for _ in range(years + 1)]

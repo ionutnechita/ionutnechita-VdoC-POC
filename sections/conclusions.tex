@@ -11,7 +11,7 @@ complexitatea adăugată (H1 respinsă).
 un debit AI de 1,93 ori mai mare la 800\,W (1,82 la cei 740\,W ținuți de limitator), cu siliciu AI dublu (H3 confirmată) și putere ținută continuu, și
 economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
 \item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
-peste 99\% din debit după 10 ani (H4 confirmată).
+peste 99\% din debit după 10 ani la circa jumătate de sarcină (H4 confirmată).
 \item Pe urme reale de inferență, VdoC-3 economisește 23\% (H5 respinsă), dar reduce mult
 întârzierea la vârfuri.
 \item Economic, VdoC-3 merită doar la încărcare mare: costul pe debit scade cu 21,7\% (H6b
@@ -42,6 +42,8 @@ confirmată), iar AI și programele clasice pot rula împreună (H13e confirmat�
 \item VdoC-5 costă la fabricație de 2,5 ori mai mult pe performanță decât Venice (H14a respinsă). Costul total pe 5 ani este
 totuși cu 43\% mai mic la un adaos comercial de 3 (H14b confirmată), dar cu 57\% mai mare la adaosul lui Venice (H14c
 respinsă). Proiectarea se acoperă după circa 34\,000 de cipuri.
+\item La 740\,W ținuți continuu, VdoC-5 păstrează 99,9\% din performanță după 10 ani (H16d confirmată), dar VdoC-4 Max doar 89,9\%
+(H16c respinsă). Pentru 10 ani, Max trebuie ținut la 650\,W, unde debitul este de 1,65 ori referința.
 \item Limitatorul de putere încape în 727 de LUT pe un FPGA și respectă plafonul în simulare, chiar dacă sarcina consumă cu
 50\% peste comandă (H15b--H15f confirmate). Condiția este un senzor cu cel mult 4\,\textmu s întârziere.
 \end{enumerate}
@@ -63,5 +65,6 @@ pentru banda de memorie.
 diagnostic chimic.
 \item \textbf{Stratul cuantic}: zgomot la nivel de circuit și un prototip FPGA al chipletului
 decodor.
+\item \textbf{Uzură}: module AI de rezervă la VdoC-4 Max, pentru 740\,W timp de 10 ani, și defectele memoriei lipite.
 \item \textbf{Variante}: costul ediției Universal și variante pentru profilurile \texttt{auto} și \texttt{edge}.
 \end{itemize}
