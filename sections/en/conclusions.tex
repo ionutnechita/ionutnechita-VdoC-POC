@@ -22,7 +22,7 @@ loses its effect in about two weeks, and a simple electrode does just as well.
 if decoding falls to a few microseconds.
 \item The AI tiles can decode quantum errors in real time (H8a--H8c confirmed, with assumed
 efficiency), but a dedicated chiplet would do the same with about 14\,W instead of 463\,W.
-\item VdoC-4 Max combines these changes: compared with E*, it saves 31--35\% on
+\item VdoC-4 Max combines these changes: compared with a baseline with the same gating of the quantum layer, it saves 31--35\% on
 \texttt{ai} and \texttt{mixed} and 26--27\% on the real traces, and keeps 99.5\% of VdoC-3's throughput with the decoder on (H9a--H9c confirmed).
 Meeting the threshold on real traces depends on low idle power in layers 2 and 3.
 \item The Eco edition cuts total cost by only 5.4\% (H9d rejected). Max becomes cheaper only when
@@ -35,7 +35,7 @@ not met (H11a--H11c rejected); it requires about 83\% of the time to be taken ov
 \item Adaptation only pays off when the chip has more silicon than it can power: 6\% on Hybrid (H11d
 rejected), but 57\% on the exploratory Universal edition.
 \item For 2029, VdoC-5 would reach 4.8--6.1 times an EPYC Venice on data platforms (H12b confirmed) and 2.4 on
-general programs (H12a rejected), but only if memory keeps up.
+general programs (H12a rejected), if memory were unlimited.
 \item 3D memory is what VdoC-5 depends on. With it, general programs reach 3.2 times a Venice (H13c rejected) and data
 platforms 6.2--7.7; with external memory they stay at 2.1 and 3.5--4.0. The DRAM stays below 85\,°C (H13d confirmed),
 and AI and classical programs can run together (H13e confirmed).
@@ -54,8 +54,8 @@ that is not working, and evenly spread wear, all under a limit enforced in hardw
 \item \textbf{Validation}: calibrating the parameters on real measurements, and
 building the scale model of Section~\ref{sec:prototype}.
 \item \textbf{Real execution}: measured power per operation, request batching, measured ZK
-proof times and contention for memory bandwidth.
-\item \textbf{Cost}: current prices, and design cost as a function of volume.
+proof times, the share of local accesses and AI--ZK contention for memory bandwidth.
+\item \textbf{Cost}: real prices instead of press estimates, and the cost of failures in use.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.

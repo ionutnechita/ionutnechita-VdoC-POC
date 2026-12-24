@@ -12,22 +12,17 @@ divertisment, educațional, muzical, financiar, medical, spațial, energetic ș.
 
 VdoC este mai mult decât un simplu cip: propunem un SoC hibrid cu 8 straturi circulare,
 care se adaptează electronic, mecanic și molecular la sarcină și la mediu, sub un
-plafon absolut de 800\,W. Evaluăm conceptul cu un simulator comportamental.
-Un limitator hardware cu rampă menține plafonul la salturi de sarcină de
-1050\,W. Prima versiune, care reglează doar răcirea și marja de tensiune,
-economisește sub 0,5\% energie față de adaptarea electronică, deci ipoteza inițială de
-15\% este respinsă. Versiunea VdoC-3 schimbă calculul și memoria: 8 module AI lente,
-oprirea blocurilor inactive, memorie 3D și calcul analogic. În simulare, ea
-consumă cu 15--32\% mai puțină energie, susține un debit AI de 1,93 ori mai
-mare la 800\,W, cu siliciu AI dublu, și păstrează peste 99\% din debit după 10 ani.
-Pe urme reale de inferență economia este de 23\%, sub pragul de 25\%. Costul pe unitatea
-de debit scade cu 22\% la încărcare maximă, dar la sarcină mică siliciul
-suplimentar nu se amortizează. Senzorii moleculari noi ajută la detectarea scurgerilor de lichid, dar
-îmbătrânesc în câteva săptămâni, iar apropierea de QPU contează doar cu decodoare mult mai rapide.
-Un decodor Union-Find implementat și măsurat arată că modulele AI ar putea deservi circa 1500 de qubiți
-logici, dar un circuit dedicat ar consuma de circa 30 de ori mai puțin.
-Configurația finală, VdoC-4, include acest circuit, economisește 26--27\% pe urmele reale față de o referință cu
-aceeași oprire a stratului cuantic și susține un debit AI de 1,82 ori mai mare la cei 740\,W ținuți de
-limitator. Dovezile ZK pentru blockchain pot rula în același timp, cu un cost de circa 5\% din debitul AI maxim. Calculul clasic ajunge la 4,6 ori un Xeon cu 64 de nuclee, nu la ținta de 21 de ori. Pentru 2029, VdoC-5 cu memorie 3D ar putea atinge de 3,2 ori un EPYC Venice la programe
-generale și de peste 6 ori la platforme de date cu circuite dedicate. Costul total ar fi cu 43\% mai mic decât la procesoare Venice de aceeași
-performanță, dar numai cu un adaos comercial mult mai mic decât al acestora.
+plafon absolut de 800\,W. Îl evaluăm cu un simulator și cu praguri fixate înainte de rulare; nimic nu este
+măsurat pe siliciu.
+
+La AI, configurația VdoC-4 susține un debit de 1,82 ori mai mare decât referința la 740\,W, cu siliciu AI dublu.
+Pe urme reale de inferență economisește 26--27\% din energie, iar după 10 ani păstrează peste 99\% din debit. Dovezile ZK pot
+rula în același timp, cu circa 5\% din debitul AI maxim. La calcul clasic, proiecția pentru 2029, VdoC-5 cu memorie 3D,
+ajunge la 3,2 ori un EPYC Venice la programe generale, sub ținta de 4, și la 6,2--7,7 ori la platforme de date cu
+circuite dedicate. Costul total ar fi cu 43\% mai mic decât la procesoare Venice de aceeași performanță, dar numai cu un
+adaos comercial mult mai mic decât al acestora.
+
+Mai multe idei au fost respinse sau limitate. Reglarea răcirii și a marjei de tensiune, singură, economisește sub 0,5\%. Senzorii
+moleculari ajută la detectarea scurgerilor, dar îmbătrânesc în câteva săptămâni. Erorile cuantice pot fi decodate pe modulele AI, dar un
+circuit dedicat consumă de circa 30 de ori mai puțin. Adaptarea aduce mult doar când cipul are mai mult siliciu decât
+poate alimenta. Plafonul este ținut de un limitator hardware mic, pe care l-am proiectat și verificat în simulare.

@@ -41,3 +41,12 @@ sunt o tehnologie matură~\cite{herrero2017qrng}, în timp ce qubiții
 supraconductori lucrează la temperaturi de ordinul
 milikelvinilor~\cite{kjaergaard2020qubits} și nu pot fi integrați lângă un
 procesor de sute de wați.
+
+\subsection{Procesoare de server, reconfigurare și memorie 3D}
+
+Un EPYC~9996 are 256 de nuclee și este reperul nostru pentru calculul clasic~\cite{spec2026venice}. Peste numărul de
+nuclee, literatura propune trei pârghii: circuite dedicate pentru operațiile comune din centrele de
+date~\cite{gonzalez2023profiling}, blocuri specializate lângă nuclee, care preiau buclele programelor
+obișnuite~\cite{nowatzki2016exocore}, și DRAM lipit peste calcul~\cite{li2026atlas}. Modelele de cost arată când
+merită împărțirea în chipleturi~\cite{feng2022actuary}. VdoC-5 le combină sub același plafon de putere; niciuna nu este
+nouă luată separat.

@@ -125,6 +125,9 @@ def main():
     write_csv("v10_clasic.csv", ("memorie", "fara_limita", "general", "limitate_memorie", "frecventa",
               "w_pe_venice", "economie_pct", "putere_w"), rows)
     write_tex("v10_clasic.tex", tex)
+    # explorare adaugata la recitire: aceeasi configuratie la putere continua mai mica
+    write_csv("v10_putere.csv", ("putere_w", "general"), [
+        (w, bounded(classic(base, BASE, w)[0], GENERAL, 1.0, BASE, cm2)) for w in (500.0, 650.0, SET_W)])
     k = 5
     write_csv("v10_local.csv", ("local_pct", "baza", "optimist", "economie_pct"), [
         (100 * h, bounded(res[k + 2 * i][0], GENERAL, 1, replace(BASE, hit=h), cm2),

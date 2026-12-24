@@ -41,7 +41,8 @@ trafic de memorie, deci scade odată cu ele.
         \bottomrule
     \end{tabular}
     \caption{VdoC-5 Clasic la 740\,W, față de un EPYC~9996. Coloana \emph{mem.} este pentru programe limitate de memorie;
-    energia este cea a memoriei și comunicației, pentru performanța unui Venice}
+    energia este cea a memoriei și comunicației, pentru performanța unui Venice. În coloanele cu bandă reală și Venice își
+    așteaptă memoria, de aceea memoria 3D poate da mai mult decât fără limită}
     \label{tab:mem}
 \end{table}
 
@@ -54,6 +55,7 @@ traficul care nu este local.
 
 \textbf{H13c este respinsă}: programele generale ajung la 3,2, cele limitate de memorie la 3,9, iar
 platformele de date la 6,2--7,7. Cu toate valorile optimiste, programele generale ajung la 4,2.
+Rezultatele cer 740\,W ținuți continuu. Într-un calcul adăugat ulterior, programele generale ajung la 2,9 cu 650\,W și la 2,3 cu 500\,W.
 
 \begin{figure}[t]
 \centering

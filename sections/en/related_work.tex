@@ -39,3 +39,12 @@ random number generators are a mature technology~\cite{herrero2017qrng}, while
 superconducting qubits operate at millikelvin
 temperatures~\cite{kjaergaard2020qubits} and cannot be integrated next to a processor
 drawing hundreds of watts.
+
+\subsection{Server Processors, Reconfiguration and 3D Memory}
+
+An EPYC~9996 has 256 cores and is our reference point for classical computing~\cite{spec2026venice}. Beyond core count, the
+literature offers three levers: dedicated circuits for the common operations of data
+centres~\cite{gonzalez2023profiling}, specialized blocks next to the cores that take over the loops of ordinary
+programs~\cite{nowatzki2016exocore}, and DRAM bonded on top of compute~\cite{li2026atlas}. Cost models show when splitting
+into chiplets pays off~\cite{feng2022actuary}. VdoC-5 combines them under the same power limit; none is new on
+its own.

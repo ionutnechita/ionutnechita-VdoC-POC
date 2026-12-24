@@ -369,3 +369,13 @@ Referința este modelul Python din `sim/transient.py` (senzor cu 2 µs întârzi
 - Prima variantă a circuitului ajungea doar la 77,7 MHz; am împărțit calculele în mai mulți pași.
 - Explorare: limita este întârzierea senzorului. Plafonul rezistă până la 4 µs și cade la 6 µs.
 - Totul este simulare, sinteză și demonstrație formală; nimic nu a fost măsurat pe o placă reală.
+
+## Recitirea critică a articolului
+
+- Contradicție găsită: profilul `datacenter` permite peste 650 W doar 10 s, dar debitele „susținute" (H3, H6b, H9c și tot
+  VdoC-5) sunt calculate la 740 sau 800 W continuu. Simulările în timp respectă regula de 10 s. Verdictele nu se schimbă,
+  pentru că ipotezele cereau explicit aceste puteri, dar condiția este acum scrisă în articol.
+- Explorare adăugată ulterior (`v6_continuu.csv`, `v10_putere.csv`), nu ipoteză: la 650 și 500 W continuu, Max are 1,65 și
+  1,50 față de E, iar VdoC-5 cu memorie 3D are 2,9 și 2,3 față de Venice (la 600 W).
+- Prețul de 45 000 $ pentru A14 vine dintr-un zvon despre „noduri mai avansate"; Tom's Hardware îl leagă de A16. Rămâne valoarea
+  de bază, iar cazul de 60 000 $ era deja testat (câștigul H14b scade de la 43% la 38%).

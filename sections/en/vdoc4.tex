@@ -1,4 +1,4 @@
-The previous chapters each changed one layer. VdoC-4 brings these changes together in a single
+The previous sections each changed one layer. VdoC-4 brings these changes together in a single
 configuration and checks whether they work together under 800\,W.
 
 \subsection{What Changes}
@@ -93,6 +93,10 @@ Integration also exposed a \textbf{correction}. Section~\ref{sec:strategies} com
 800\,W, but the limiter in Section~\ref{sec:results} holds power at 740\,W to leave room for load
 steps. At this operating point the ratio to E falls from 1.93 to \textbf{1.82}, for both VdoC-3 and
 Max. H3 remains confirmed.
+
+The ratio of 1.82 requires 740\,W to be held continuously, although the \texttt{datacenter} profile allows more than 650\,W
+for only 10\,s. In a calculation added later, Max reaches 1.65 if continuous power is 650\,W, and 1.50 at the nominal
+500\,W. The advantage remains, but it is smaller.
 
 \begin{table}[t]
     \centering\small

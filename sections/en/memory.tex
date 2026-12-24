@@ -40,7 +40,8 @@ memory traffic, which therefore shrinks with them.
         \bottomrule
     \end{tabular}
     \caption{VdoC-5 Classic at 740\,W, relative to an EPYC~9996. The \emph{mem.} column is for memory-bound programs;
-    energy covers memory and communication, for the performance of one Venice}
+    energy covers memory and communication, for the performance of one Venice. In the real-bandwidth columns
+    Venice waits for its memory too, so 3D memory can give more than the no-limit column}
     \label{tab:mem}
 \end{table}
 
@@ -53,6 +54,7 @@ traffic remain.
 
 \textbf{H13c is rejected}: general programs reach 3.2, memory-bound ones 3.9, and data platforms 6.2--7.7.
 With all optimistic values, general programs reach 4.2.
+The results need 740\,W held continuously. In a calculation added later, general programs reach 2.9 at 650\,W and 2.3 at 500\,W.
 
 \begin{figure}[t]
 \centering

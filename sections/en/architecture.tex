@@ -123,7 +123,9 @@ losing an adaptive layer reduces efficiency, not safety.
 The 800\,W limit includes conversion losses and pumps, but not the external QPU.
 Table~\ref{tab:budget} shows the VdoC-4 design budget under overload, and
 Table~\ref{tab:v4budget} the simulated values. Nominal power is 500\,W and
-\emph{boost} mode reaches 650\,W. Operation above that level is limited to 10\,s.
+\emph{boost} mode reaches 650\,W. Operation above that level is limited to 10\,s. The time simulations follow this rule. The \emph{sustained} throughputs, from
+Section~\ref{sec:strategies} on, instead assume power delivery and cooling that hold the limit continuously;
+Section~\ref{sec:vdoc4} shows what is left without this condition.
 
 \begin{table}[t]
     \centering\small

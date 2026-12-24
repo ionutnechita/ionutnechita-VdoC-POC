@@ -30,6 +30,11 @@ class TestV6(unittest.TestCase):
         self.assertLessEqual(total, r6.SET_W + 0.1)
         self.assertEqual(dict(parts)["3"], 19.0)
 
+    def test_ratio_at_lower_continuous_power(self):
+        for w, want in ((500.0, 1.50), (650.0, 1.65), (r6.SET_W, 1.82)):
+            e, x = (v2.sustained(s, r6.at(w), p)[0] for s, p in ((r6.E, r6.OLD), (r6.MAX, r6.P4Q)))
+            self.assertAlmostEqual(x / e, want, delta=0.01)
+
     def test_editions_and_price(self):
         self.assertEqual((r6.ECO.m, r6.MAX.m, v2.V3.m, r6.E.m), (4, 8, 8, 4))
         self.assertAlmostEqual(r6.price(r6.ECO), r6.price(r6.E))

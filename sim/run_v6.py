@@ -121,6 +121,11 @@ def static():
     write_csv("v6_debit.csv", ("configuratie", "debit_800", "tmax_800", "putere_800",
               "debit_740", "tmax_740", "putere_740"), rows)
     write_tex("v6_debit.tex", tex)
+    # explorare adaugata la recitire: debitul daca puterea continua este limitata sub plafon
+    cfg = ((E, OLD), (v2.V3, OLD), (MAX, P4Q))
+    write_csv("v6_continuu.csv", ("putere_w", "e", "vdoc3", "max", "raport_vdoc3", "raport_max"), [
+        (w, *d, d[1] / d[0], d[2] / d[0]) for w in (DC.nominal_w, DC.boost_w, SET_W, CAP)
+        for d in [[v2.sustained(s, at(w), p, q0)[0] for s, p in cfg]]])
     rows = []
     for ex in (0.0, QPU_W * (1 + OLD.loss)):
         rs = [transient.run("reactiv+rampa", i, exempt_w=ex) for i in range(20)]

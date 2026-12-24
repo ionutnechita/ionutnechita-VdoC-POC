@@ -8,7 +8,7 @@ hardware; o buclă software de 1\,ms nu ajunge.
 \item Reglarea răcirii și a marjei de tensiune, singură, nu justifică
 complexitatea adăugată (H1 respinsă).
 \item Performanța vine din schimbarea calculului și a memoriei. VdoC-3 susține
-un debit AI de 1,93 ori mai mare la 800\,W (1,82 la cei 740\,W ținuți de limitator), cu siliciu AI dublu (H3 confirmată), și
+un debit AI de 1,93 ori mai mare la 800\,W (1,82 la cei 740\,W ținuți de limitator), cu siliciu AI dublu (H3 confirmată) și putere ținută continuu, și
 economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
 \item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
 peste 99\% din debit după 10 ani (H4 confirmată).
@@ -22,7 +22,7 @@ confirmate), dar își pierde efectul în circa două săptămâni, iar un elect
 numai dacă decodarea coboară la câteva microsecunde.
 \item Modulele AI pot decoda erorile cuantice în timp real (H8a--H8c confirmate, cu eficiență
 presupusă), dar un chiplet dedicat ar face același lucru cu circa 14\,W în loc de 463\,W.
-\item VdoC-4 Max unește aceste schimbări: față de E*, economisește 31--35\% pe
+\item VdoC-4 Max unește aceste schimbări: față de o referință cu aceeași oprire a stratului cuantic, economisește 31--35\% pe
 \texttt{ai} și \texttt{mixt} și 26--27\% pe urmele reale și păstrează 99,5\% din debitul lui VdoC-3 cu decodorul pornit (H9a--H9c confirmate). Pragul pe urme
 reale depinde de un consum mic în repaus al straturilor 2 și 3.
 \item Ediția Eco reduce costul total cu numai 5,4\% (H9d respinsă). Max devine mai ieftin abia când
@@ -35,7 +35,7 @@ este atinsă (H11a--H11c respinse); ea cere ca circa 83\% din timp să fie prelu
 \item Adaptarea merită doar când cipul are mai mult siliciu decât poate alimenta: 6\% pe Hibrid (H11d
 respinsă), dar 57\% pe ediția exploratorie Universal.
 \item Pentru 2029, VdoC-5 ar ajunge la 4,8--6,1 ori un EPYC Venice la platforme de date (H12b confirmată) și la
-2,4 la programe generale (H12a respinsă), dar numai dacă memoria ține pasul.
+2,4 la programe generale (H12a respinsă), dacă memoria ar fi nelimitată.
 \item Memoria 3D este condiția pentru VdoC-5. Cu ea, programele generale ajung la 3,2 ori un Venice (H13c respinsă) și
 platformele de date la 6,2--7,7; cu memorie externă rămân la 2,1 și 3,5--4,0. DRAM-ul rămâne sub 85\,°C (H13d
 confirmată), iar AI și programele clasice pot rula împreună (H13e confirmată).
@@ -53,11 +53,12 @@ de hardware.
 \subsection{Direcții viitoare}
 
 \begin{itemize}
-\item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și un
+\item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și
 construirea machetei din secțiunea~\ref{sec:prototype}.
 \item \textbf{Execuție reală}: consum măsurat pe operații, gruparea cererilor, timpi măsurați
-pentru dovezi ZK și concurența pentru banda de memorie.
-\item \textbf{Cost}: prețuri actuale și costul de proiectare, în funcție de volum.
+pentru dovezi ZK, procentul de accesări locale și concurența AI--ZK
+pentru banda de memorie.
+\item \textbf{Cost}: prețuri reale în locul estimărilor din presă și costul defectelor apărute în folosire.
 \item \textbf{Stratul molecular}: materiale stabile cel puțin un an și testarea rolului de
 diagnostic chimic.
 \item \textbf{Stratul cuantic}: zgomot la nivel de circuit și un prototip FPGA al chipletului

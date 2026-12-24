@@ -12,22 +12,17 @@ energy and others.
 
 VdoC is more than a simple chip: we propose a hybrid SoC with 8 circular layers that
 adapts electronically, mechanically and molecularly to its workload and environment,
-under an absolute limit of 800\,W. We evaluate the concept with a behavioural simulator.
-A hardware limiter with ramp control holds the limit under load steps of 1050\,W. The
-first version, which only tunes cooling and voltage margin, saves less than 0.5\% energy
-compared with electronic adaptation, so the initial 15\% hypothesis is rejected.
-VdoC-3 instead changes compute and memory: 8 slow AI tiles, gating of idle blocks, 3D
-memory and analog compute. In simulation it uses 15--32\% less energy, sustains 1.93
-times the AI throughput at 800\,W with twice the AI silicon, and keeps over 99\% of
-its throughput after 10 years.
-On real inference traces the saving is 23\%, below the 25\% threshold. Cost per unit of
-throughput falls by 22\% at full load, but at low load the extra silicon does not pay for
-itself. New molecular sensors help detect coolant leaks but age within weeks, and proximity to
-the QPU only matters with much faster decoders. An
-implemented and measured Union-Find decoder shows that the AI tiles could serve about 1500 logical
-qubits, but a dedicated circuit would use about 30 times less power.
-The final configuration, VdoC-4, includes this circuit, saves 26--27\% on the real traces over a
-baseline with the same gating of the quantum layer, and sustains 1.82 times the AI throughput at the
-740\,W held by the limiter. ZK proofs for blockchain can run at the same time, at a cost of about 5\% of maximum AI throughput. Classical computing reaches 4.6 times a 64-core Xeon, not the 21 times targeted. For 2029, VdoC-5 with 3D memory could reach 3.2 times an EPYC Venice on general programs and
-over 6 times on data platforms with dedicated circuits. Total cost would be 43\% lower than for Venice processors of the same
-performance, but only at a much lower markup than theirs.
+under an absolute limit of 800\,W. We evaluate it with a simulator and with thresholds fixed before running; nothing is
+measured on silicon.
+
+For AI, the VdoC-4 configuration sustains 1.82 times the baseline throughput at 740\,W, with twice the AI silicon. On real
+inference traces it saves 26--27\% of the energy, and after 10 years it keeps over 99\% of its throughput. ZK proofs can
+run at the same time, for about 5\% of maximum AI throughput. For classical computing, the 2029 projection, VdoC-5 with 3D
+memory, reaches 3.2 times an EPYC Venice on general programs, below the target of 4, and 6.2--7.7 times on data platforms
+with dedicated circuits. Total cost would be 43\% lower than for Venice processors of the same performance, but only at
+a much lower markup than theirs.
+
+Several ideas were rejected or narrowed. Tuning cooling and voltage margin alone saves less than 0.5\%. Molecular sensors help
+detect leaks but age within weeks. Quantum errors can be decoded on the AI tiles, but a dedicated circuit uses about
+30 times less power. Adaptation gains much only when the chip has more silicon than it can power. The limit is held by
+a small hardware limiter, which we designed and verified in simulation.

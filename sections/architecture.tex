@@ -127,7 +127,9 @@ Plafonul de 800\,W include pierderile de conversie și pompele, dar nu și
 QPU-ul extern. Tabelul~\ref{tab:budget} arată bugetul de proiectare al lui VdoC-4 în
 suprasarcină, iar tabelul~\ref{tab:v4budget} valorile simulate.
 Consumul nominal este de 500\,W, iar modul \emph{boost} ajunge la 650\,W.
-Peste acest prag, funcționarea este limitată la 10\,s.
+Peste acest prag, funcționarea este limitată la 10\,s. Simulările în timp respectă această regulă. Debitele
+\emph{susținute}, începând cu secțiunea~\ref{sec:strategies}, presupun în schimb o alimentare și o răcire care țin
+plafonul continuu; secțiunea~\ref{sec:vdoc4} arată ce rămâne fără această condiție.
 
 \begin{table}[t]
     \centering\small
@@ -168,7 +170,7 @@ cu lichid. Cu cele 8 module ale ediției Max, adică circa 13\,cm$^2$, fluxul sc
 \item \textbf{electronică} (ns--ms): frecvența și tensiunea fiecărei zone;
 \item \textbf{mecanică} (zeci de ms): debitul de răcire al fiecărei zone;
 \item \textbf{moleculară} (secunde--ore): marja de tensiune, corectată după
-temperatură și îmbătrânire. În VdoC-4 aceasta este citită de senzori de siliciu.
+temperatură și îmbătrânire. În VdoC-4, îmbătrânirea este citită de senzori de siliciu.
 \end{itemize}
 
 Algoritmul~\ref{alg:control} descrie un pas de control. Controlerul
