@@ -537,3 +537,40 @@ referința Python și FPGA-ul sunt cele de la H19. Timpul se numără de la ulti
 - Circuitul nu a fost modificat după primele rezultate de viteză; singura corectură a fost un index greșit, găsit la testul de
   corectitudine.
 - La d = 25 fiecare motor cere 3,3 Mbit; pentru 1760 de motoare ies 5,8 Gbit. La d = 25 percentila 99,9% vine din 4000 de ferestre.
+
+# Iterația a optsprezecea: memoria decodorului compact (fixată înainte de modificarea circuitului)
+
+Măsurare pregătitoare, pe 3000 de ferestre la d = 25 și p = 0,5%: coada ajunge la cel mult 732 de poziții, lista muchiilor la 282,
+iar vârfurile aprinse și ieșirile la 583, din 32 768 rezervate. Aleg 1024, 512 și 1024 de poziții. Memoriile pe vârf primesc adrese
+fără goluri, iar un nod păstrează fie părintele, fie starea grupului. Dacă o listă se umple, circuitul se oprește fără nicio corecție și
+anunță eșecul. Testele folosesc ferestre noi.
+
+- **H21a (corectitudine):** nicio abatere față de Python la d = 3, 5 și 25 în ferestrele fără depășire.
+- **H21b (memorie):** la d = 25, cel mult 500 kbit pe motor, față de 3310.
+- **H21c (depășiri):** nicio depășire în 20 000 de ferestre la d = 25 și p = 0,5%.
+- **H21d (viteză):** 99,9% din ferestre se termină tot în 27 500 de cicluri, iar ceasul pe FPGA la d = 9 scade cu cel mult 10% față de
+  74 MHz.
+- **H21e (arie):** cele 1760 de motoare pentru 880 de qubiți logici încap în cei 106 mm² din articol, la 5 nm: memorie la 32 Mibit/mm²
+  (estimare WikiChip) și logică la 85 de milioane de tranzistori pe mm² (ipoteză).
+
+## Rezultatul iterației a optsprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H21a, corectitudine | nicio abatere | 0 în 40 000 + 40 000 + 1000 de ferestre (d = 3, 5, 25) | confirmată |
+| H21b, memorie la d = 25 | 500 kbit | 422 kbit în prima formă, 460 kbit în cea finală | confirmată |
+| H21c, depășiri la p = 0,5% | 0 din 20 000 | 0 (cu 95% încredere, sub 0,015%) | confirmată |
+| H21d, viteză | 27 500 de cicluri; ceas -10% | 20 204 de cicluri, dar 37 MHz față de 74 | respinsă (prima formă) |
+| H21e, arie | 106 mm² | 25 mm² (24 memorie, 0,5 logică) | confirmată, ca estimare |
+
+- După aflarea verdictului H21d, listele păstrează și adresa gata calculată: 71-74 MHz (-5% în cel mai rău caz), aceleași cicluri.
+- O singură fereastră din 20 000 a avut 29 879 de cicluri, peste limita de 27 500 la 1 GHz.
+- La p = 0,7%: 1 depășire din 2000 și 31 155 de cicluri la 99,9%. La p = 1%: 398 depășiri din 400.
+- Modul cu memorie mică a schimbat puțin și sinteza circuitului de la H20: 1056 de LUT la d = 5, 1360 la d = 9 (+28,8%), 73-77 MHz.
+  Verdictele H20 rămân aceleași; articolul folosește cifrele noi.
+
+# Comparația versiunilor (descriptivă, fără ipoteză)
+
+`sim/evolution.py` aplică aceeași metodă pentru E și VdoC-1 ... VdoC-5, la cererea autorului. Prima rulare a folosit din greșeală sarcina 8,0 în
+loc de 0,4 pe urmele reale; cifrele acelea au fost aruncate. Fără avantajul procesului A14, VdoC-5 cere 313 W la debitul AI 4, față de
+326 W la VdoC-4.

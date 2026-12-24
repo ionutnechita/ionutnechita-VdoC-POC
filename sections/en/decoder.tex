@@ -178,15 +178,42 @@ the circuit, are:
     \label{tab:deccompact}
 \end{table}
 
-\textbf{H20a and H20b are confirmed}: no deviation, including in 264,000 random windows, and 1079 LUTs, 8.6 times fewer than the
-distributed form. \textbf{H20c is narrowly rejected}: growth is 25.9\%.
+\textbf{H20a and H20b are confirmed}: no deviation, including in 264,000 random windows, and 1056 LUTs, 8.8 times fewer than the
+distributed form. \textbf{H20c is rejected}: growth is 28.8\%.
 
-\textbf{H20d is rejected} (Table~\ref{tab:deccompact}): at 74--78\,MHz, a single engine exceeds the limit 1.6 times at $d = 5$ and 2.6 times at
+\textbf{H20d is rejected} (Table~\ref{tab:deccompact}): at 73--77\,MHz, a single engine exceeds the limit 1.6 times at $d = 5$ and 2.7 times at
 $d = 9$. \textbf{H20e is confirmed}: at $d = 25$, 20,060 cycles are enough, so at least 730\,MHz is needed.
 
 \textbf{At distance 25, a single engine per error type can therefore keep up on a fast ASIC.} The cost has moved into memory: 3.3\,Mbit per
 engine, or 5.8\,Gbit for the 1760 engines of the 880 logical qubits. The lists are sized for the case in which every measurement
-changes, however, so shrinking them is the next step.
+changes, however.
+
+\subsection{Less Memory}
+\label{sec:decmem}
+
+In 3000 windows at $d = 25$, the longest list used 732 of its 32,768 entries. We therefore shortened the lists to 512--1024 entries and
+removed the gaps from the per-vertex memories. If a list fills up, the circuit stops without corrections and reports the failure. The
+hypotheses, tested on new windows at $p = 0.5\%$, are:
+\begin{itemize}
+\item \textbf{H21a}: no deviation from Python at $d = 3$, 5 and 25;
+\item \textbf{H21b}: at most 500\,kbit per engine at $d = 25$;
+\item \textbf{H21c}: no overflow in 20,000 windows at $d = 25$;
+\item \textbf{H21d}: 99.9\% of windows still finish within 27,500 cycles, and the FPGA clock at $d = 9$ falls by at most 10\%;
+\item \textbf{H21e}: all 1760 engines fit in the 106\,mm$^2$ of Table~\ref{tab:asic}.
+\end{itemize}
+
+\textbf{H21a, H21b and H21c are confirmed}: no deviation and no overflow. The first form needed 422\,kbit and the final one 460\,kbit, 7.2
+times less than before.
+
+\textbf{H21d is rejected} for the first form: the number of cycles stayed good, 20,204, but the clock fell from 74 to 37--38\,MHz because of the address
+calculation. After seeing the result we stored ready-made addresses in the lists, and the clock returned to 71--74\,MHz. The final
+figures are for this form.
+
+\textbf{H21e is confirmed}: we estimate 25\,mm$^2$ at 5\,nm, of which 24 are memory, at 32\,Mibit/mm$^2$~\cite{wikichip2020n5}. For logic we
+assume 85 million transistors per mm$^2$. Even with the memory doubled for a continuous stream, the area would be about 49\,mm$^2$.
+
+The limit is the quality of the qubits. At $p = 0.7\%$ one window in 2000 overflows, but 99.9\% of windows need 31,155 cycles, above the limit at 1\,GHz. At
+$p = 1\%$, 398 of 400 windows overflow the lists.
 
 \subsection{Consequence for the Architecture}
 
@@ -200,7 +227,8 @@ We propose a dedicated \textbf{decoder chiplet} in layer 3. For 880 logical qubi
 \item Phenomenological noise is simpler than real noise; gate errors would increase the cost.
 \item Operations are counted, but their energy, utilization and duration are assumed.
 \item Cost is measured on separate windows; stitching them together is not simulated.
-\item The circuits are simulated and placed for an FPGA, but have not run on a board. They do not check the 14\,W, which come from another circuit.
+\item The circuits are simulated and placed for an FPGA, but have not run on a board. They do not check the 14\,W, which come from another circuit, and the area is
+an estimate, not a physical design result.
 \item The compact version accepts a window only after finishing the previous one; a continuous stream would need part of its memory duplicated.
 \item We decode a quantum memory, not logical operations between qubits.
 \end{itemize}

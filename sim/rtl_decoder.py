@@ -20,11 +20,12 @@ CYCLE_US = 1.1                                     # durata unui ciclu cuantic
 LUTS = 24288                                       # ECP5-25F
 
 
-def build(tmp, d, r, core="decoder_core", src="decoder.v", bench="tb_decoder.cpp"):
+def build(tmp, d, r, core="decoder_core", src="decoder.v", bench="tb_decoder.cpp", small=None):
     n = (d * d - 1) // 2
     out = Path(tmp) / f"{core}_{d}_{r}"
+    extra = ["-GSMALL=1", *(f"-G{k}={x}" for k, x in small.items())] if small else []
     sh("verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "-Wno-fatal", "-Wno-lint", "--top-module", core,
-       f"-GD={d}", f"-GR={r}", "-CFLAGS", f"-O2 -std=c++17 -DR_={r} -DN_={n} -DS_={d * d + n} -DD_={d}",
+       f"-GD={d}", f"-GR={r}", *extra, "-CFLAGS", f"-O2 -std=c++17 -DR_={r} -DN_={n} -DS_={d * d + n} -DD_={d} -DSMALL_={int(bool(small))}",
        "--Mdir", out, RTL / src, RTL / bench)
     return out / f"V{core}"
 

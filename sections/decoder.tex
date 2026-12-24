@@ -179,15 +179,42 @@ circuitului, sunt:
     \label{tab:deccompact}
 \end{table}
 
-\textbf{H20a și H20b sunt confirmate}: nicio abatere, inclusiv în 264\,000 de ferestre aleatoare, și 1079 de LUT, de 8,6 ori mai puțin decât
-forma distribuită. \textbf{H20c este respinsă la limită}: creșterea este de 25,9\%.
+\textbf{H20a și H20b sunt confirmate}: nicio abatere, inclusiv în 264\,000 de ferestre aleatoare, și 1056 de LUT, de 8,8 ori mai puțin decât
+forma distribuită. \textbf{H20c este respinsă}: creșterea este de 28,8\%.
 
-\textbf{H20d este respinsă} (tabelul~\ref{tab:deccompact}): la 74--78\,MHz, un singur motor depășește limita de 1,6 ori la $d = 5$ și de 2,6 ori la
+\textbf{H20d este respinsă} (tabelul~\ref{tab:deccompact}): la 73--77\,MHz, un singur motor depășește limita de 1,6 ori la $d = 5$ și de 2,7 ori la
 $d = 9$. \textbf{H20e este confirmată}: la $d = 25$ ajung 20\,060 de cicluri, deci este nevoie de cel puțin 730\,MHz.
 
 \textbf{La distanța 25, un singur motor pentru fiecare tip de eroare poate ține deci pasul pe un ASIC rapid.} Costul s-a mutat în
 memorie: 3,3\,Mbit pe motor, adică 5,8\,Gbit pentru cele 1760 de motoare ale celor 880 de qubiți logici. Listele sunt însă dimensionate pentru cazul în
-care toate măsurătorile se schimbă, deci micșorarea lor este următorul pas.
+care toate măsurătorile se schimbă.
+
+\subsection{Mai puțină memorie}
+\label{sec:decmem}
+
+În 3000 de ferestre la $d = 25$, cea mai lungă listă a folosit 732 de poziții din 32\,768. Am scurtat deci listele la 512--1024 de poziții și
+am eliminat golurile din memoriile pe vârf. Dacă o listă se umple, circuitul se oprește fără corecții și anunță eșecul. Ipotezele, testate pe
+ferestre noi la $p = 0{,}5\%$, sunt:
+\begin{itemize}
+\item \textbf{H21a}: nicio abatere față de Python la $d = 3$, 5 și 25;
+\item \textbf{H21b}: cel mult 500\,kbit pe motor la $d = 25$;
+\item \textbf{H21c}: nicio depășire în 20\,000 de ferestre la $d = 25$;
+\item \textbf{H21d}: 99,9\% din ferestre se termină tot în 27\,500 de cicluri, iar ceasul pe FPGA la $d = 9$ scade cu cel mult 10\%;
+\item \textbf{H21e}: toate cele 1760 de motoare încap în cei 106\,mm$^2$ din tabelul~\ref{tab:asic}.
+\end{itemize}
+
+\textbf{H21a, H21b și H21c sunt confirmate}: nicio abatere și nicio depășire. Prima formă cerea 422\,kbit, iar cea finală 460\,kbit, de 7,2
+ori mai puțin decât înainte.
+
+\textbf{H21d este respinsă} pentru prima formă: numărul de cicluri a rămas bun, 20\,204, dar ceasul a scăzut de la 74 la 37--38\,MHz, din cauza calculului
+adreselor. După aflarea rezultatului am pus adresele gata calculate în liste, iar ceasul a revenit la 71--74\,MHz. Cifrele finale sunt pentru
+această formă.
+
+\textbf{H21e este confirmată}: estimăm 25\,mm$^2$ la 5\,nm, din care 24 sunt memorie, la 32\,Mibit/mm$^2$~\cite{wikichip2020n5}. Pentru logică
+presupunem 85 de milioane de tranzistori pe mm$^2$. Chiar cu memoria dublată, pentru flux continuu, aria ar fi de circa 49\,mm$^2$.
+
+Limita este calitatea qubiților. La $p = 0{,}7\%$ apare o depășire în 2000 de ferestre, dar 99,9\% din ferestre cer 31\,155 de cicluri, peste limită la 1\,GHz. La
+$p = 1\%$, 398 din 400 de ferestre depășesc listele.
 
 \subsection{Consecința pentru arhitectură}
 
@@ -201,7 +228,8 @@ deci de 9\,W din rezervă peste cei 10\,W alocați; în cei 5\,W care rămân du
 \item Zgomotul fenomenologic este mai simplu decât cel real; erorile din porți ar crește costul.
 \item Operațiile sunt numărate, dar energia, utilizarea și durata lor sunt presupuse.
 \item Costul este măsurat pe ferestre separate; îmbinarea lor nu este simulată.
-\item Circuitele sunt simulate și plasate pentru FPGA, dar nu au rulat pe o placă. Ele nu verifică cei 14\,W, care vin din alt circuit.
+\item Circuitele sunt simulate și plasate pentru FPGA, dar nu au rulat pe o placă. Ele nu verifică cei 14\,W, care vin din alt circuit, iar aria este o
+estimare, nu un rezultat de proiectare fizică.
 \item Varianta compactă primește o fereastră doar după ce o termină pe precedenta; pentru flux continuu ar avea nevoie de o parte din memorie în dublu exemplar.
 \item Decodăm o memorie cuantică, nu operații logice între qubiți.
 \end{itemize}

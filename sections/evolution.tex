@@ -1,0 +1,37 @@
+
+Tabelul~\ref{tab:evolution} pune cele cinci versiuni pe aceeași scară. Punctul de plecare este E, un cip obișnuit cu adaptare electronică. Comparația este
+descriptivă, fără ipoteză nouă, și folosește aceeași metodă pentru toate versiunile; de aceea unele cifre diferă puțin de cele din secțiunile lor.
+
+\begin{table*}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.8pt}
+    \begin{tabular}{@{}lrrrrrrrrr@{}}
+        \toprule
+        & Module & Debit AI & \multicolumn{2}{c}{Putere (W) la debit} & \multicolumn{2}{c}{Economie (\%)} & Debit după & Programe & Fabricație \\
+        \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        Versiune & AI & la 740\,W & 2 & 4 & \texttt{conv} & \texttt{code} & 10 ani (\%) & generale & (\$) \\
+        \midrule
+        \tabinput{results/v19_evolutie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{De la E la VdoC-5. VdoC-4 este ediția Max, iar VdoC-5 ediția Vibrant cu memorie 3D, pe procesul A14. Puterea este
+    în regim stabil, doar cu AI, cu decodorul oprit; debitul 4 este maximul lui E. Economia este pe urmele reale, față de E, la 40\% sarcină. Debitul după 10 ani este la o cerere AI
+    de 2, cu $\eta = 15$ ani. Programele generale sunt raportate la un EPYC Venice (= 1). „--”: nu se aplică sau nu a fost calculat}
+    \label{tab:evolution}
+\end{table*}
+
+Fiecare versiune a adus altceva:
+\begin{itemize}
+\item \textbf{VdoC-1} reglează doar răcirea și marja de tensiune. Pe urmele reale câștigul este aproape nul; ajută la sarcină plină (3\%) și la
+îmbătrânire.
+\item \textbf{VdoC-2} este saltul cel mare: 8 module lente, sarcină mutată liber, memorie 3D și calcul analogic. Același debit AI cere cu 38\% mai puțină
+putere, dar cu siliciu AI dublu și un cost de fabricație aproape dublu.
+\item \textbf{VdoC-3} coboară tensiunea aproape de prag și oprește memoria și rețeaua nefolosite. Câștigă mai ales la sarcină mică.
+\item \textbf{VdoC-4} oprește straturile 2 și 3 când nu lucrează și ajunge la o economie de 29\% pe ambele urme.
+\item \textbf{VdoC-5} cere cu 55\% mai puțină putere decât E la debitul 4 și adaugă calculul clasic: 2,9 ori un Venice, față de o optime până la VdoC-4.
+Ediția Clasic ajunge la 3,2.
+\end{itemize}
+
+Eficiența începe deci cu VdoC-2, nu cu VdoC-1. O parte din câștigul lui VdoC-5 vine din procesul de fabricație: fără avantajul A14, ar cere 313\,W la debitul 4,
+cu numai 4\% sub VdoC-4, și ar ajunge la 2,3 ori un Venice. În plus, VdoC-5 costă de 7,4 ori mai mult la fabricație decât VdoC-4, iar la un debit AI de 1 consumă
+puțin mai mult (124 față de 119\,W). Pentru AI singur, VdoC-4 rămâne alegerea mai bună; VdoC-5 se justifică atunci când același cip face și calcul clasic.

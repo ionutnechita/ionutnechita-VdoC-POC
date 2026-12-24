@@ -1,5 +1,5 @@
 // Banc de test pentru decoder_compact: aceeasi intrare ca tb_decoder.cpp;
-// iesirea = cicluri de la ultima masurare, corectia pe muchii, contorul g al fiecarui varf.
+// iesirea = cicluri de la ultima masurare (negativ la depasirea unei liste), corectia pe muchii, contorul g al fiecarui varf.
 #include "Vdecoder_compact.h"
 #include "Vdecoder_compact___024root.h"
 #include "verilated.h"
@@ -41,9 +41,9 @@ int main() {
         }
         while (!top.done && n < 200000) step();
         for (int v = 0; v < R_ * N_; v++) {
-            int k = v % N_, a = ((v / N_) << IW | (k / H)) << HW | (k % H);
+            int k = v % N_, a = SMALL_ ? v : ((v / N_) << IW | (k / H)) << HW | (k % H);
             g[v] = char('0' + (top.rootp->decoder_compact__DOT__mg0[a] & 3));
         }
-        std::cout << n << " " << fix << " " << g << "\n";
+        std::cout << (top.fail ? -n : n) << " " << fix << " " << g << "\n";
     }
 }

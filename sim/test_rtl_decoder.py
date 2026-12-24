@@ -5,6 +5,7 @@ import unittest
 from . import decoder as D
 from . import rtl_compact as C
 from . import rtl_decoder as X
+from . import rtl_memory as M
 
 
 class TestRtlDecoder(unittest.TestCase):
@@ -35,6 +36,16 @@ class TestRtlDecoder(unittest.TestCase):
             self.assertEqual((left, grown), (0, 0))
             singles = [[e] for e in range(len(D.Graph(5, 10).ends))]
             self.assertEqual(X.compare((exe, 5, 10, singles))[:3], (0, 0, 0))
+
+    @unittest.skipUnless(X.have("verilator", "g++", "make"), "fara Verilator")
+    def test_small_memory(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            exe = M.build(a, 5)
+            self.assertEqual(X.compare((exe, 5, 10, ("random", .02, 1000, 2)))[:2], (0, 0))
+            tiny = M.count((M.build(b, 5, dict(LQ=4, LE=3, LS=4)), 5, .02, 300, 1))
+            self.assertTrue(any(c < 0 for c in tiny))  # listele scurte se umplu, fara corectii gresite
+            self.assertTrue(any(c > 0 for c in tiny))
+        self.assertLess(M.bits(25), 500_000)
 
 
 if __name__ == "__main__":

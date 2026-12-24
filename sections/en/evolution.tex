@@ -1,0 +1,37 @@
+
+Table~\ref{tab:evolution} puts the five versions on the same scale. The starting point is E, an ordinary chip with electronic adaptation. The comparison is
+descriptive, with no new hypothesis, and uses the same method for every version; some figures therefore differ slightly from those in their own sections.
+
+\begin{table*}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.8pt}
+    \begin{tabular}{@{}lrrrrrrrrr@{}}
+        \toprule
+        & AI & Throughput & \multicolumn{2}{c}{Power (W) at throughput} & \multicolumn{2}{c}{Saving (\%)} & Throughput & General & Manufact. \\
+        \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        Version & tiles & at 740\,W & 2 & 4 & \texttt{conv} & \texttt{code} & at 10 y (\%) & programs & (\$) \\
+        \midrule
+        \tabinput{results/en/v19_evolutie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{From E to VdoC-5. VdoC-4 is the Max edition and VdoC-5 the Vibrant edition with 3D memory, on the A14 process. Power is
+    steady-state, AI only, with the decoder off; a throughput of 4 is E's maximum. Savings are on real traces, relative to E, at 40\% load. Throughput after 10 years is for an AI
+    demand of 2, with $\eta = 15$ years. General programs are relative to one EPYC Venice (= 1). ``--'': not applicable or not computed}
+    \label{tab:evolution}
+\end{table*}
+
+Each version contributed something different:
+\begin{itemize}
+\item \textbf{VdoC-1} only adjusts cooling and the voltage margin. On real traces the gain is almost zero; it helps at full load (3\%) and with
+aging.
+\item \textbf{VdoC-2} is the big step: 8 slow tiles, work that moves freely, 3D memory and analog compute. The same AI throughput needs 38\% less
+power, but with twice the AI silicon and almost twice the manufacturing cost.
+\item \textbf{VdoC-3} lowers the voltage close to threshold and switches off unused memory and network. It gains mostly at low load.
+\item \textbf{VdoC-4} switches off layers 2 and 3 when they have no work and reaches a saving of 29\% on both traces.
+\item \textbf{VdoC-5} needs 55\% less power than E at a throughput of 4 and adds classical compute: 2.9 times a Venice, against one eighth up to VdoC-4.
+The Classic edition reaches 3.2.
+\end{itemize}
+
+Efficiency therefore starts with VdoC-2, not VdoC-1. Part of VdoC-5's gain comes from the manufacturing process: without the A14 advantage it would need 313\,W at a
+throughput of 4, only 4\% below VdoC-4, and would reach 2.3 times a Venice. VdoC-5 also costs 7.4 times more to manufacture than VdoC-4, and at an AI throughput of 1 it
+uses slightly more power (124 against 119\,W). For AI alone, VdoC-4 remains the better choice; VdoC-5 is justified when the same chip also does classical compute.

@@ -15,8 +15,8 @@ at the limit. At low load the extra silicon does not pay for itself (H6a rejecte
 tiles (H16c rejected), 98.0\% for the one with 10, and 99.9\% for VdoC-5.
 \item \textbf{The new layers} have smaller roles than in the initial idea. A new OECT raises timely leak detection from 48.7\% to 98.1\%, but
 loses its effect in about two weeks, and a simple electrode does just as well. A direct link to the QPU brings only 4--6\%, and decoding needs a
-dedicated chiplet, with 14\,W instead of 463\,W on AI tiles. A compact decoder written in Verilog keeps up at distance 25 if its clock exceeds
-730\,MHz, but needs a lot of memory. ZK proofs fit next to AI, with at most 8.5\% more AI delay.
+dedicated chiplet, with 14\,W instead of 463\,W on AI tiles. A compact decoder written in Verilog keeps up at distance 25 if its clock reaches
+about 740\,MHz, and the 1760 engines would take about 25\,mm$^2$. ZK proofs fit next to AI, with at most 8.5\% more AI delay.
 \item \textbf{Classical computing} misses the initial targets: 9 CPU chiplets are 4.6 times faster than a 64-core Xeon, not 21 times. For
 2029, VdoC-5 with 3D memory reaches 3.2 times an EPYC Venice on general programs, not 4, and 6.2--7.7 times on data platforms with dedicated
 circuits. With external memory it stays at 2.1 and 3.5--4.0. Adaptation gains much, 57\% on the exploratory Universal edition, only when the chip has more silicon than it can power.
@@ -37,7 +37,7 @@ proof times, the share of local accesses and AI--ZK contention for memory bandwi
 \item \textbf{Cost}: real prices instead of press estimates, and the cost of failures in use.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
-\item \textbf{Quantum layer}: circuit-level noise and a compact decoder with less memory, measured on an FPGA.
+\item \textbf{Quantum layer}: circuit-level noise and the power of the compact decoder, measured on an FPGA.
 \item \textbf{Wear}: failures of the bonded memory, the CPU and the internal network.
 \item \textbf{Variants}: the cost of the Universal edition, and variants for the \texttt{auto} and \texttt{edge} profiles.
 \end{itemize}

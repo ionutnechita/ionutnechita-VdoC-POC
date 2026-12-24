@@ -28,7 +28,8 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/editions.py` | Eco, Max cu 8 și Max cu 10 module pe urmele reale |
 | `rtl/` | limitatorul de putere și decodorul cuantic în Verilog, bancurile de test și proprietățile formale |
 | `sim/rtl.py` | verificarea limitatorului |
-| `sim/rtl_decoder.py`, `sim/rtl_compact.py` | verificarea decodoarelor cuantice în Verilog, distribuit și compact |
+| `sim/evolution.py` | VdoC-1 ... VdoC-5, comparate cu aceeași metodă |
+| `sim/rtl_decoder.py`, `sim/rtl_compact.py`, `sim/rtl_memory.py` | verificarea decodoarelor cuantice în Verilog: distribuit, compact și cu memorie mică |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
 | `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
 | `results/` | CSV-uri și tabele LaTeX generate de simulator |
@@ -57,7 +58,9 @@ python3 -m sim.editions                        # edițiile pe urme reale (circa 
 python3 -m sim.rtl                             # limitatorul; cere OSS CAD Suite în PATH
 python3 -m sim.rtl_decoder                     # decodorul; cere și un compilator C++ (până la 9 minute)
 python3 -m sim.rtl_compact                     # decodorul compact (sub un minut)
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_spares sim.test_editions sim.test_rtl sim.test_rtl_decoder   # teste
+python3 -m sim.evolution                       # tabelul VdoC-1 ... VdoC-5 (sub un minut)
+python3 -m sim.rtl_memory                      # decodorul compact cu memorie mică (sub un minut)
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_continuous sim.test_spares sim.test_editions sim.test_evolution sim.test_rtl sim.test_rtl_decoder   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 
