@@ -59,6 +59,10 @@ rise to maximum frequency. With 4 of its 8 tiles failed, VdoC-3 still matches an
 Tiles cannot be swapped individually after bonding. Modularity helps in other ways: small dies yield better, assembly defects can be
 tolerated, and one family of chiplets covers several profiles.
 
+\textbf{Example: vehicle.} The \texttt{auto} profile lowers the limit to 600\,W and assumes 45\,\textdegree C ambient. VdoC-3 saves
+24.2\% on \texttt{mixed} and sustains 1.52 times the throughput, and a failed tile does not stop the function. Automotive safety
+certification is not covered.
+
 \subsection{Yield and Cost}
 
 The yield of a die of area $A$ follows the negative binomial
@@ -108,10 +112,6 @@ The rejection of H6a is robust: no variant in Table~\ref{tab:costsens} brings pa
 7.7 years. H6b is more fragile. It misses the threshold if 3D memory, analog circuits and
 valves cost \$1000 instead of \$400 (10.8\%), or if all technical assumptions are unfavourable
 (8.3\%).
-
-\textbf{Example: vehicle.} The \texttt{auto} profile lowers the limit to 600\,W and assumes 45\,\textdegree C ambient. VdoC-3 saves
-24.2\% on \texttt{mixed} and sustains 1.52 times the throughput, and a failed tile does not stop the function. Automotive safety
-certification is not covered.
 
 \subsection{Limitations of the Analysis}
 
