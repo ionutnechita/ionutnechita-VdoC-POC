@@ -23,13 +23,16 @@ layers that adapts to workload and environment under an absolute 800 W limit.*
 | `sim/vdoc5.py` | VdoC-5, proiecția pentru 2029 |
 | `sim/memory.py` | memoria 3D pentru VdoC-5 |
 | `sim/cost5.py` | costul lui VdoC-5 |
+| `rtl/` | limitatorul de putere în Verilog, bancul de test și proprietățile formale |
+| `sim/rtl.py` | verificarea circuitului |
 | `data/` | urmele Azure LLM 2023, agregate la 250 ms (vezi mai jos) |
 | `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
 | `results/` | CSV-uri și tabele LaTeX generate de simulator |
 
 ## Comenzi
 
-Simulatorul cere doar Python 3.10+, fără pachete suplimentare.
+Simulatorul cere doar Python 3.10+, fără pachete suplimentare. Excepție: `sim.rtl` cere
+[OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) în `PATH`; fără el, testul circuitului este sărit.
 
 ```bash
 python3 -m sim.run demo                        # exemplu scurt în terminal
@@ -44,7 +47,8 @@ python3 -m sim.classic                         # calcul clasic
 python3 -m sim.vdoc5                           # VdoC-5
 python3 -m sim.memory                          # memoria 3D
 python3 -m sim.cost5                           # costul lui VdoC-5
-python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5   # teste
+python3 -m sim.rtl                             # circuitul; cere OSS CAD Suite în PATH
+python3 -m unittest sim.test_sim sim.test_v2 sim.test_v3 sim.test_layers sim.test_decoder sim.test_v6 sim.test_v7 sim.test_classic sim.test_vdoc5 sim.test_memory sim.test_cost5 sim.test_rtl   # teste
 tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
 ```
 

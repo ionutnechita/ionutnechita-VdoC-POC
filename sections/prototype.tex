@@ -1,0 +1,115 @@
+Toate rezultatele de până aici vin din simulări. Un VdoC complet cere un buget de companie mare
+(secțiunea~\ref{sec:cost5}), dar partea care îl face \emph{vibrant}, mutarea puterii sub un plafon ferm, este un circuit mic.
+L-am proiectat, l-am verificat și am stabilit cum poate fi măsurat pe o placă ieftină.
+
+\subsection{Circuitul}
+
+Circuitul, scris în Verilog în \texttt{rtl/limiter.v}, primește puterea măsurată și cererile AI și CPU. La fiecare
+microsecundă:
+\begin{enumerate}
+\item dacă puterea trece de 740\,W, micșorează limita proporțional; altfel o ridică încet, cu 2\,W;
+\item lasă totalul să crească cu cel mult 20\,W;
+\item împarte bugetul: AI și CPU au garantată câte jumătate, iar ce nu folosește unul trece la celălalt;
+\item dacă senzorul tace 4\,\textmu s, coboară totalul la 300\,W.
+\end{enumerate}
+Un pas durează cel mult 46 de cicluri, adică 0,46\,\textmu s la 100\,MHz.
+
+\subsection{Ipoteze}
+
+\begin{itemize}
+\item \textbf{H15a}: circuitul urmează modelul Python din secțiunea~\ref{sec:results} cu o eroare de cel mult 1\,W;
+\item \textbf{H15b}: nicio fereastră de 10\,\textmu s nu trece de 800\,W;
+\item \textbf{H15c}: plafonul rezistă și la un consum real cu 10\% peste cel comandat, cu un senzor zgomotos;
+\item \textbf{H15d}: când AI se oprește, CPU primește 90\% din buget în cel mult 10\,\textmu s;
+\item \textbf{H15e}: circuitul are cel mult 1000 de LUT și trece de 100\,MHz pe un FPGA ECP5-25F;
+\item \textbf{H15f}: suma bugetelor, rampa și oprirea de siguranță sunt respectate pentru orice intrări.
+\end{itemize}
+
+Folosim numai unelte cu sursă deschisă~\cite{yosyshq2026}: Icarus Verilog pentru simulare, Yosys și nextpnr pentru
+FPGA, SymbiYosys pentru demonstrații.
+
+\subsection{Rezultate}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        & Vârf pe & Ferestre & Vârf \\
+        Caz & 10\,\textmu s (W) & $>$800\,W & instant (W) \\
+        \midrule
+        \tabinput{results/v12_plafon.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Circuitul în buclă închisă cu un consumator simulat, cu salturi până la 1050\,W, 10 secvențe de 20\,ms}
+    \label{tab:rtl}
+\end{table}
+
+\textbf{H15a este respinsă}: diferența ajunge la 9,8\,W, iar 17\% din pași diferă cu mai mult de 1\,W. Cauza este rotunjirea
+la 1/16\,W: când modelul vede 740,07\,W și reacționează, circuitul vede 740,0\,W și reacționează cu un pas mai târziu.
+Efectul se compensează: puterea medie diferă cu 0,01\%.
+
+\textbf{H15b și H15c sunt confirmate} (tabelul~\ref{tab:rtl}). Plafonul rezistă chiar dacă sarcina consumă cu 50\% mai mult
+decât i s-a permis, pentru că circuitul corectează după puterea măsurată.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0, xmax=700, ymin=0, ymax=850,
+    xlabel={Timp (\textmu s)}, ylabel={Putere (W)},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[black, thick] table[x=t_us, y=total_w, col sep=comma] {results/v12_scena.csv}; \addlegendentry{total}
+\addplot[blue!70!black, thick, dashed] table[x=t_us, y=ai_w, col sep=comma]
+    {results/v12_scena.csv}; \addlegendentry{AI}
+\addplot[green!50!black, thick, densely dotted] table[x=t_us, y=cpu_w, col sep=comma]
+    {results/v12_scena.csv}; \addlegendentry{CPU}
+\end{axis}
+\end{tikzpicture}
+\caption{Bugetele calculate de circuit. AI se oprește la 200\,\textmu s și revine la 400; senzorul cade la 600}
+\label{fig:rtl}
+\end{figure}
+
+\textbf{H15d este confirmată}: bugetul trece de la AI la CPU într-un singur pas (figura~\ref{fig:rtl}), fiindcă totalul nu se
+schimbă. Pornirea din repaus este mai lentă, din cauza rampei: de la 150 la 740\,W durează circa 30\,\textmu s.
+
+\textbf{H15e este confirmată}: circuitul are 727 de LUT, circa 3\% din FPGA-ul ales, și ajunge la
+131--139\,MHz. Prima variantă atingea doar 78\,MHz și a fost împărțită în mai mulți pași.
+
+\textbf{H15f este confirmată}: cele trei proprietăți sunt demonstrate prin inducție, nu doar testate.
+
+\textbf{Punctul slab este senzorul.} Plafonul rezistă la o întârziere de până la 4\,\textmu s, dar la 6\,\textmu s apar
+ferestre de 817\,W. Măsurarea rapidă a puterii contează deci mai mult decât viteza circuitului.
+
+\subsection{Planul de măsurare}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}p{0.52\linewidth}r@{}}
+        \toprule
+        Verificare pe placă, la scara 1:100 & Prag \\
+        \midrule
+        cea mai mare medie pe 10\,\textmu s, într-o oră & 8\,W \\
+        întârzierea totală a senzorului & 4\,\textmu s \\
+        mutarea puterii măsurate, AI către CPU & 10\,\textmu s \\
+        puterea la 10\,\textmu s după căderea senzorului & 3\,W \\
+        \bottomrule
+    \end{tabular}
+    \caption{Pragurile propuse pentru prototip}
+    \label{tab:plan}
+\end{table}
+
+Propunem o machetă la scara 1:100, cu plafonul de 8\,W în loc de 800. Un FPGA comandă două sarcini electronice, care joacă
+rolul AI și CPU, și citește curentul printr-un convertor de cel puțin 1 milion de măsurători pe secundă. O placă ULX3S
+cu ECP5 costă circa 235\,\$~\cite{ulx3s2026}; estimăm întreaga machetă la 400--800\,\$, fără osciloscop.
+Tabelul~\ref{tab:plan} fixează pragurile înainte de construcție.
+
+\subsection{Ce nu poate dovedi macheta}
+
+\begin{itemize}
+\item Nu spune nimic despre performanță, consumul pe A14, memoria 3D sau straturile organice.
+\item La 8\,W, inductanțele, căldura și regulatoarele se comportă altfel decât la 800\,W.
+\item Circuitul dă doar comanda. Timpul în care un cip real își schimbă frecvența și tensiunea nu este modelat.
+\item Demonstrația formală acoperă calculul bugetelor, nu consumul real.
+\end{itemize}
+Până când macheta este construită, afirmațiile despre limitator rămân rezultate de simulare.

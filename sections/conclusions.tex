@@ -42,6 +42,8 @@ confirmată), iar AI și programele clasice pot rula împreună (H13e confirmat�
 \item VdoC-5 costă la fabricație de 2,5 ori mai mult pe performanță decât Venice (H14a respinsă). Costul total pe 5 ani este
 totuși cu 43\% mai mic la un adaos comercial de 3 (H14b confirmată), dar cu 57\% mai mare la adaosul lui Venice (H14c
 respinsă). Proiectarea se acoperă după circa 34\,000 de cipuri.
+\item Limitatorul de putere încape în 727 de LUT pe un FPGA și respectă plafonul în simulare, chiar dacă sarcina consumă cu
+50\% peste comandă (H15b--H15f confirmate). Condiția este un senzor cu cel mult 4\,\textmu s întârziere.
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
@@ -52,7 +54,7 @@ de hardware.
 
 \begin{itemize}
 \item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și un
-prototip FPGA pentru limitator și controler.
+construirea machetei din secțiunea~\ref{sec:prototype}.
 \item \textbf{Execuție reală}: consum măsurat pe operații, gruparea cererilor, timpi măsurați
 pentru dovezi ZK și concurența pentru banda de memorie.
 \item \textbf{Cost}: prețuri actuale și costul de proiectare, în funcție de volum.

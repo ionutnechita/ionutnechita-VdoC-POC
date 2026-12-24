@@ -1,0 +1,115 @@
+All results so far come from simulations. A complete VdoC needs the budget of a large company (Section~\ref{sec:cost5}), but
+the part that makes it \emph{vibrant}, moving power under a firm cap, is a small circuit. We designed it, verified it and
+defined how it can be measured on a cheap board.
+
+\subsection{The Circuit}
+
+The circuit, written in Verilog in \texttt{rtl/limiter.v}, receives the measured power and the AI and CPU requests. Every
+microsecond it:
+\begin{enumerate}
+\item lowers the limit proportionally if power exceeds 740\,W; otherwise raises it slowly, by 2\,W;
+\item lets the total grow by at most 20\,W;
+\item splits the budget: AI and CPU are each guaranteed half, and what one does not use goes to the other;
+\item lowers the total to 300\,W if the sensor is silent for 4\,\textmu s.
+\end{enumerate}
+One step takes at most 46 cycles, or 0.46\,\textmu s at 100\,MHz.
+
+\subsection{Hypotheses}
+
+\begin{itemize}
+\item \textbf{H15a}: the circuit follows the Python model of Section~\ref{sec:results} with an error of at most 1\,W;
+\item \textbf{H15b}: no 10\,\textmu s window exceeds 800\,W;
+\item \textbf{H15c}: the cap also holds when real power is 10\% above the command, with a noisy sensor;
+\item \textbf{H15d}: when AI stops, the CPU receives 90\% of the budget within 10\,\textmu s;
+\item \textbf{H15e}: the circuit uses at most 1000 LUTs and exceeds 100\,MHz on an ECP5-25F FPGA;
+\item \textbf{H15f}: the budget sum, the ramp and the safety fallback hold for any inputs.
+\end{itemize}
+
+We use only open-source tools~\cite{yosyshq2026}: Icarus Verilog for simulation, Yosys and nextpnr for the FPGA, and
+SymbiYosys for proofs.
+
+\subsection{Results}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        & 10\,\textmu s & Windows & Instant \\
+        Case & peak (W) & over 800\,W & peak (W) \\
+        \midrule
+        \tabinput{results/en/v12_plafon.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{The circuit in closed loop with a simulated load, with jumps up to 1050\,W, 10 sequences of 20\,ms}
+    \label{tab:rtl}
+\end{table}
+
+\textbf{H15a is rejected}: the difference reaches 9.8\,W, and 17\% of steps differ by more than 1\,W. The cause is rounding
+to 1/16\,W: when the model sees 740.07\,W and reacts, the circuit sees 740.0\,W and reacts one step later. The effect
+cancels out: mean power differs by 0.01\%.
+
+\textbf{H15b and H15c are confirmed} (Table~\ref{tab:rtl}). The cap holds even if the load draws 50\% more than it was
+allowed, because the circuit corrects from measured power.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.8cm, xmin=0, xmax=700, ymin=0, ymax=850,
+    xlabel={Time (\textmu s)}, ylabel={Power (W)},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[black, thick] table[x=t_us, y=total_w, col sep=comma] {results/v12_scena.csv}; \addlegendentry{total}
+\addplot[blue!70!black, thick, dashed] table[x=t_us, y=ai_w, col sep=comma]
+    {results/v12_scena.csv}; \addlegendentry{AI}
+\addplot[green!50!black, thick, densely dotted] table[x=t_us, y=cpu_w, col sep=comma]
+    {results/v12_scena.csv}; \addlegendentry{CPU}
+\end{axis}
+\end{tikzpicture}
+\caption{Budgets computed by the circuit. AI stops at 200\,\textmu s and returns at 400; the sensor fails at 600}
+\label{fig:rtl}
+\end{figure}
+
+\textbf{H15d is confirmed}: the budget moves from AI to CPU in a single step (Figure~\ref{fig:rtl}), because the total does
+not change. Starting from idle is slower because of the ramp: going from 150 to 740\,W takes about 30\,\textmu s.
+
+\textbf{H15e is confirmed}: the circuit uses 727 LUTs, about 3\% of the chosen FPGA, and reaches 131--139\,MHz.
+The first version reached only 78\,MHz and was split into more steps.
+
+\textbf{H15f is confirmed}: the three properties are proved by induction, not just tested.
+
+\textbf{The weak point is the sensor.} The cap holds with a delay of up to 4\,\textmu s, but at 6\,\textmu s windows of
+817\,W appear. Fast power measurement therefore matters more than circuit speed.
+
+\subsection{Measurement Plan}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}p{0.52\linewidth}r@{}}
+        \toprule
+        Check on the board, at 1:100 scale & Threshold \\
+        \midrule
+        highest 10\,\textmu s mean over one hour & 8\,W \\
+        total sensor delay & 4\,\textmu s \\
+        moving measured power, AI to CPU & 10\,\textmu s \\
+        power 10\,\textmu s after sensor failure & 3\,W \\
+        \bottomrule
+    \end{tabular}
+    \caption{Proposed thresholds for the prototype}
+    \label{tab:plan}
+\end{table}
+
+We propose a 1:100 scale model, with a cap of 8\,W instead of 800. An FPGA drives two electronic loads that play the roles
+of AI and CPU, and reads the current through a converter with at least 1 million samples per second. A ULX3S board
+with an ECP5 costs about \$235~\cite{ulx3s2026}; we estimate the whole setup at \$400--800, without an oscilloscope.
+Table~\ref{tab:plan} fixes the thresholds before construction.
+
+\subsection{What the Scale Model Cannot Prove}
+
+\begin{itemize}
+\item It says nothing about performance, power on A14, 3D memory or the organic layers.
+\item At 8\,W, inductance, heat and regulators behave differently than at 800\,W.
+\item The circuit only issues the command. The time a real chip needs to change frequency and voltage is not modelled.
+\item The formal proof covers the budget calculation, not real power draw.
+\end{itemize}
+Until the scale model is built, claims about the limiter remain simulation results.

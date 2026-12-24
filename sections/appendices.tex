@@ -24,7 +24,8 @@
 
 \section{Reproducerea rezultatelor} \label{sec:repro}
 
-Simulatorul cere doar Python 3.10 sau mai nou:
+Simulatorul cere doar Python 3.10 sau mai nou. Numai \texttt{sim.rtl}, care verifică circuitul, cere și OSS CAD
+Suite~\cite{yosyshq2026}:
 
 \begin{lstlisting}[language=bash]
 python3 -m sim.run demo
@@ -39,13 +40,15 @@ python3 -m sim.classic
 python3 -m sim.vdoc5
 python3 -m sim.memory
 python3 -m sim.cost5
+python3 -m sim.rtl
 python3 -m unittest sim.test_sim \
     sim.test_v2 sim.test_v3 \
     sim.test_layers sim.test_decoder \
     sim.test_v6 sim.test_v7 \
     sim.test_classic sim.test_vdoc5 \
-    sim.test_memory sim.test_cost5
+    sim.test_memory sim.test_cost5 \
+    sim.test_rtl
 \end{lstlisting}
 
-Comenzile de la a doua la a douăsprezecea regenerează fișierele din \texttt{results/}, din care articolul
+Comenzile de la a doua la a treisprezecea regenerează fișierele din \texttt{results/}, din care articolul
 preia direct tabelele de rezultate și graficele.

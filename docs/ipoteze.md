@@ -336,3 +336,36 @@ Costul total pe 5 ani = preț + server + energie (0,20 $/kWh, PUE 1,3), pe unita
 - Față de succesorul estimat al lui Venice (1,38x, la același preț și consum), câștigul scade de la 43% la 22%.
 - În prima rulare, plafonul pesimist pentru DRAM era de 45 000 $ pe plachetă, adică de trei ori peste prețul de contract după
   adaos; l-am corectat la 15 000 $ (circa 28 $/GB după adaos). Verdictele nu depind de el.
+
+# Iterația a douăsprezecea: prototipul limitatorului (fixată înainte de rulare)
+
+Circuitul `rtl/limiter.v` face la fiecare 1 µs trei lucruri: reduce limita când puterea măsurată trece de 740 W, limitează
+creșterea la 20 W/µs și împarte bugetul între AI și CPU (fiecare are garantată jumătate; ce nu folosește trece la
+celălalt). Calculează în virgulă fixă, cu pas de 1/16 W, la 100 MHz. Dacă senzorul nu mai răspunde 4 µs, coboară la 300 W.
+Referința este modelul Python din `sim/transient.py` (senzor cu 2 µs întârziere, salturi până la 1050 W).
+
+- **H15a (fidelitate):** circuitul urmează modelul Python cu o eroare de cel mult 1 W la fiecare pas, pe 10 secvențe de 20 ms.
+- **H15b (plafon):** pe aceleași secvențe, nicio fereastră de 10 µs nu trece de 800 W, nici cu decodorul de 23 W exceptat.
+- **H15c (robustețe):** plafonul rezistă și când consumul real este cu 10% peste cel comandat, iar senzorul are zgomot de
+  +/-5 W. Se caută și eroarea maximă suportată.
+- **H15d (mutarea bugetului):** când AI se oprește, CPU primește cel puțin 90% din noul buget în cel mult 10 µs.
+- **H15e (mărime):** după plasare și rutare pe un FPGA ECP5-25F, circuitul are cel mult 1000 de LUT și trece de 100 MHz.
+- **H15f (demonstrație formală):** pentru orice intrări, suma celor două bugete nu trece de total, totalul nu crește cu mai
+  mult de 20 W pe pas, iar fără senzor totalul ajunge la cel mult 300 W.
+
+## Rezultatul iterației a douăsprezecea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H15a, fidelitate față de Python | 1 W la fiecare pas | cel mult 9,8 W; 17% din pași peste 1 W | respinsă |
+| H15b, plafon pe 10 µs | 0 ferestre peste 800 W | 0, vârf 740 W (și cu decodor) | confirmată |
+| H15c, consum +10% și zgomot | 0 ferestre | 0, vârf 745 W; rezistă și la +50% | confirmată |
+| H15d, mutarea bugetului AI către CPU | 10 µs | 1 µs, la nivelul comenzii | confirmată |
+| H15e, mărime și viteză pe ECP5-25F | 1000 LUT, 100 MHz | 727 LUT, 131-139 MHz | confirmată |
+| H15f, demonstrație formală | toate proprietățile | demonstrate prin inducție | confirmată |
+
+- Cauza la H15a: limitarea la 1/16 W. Când Python vede 740,07 W și reacționează, circuitul vede 740,0 W și reacționează un
+  pas mai târziu. Puterea medie diferă cu 0,01%.
+- Prima variantă a circuitului ajungea doar la 77,7 MHz; am împărțit calculele în mai mulți pași.
+- Explorare: limita este întârzierea senzorului. Plafonul rezistă până la 4 µs și cade la 6 µs.
+- Totul este simulare, sinteză și demonstrație formală; nimic nu a fost măsurat pe o placă reală.

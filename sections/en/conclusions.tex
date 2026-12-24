@@ -40,8 +40,9 @@ general programs (H12a rejected), but only if memory keeps up.
 platforms 6.2--7.7; with external memory they stay at 2.1 and 3.5--4.0. The DRAM stays below 85\,°C (H13d confirmed),
 and AI and classical programs can run together (H13e confirmed).
 \item VdoC-5 costs 2.5 times more to manufacture per performance than Venice (H14a rejected). Total 5-year cost is still
-43\% lower at a markup of 3 (H14b confirmed), but 57\% higher at Venice's markup (H14c rejected). Design is paid
-back after about 34,000 chips.
+43\% lower at a markup of 3 (H14b confirmed), but 57\% higher at Venice's markup (H14c rejected). Design is paid back after about 34,000 chips.
+\item The power limiter fits in 727 LUTs on an FPGA and holds the cap in simulation, even if the load draws 50\% above the
+command (H15b--H15f confirmed). The condition is a sensor with at most 4\,\textmu s of delay.
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -50,8 +51,8 @@ that is not working, and evenly spread wear, all under a limit enforced in hardw
 \subsection{Future Work}
 
 \begin{itemize}
-\item \textbf{Validation}: calibrating the parameters on real measurements, and an FPGA
-prototype of the limiter and controller.
+\item \textbf{Validation}: calibrating the parameters on real measurements, and
+building the scale model of Section~\ref{sec:prototype}.
 \item \textbf{Real execution}: measured power per operation, request batching, measured ZK
 proof times and contention for memory bandwidth.
 \item \textbf{Cost}: current prices, and design cost as a function of volume.
