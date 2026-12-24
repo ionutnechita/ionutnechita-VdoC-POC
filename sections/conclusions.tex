@@ -12,6 +12,10 @@ un debit AI de 1,93 ori mai mare sub 800\,W, cu siliciu AI dublu (H3 confirmată
 economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
 \item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
 peste 99\% din debit după 10 ani (H4 confirmată).
+\item Pe urme reale de inferență, VdoC-3 economisește 23\% (H5 respinsă), dar reduce mult
+întârzierea la vârfuri.
+\item Economic, VdoC-3 merită doar la încărcare mare: costul pe debit scade cu 21,7\% (H6b
+confirmată), dar la sarcină mică amortizarea durează 15,5 ani (H6a respinsă).
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
@@ -23,11 +27,10 @@ de hardware.
 \begin{itemize}
 \item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și un
 prototip FPGA pentru limitator și controler.
-\item \textbf{Sarcini reale}: urme de execuție din inferența modelelor AI și din
+\item \textbf{Execuție reală}: consum măsurat pe operații, gruparea cererilor și urme pentru
 generarea dovezilor ZK.
-\item \textbf{Cost}: suprafață, randament și preț pentru cele 8 module.
+\item \textbf{Cost}: prețuri actuale și costul de proiectare, în funcție de volum.
 \item \textbf{Stratul molecular}: evaluarea lui ca senzor chimic, prin ce poate
 detecta, nu prin energie.
-\item \textbf{Modularitate}: înlocuirea unui modul uzat ca alternativă la
-schimbarea întregului cip.
+\item \textbf{Variante}: alt raport între module AI, CPU și ZK pentru fiecare profil.
 \end{itemize}

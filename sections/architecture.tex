@@ -59,6 +59,63 @@ dreptunghiulare, deoarece decuparea de cipuri rotunde irosește
 siliciu. Rețeaua internă are inele concentrice și legături radiale, iar
 marginea discului oferă perimetru pentru I/O și pentru cartușul molecular.
 
+\subsection{Rolul fiecărui strat}
+\label{sec:layers}
+
+\textbf{Stratul 1, baza}, primește 48\,V, face prima conversie și găzduiește I/O și
+limitatorul hardware. Limitatorul stă aici pentru că trebuie să funcționeze și când
+straturile superioare sunt blocate.
+
+\textbf{Stratul 2, molecular}, conține rețele de OECT care măsoară umiditatea, compușii
+corozivi și scurgerile de lichid și păstrează lent istoricul de îmbătrânire. Timpul lui
+de răspuns, de ordinul secundelor, îl exclude din orice buclă rapidă.
+
+\textbf{Stratul 3, interfața cuantică}, oferă numere aleatoare pentru chei și o
+legătură digitală spre un QPU extern. În algoritmii variaționali, un calculator clasic
+optimizează parametrii unui circuit cuantic scurt~\cite{cerezo2021vqa}; VdoC ar
+rula partea clasică, iar QPU-ul circuitul.
+
+\textbf{Stratul 4, încredere și control}, rulează algoritmul~\ref{alg:control}, păstrează
+identitatea cipului și accelerează dovezile ZK. Pentru semnarea profilului
+propunem ML-DSA, standardizat pentru a rezista și calculatoarelor
+cuantice~\cite{fips204}.
+
+\textbf{Stratul 5, interconectarea}, leagă chipleturile prin inele și raze. Două
+sensuri pe fiecare inel păstrează un drum de rezervă când o legătură se defectează.
+
+\textbf{Stratul 6, memoria 3D}, ține datele folosite des lângă calcul. Tot aici sunt
+matricele analogice, potrivite pentru ponderi care se schimbă rar.
+
+\textbf{Stratul 7, calculul}, conține modulele AI și nucleele CPU. Este singurul strat
+proiectat cu rezervă: un modul defect se oprește, iar lucrul lui trece la celelalte.
+
+\textbf{Stratul 8, termo-mecanic}, este partea care \emph{vibrează} propriu-zis:
+supape și micropompe care dirijează lichidul spre zonele fierbinți.
+
+Tabelul~\ref{tab:failures} arată comportamentul propus la defecte. Regula comună este că
+pierderea unui strat adaptiv reduce eficiența, nu siguranța.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lp{5.1cm}@{}}
+        \toprule
+        Strat defect & Comportament \\
+        \midrule
+        1. Bază        & oprire completă \\
+        2. Molecular   & marjă fixă de 50\,mV; cartuș înlocuibil \\
+        3. Cuantic     & generator electronic de rezervă \\
+        4. Control     & frecvență minimă; limitatorul rămâne activ \\
+        5. Interconectare & rutare pe sensul opus al inelului \\
+        6. Memorie 3D  & acces direct la memoria externă \\
+        7. Modul AI    & modul oprit, sarcina redistribuită \\
+        8. Mecanic     & debit uniform și plafon redus \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comportamentul propus la defectarea unui strat. Simulăm doar
+    defectarea modulelor AI (secțiunea~\ref{sec:modular})}
+    \label{tab:failures}
+\end{table}
+
 \subsection{Bugetul de putere}
 
 Plafonul de 800\,W include pierderile de conversie și pompele, dar nu și

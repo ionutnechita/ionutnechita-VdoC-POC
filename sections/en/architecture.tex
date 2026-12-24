@@ -57,6 +57,62 @@ because cutting round dies wastes silicon. The internal network has concentric r
 radial links, and the edge of the disc provides perimeter for I/O and for the molecular
 cartridge.
 
+\subsection{The Role of Each Layer}
+\label{sec:layers}
+
+\textbf{Layer 1, the base}, receives 48\,V, performs the first conversion, and hosts I/O and
+the hardware limiter. The limiter sits here because it must work even when the layers above
+it hang.
+
+\textbf{Layer 2, molecular}, holds OECT arrays that measure humidity, corrosive compounds
+and coolant leaks, and slowly record aging history. Its response time, on the order of
+seconds, rules it out of any fast loop.
+
+\textbf{Layer 3, the quantum interface}, provides random numbers for keys and a digital link
+to an external QPU. In variational algorithms, a classical computer optimizes the parameters
+of a short quantum circuit~\cite{cerezo2021vqa}; VdoC would run the classical part and the
+QPU the circuit.
+
+\textbf{Layer 4, trust and control}, runs Algorithm~\ref{alg:control}, holds the chip's
+identity and accelerates ZK proofs. For signing the profile we propose ML-DSA, standardized
+to resist quantum computers as well~\cite{fips204}.
+
+\textbf{Layer 5, interconnect}, links the chiplets through rings and spokes. Two directions
+on each ring keep a spare path when a link fails.
+
+\textbf{Layer 6, 3D memory}, keeps frequently used data next to compute. It also holds the
+analog arrays, which suit weights that rarely change.
+
+\textbf{Layer 7, compute}, contains the AI tiles and the CPU cores. It is the only layer
+designed with spares: a failed tile is switched off and its work moves to the others.
+
+\textbf{Layer 8, thermo-mechanical}, is the part that literally \emph{vibrates}: valves and
+micropumps that steer coolant to the hot zones.
+
+Table~\ref{tab:failures} shows the proposed behaviour under failures. The common rule is that
+losing an adaptive layer reduces efficiency, not safety.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lp{5.1cm}@{}}
+        \toprule
+        Failed layer & Behaviour \\
+        \midrule
+        1. Base         & full shutdown \\
+        2. Molecular    & fixed 50\,mV margin; replaceable cartridge \\
+        3. Quantum      & electronic backup generator \\
+        4. Control      & minimum frequency; limiter stays active \\
+        5. Interconnect & routing in the ring's other direction \\
+        6. 3D memory    & direct access to external memory \\
+        7. AI tile      & tile switched off, work redistributed \\
+        8. Mechanical   & uniform flow and a lower limit \\
+        \bottomrule
+    \end{tabular}
+    \caption{Proposed behaviour when a layer fails. We only simulate AI tile failures
+    (Section~\ref{sec:modular})}
+    \label{tab:failures}
+\end{table}
+
 \subsection{Power Budget}
 
 The 800\,W limit includes conversion losses and pumps, but not the external QPU.

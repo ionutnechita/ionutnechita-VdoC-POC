@@ -29,3 +29,25 @@ Se adaugă tensiune aproape de prag (f minim 0,2) și oprirea parțială a memor
 | H2b, `mixt` | 30% | 28,1% | netrecut, deci H2b este confirmată doar parțial |
 | H3, 800 W | 1,5x | 1,93x (1,63x pesimist) | confirmată |
 | H4, 10 ani | 95% | 100%; 99,5% la încărcare dublă | confirmată |
+
+# Iterația a treia: sarcini reale și cost (fixată înainte de rulare)
+
+Sarcini: urmele Azure de inferență LLM din 2023 (`conv` și `code`), 12 ferestre de 60 s
+distribuite uniform pe o oră. Lucrul unei cereri = tokeni de intrare + 8 x tokeni generați.
+Cererea medie pe oră este 40% din capacitatea lui E. E primește sarcina împărțită perfect egal
+între cele 4 module, ceea ce îl avantajează.
+
+- **H5 (sarcini reale):** VdoC-3 consumă cu cel puțin 25% mai puțină energie pe lucru decât E pe
+  ambele urme, fără întârziere medie mai mare.
+- **H6a (amortizare):** la aceeași sarcină (`conv`, 40%), costul suplimentar al lui VdoC-3 se
+  recuperează din energie în cel mult 5 ani.
+- **H6b (cost pe debit):** la debit maxim susținut, costul total pe 5 ani (cip + energie) pe
+  unitatea de debit este cu cel puțin 15% mai mic decât la E.
+
+## Rezultatul iterației a treia
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H5, `conv` / `code` | 25% | 23,1% / 23,2%; întârziere mai mică | respinsă |
+| H6a, amortizare | 5 ani | 15,5 ani (7,7-31,0 în analiza de sensibilitate) | respinsă |
+| H6b, cost pe debit | 15% | 21,7% (8,3% pesimist) | confirmată |

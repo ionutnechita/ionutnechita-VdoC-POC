@@ -46,7 +46,11 @@ WORDS = {"mixt": "mixed", "suprasarcina": "overload", "Fix": "Fixed",
          "+oprire": "+gating", "+memorie 3D": "+3D memory",
          "+analogic": "+analog", "+aproape de prag": "+near-threshold",
          "E + rotatie": "E + rotation", "VdoC-3 plin": "VdoC-3 loaded",
-         "pesimist": "pessimistic"}
+         "pesimist": "pessimistic",
+         "cost de fabricație (\\$)": "manufacturing cost (\\$)",
+         "preț de vânzare (\\$)": "selling price (\\$)",
+         "energie, 5 ani (\\$)": "energy, 5 years (\\$)",
+         "cost pe debit, 5 ani (\\$)": "cost per throughput, 5 years (\\$)"}
 RO = {"fara": "fără", "reactiv+rampa": "reactiv+rampă", "E + rotatie": "E + rotație"}
 
 

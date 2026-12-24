@@ -12,6 +12,10 @@ AI throughput under 800\,W, with twice the AI silicon (H3 confirmed), and saves 
 energy on the target workloads (H2 partially confirmed).
 \item Longevity comes mainly from rotating work between tiles. VdoC-3 keeps over 99\% of its
 throughput after 10 years (H4 confirmed).
+\item On real inference traces VdoC-3 saves 23\% (H5 rejected), but greatly reduces delay at
+peaks.
+\item Economically, VdoC-3 only pays off at high load: cost per throughput falls by 21.7\% (H6b
+confirmed), but at low load payback takes 15.5 years (H6a rejected).
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -22,11 +26,10 @@ that is not working, and evenly spread wear, all under a limit enforced in hardw
 \begin{itemize}
 \item \textbf{Validation}: calibrating the parameters on real measurements, and an FPGA
 prototype of the limiter and controller.
-\item \textbf{Real workloads}: execution traces from AI model inference and ZK proof
-generation.
-\item \textbf{Cost}: area, yield and price of the 8 tiles.
+\item \textbf{Real execution}: measured power per operation, request batching, and traces for ZK
+proof generation.
+\item \textbf{Cost}: current prices, and design cost as a function of volume.
 \item \textbf{Molecular layer}: evaluating it as a chemical sensor, by what it can detect
 rather than by energy.
-\item \textbf{Modularity}: replacing a worn tile as an alternative to replacing the
-whole chip.
+\item \textbf{Variants}: a different mix of AI, CPU and ZK chiplets for each profile.
 \end{itemize}
