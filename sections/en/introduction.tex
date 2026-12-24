@@ -1,0 +1,69 @@
+\setlength{\parindent}{0.8cm}
+
+Today we see a multitude of electronic devices equipped with powerful, reliable
+processors (microprocessors), ready to carry out the tasks they were built for. Fixed,
+mobile, special-purpose and critical devices all help us complete hard tasks
+much more easily. This creates a horizontal integration, through the
+multitude of devices, while vertical integration remains mainly in software.
+By integration we mean the development of solutions, both hardware and
+software. From this we can understand that horizontal and vertical integration
+successfully meet the requirements.
+
+We notice the many devices and software options that are improved every day to
+offer the best user experience. Yet this is not enough: limitations exist
+between the two kinds of integration, and even within each of them.
+
+We say that electronic devices are fast, productive, efficient and of high quality,
+and that they provide impressive support. But they use processors that carry out
+user tasks which, in most cases, are very common or recurrent. This shows that
+processors are either not used enough or not used optimally. Part of the cause is
+physical: the power limit does not allow all transistors to work at maximum frequency
+at the same time~\cite{esmaeilzadeh2011dark}.
+
+The limitations of horizontal integration can be reduced over time by improving
+the architecture and manufacturing of processors. We see this happen year after
+year, but progress is slow due to several factors, one of them being
+architectural~\cite{hennessy2019golden}.
+
+The basic structure of a processor is fixed at manufacturing: an exact number of
+cores and threads, with a limited, combined cache hierarchy. From here we can see that
+limitations are present. A starting point for reducing them would be hybrid
+processors, or processors with several components, such as an SoC (System on a Chip). But
+these too become limited after a while, because their components and functions are
+tightly coupled.
+
+The future of devices is created by hybrid processors, but with dynamic
+optimization. Dynamic optimization already exists in processors, but it acts almost
+exclusively in the electronic domain: frequency, voltage and thread placement.
+Cooling, aging and the environment are handled separately or through fixed margins.
+
+The VdoC (Vibrant Device on a Chip) concept was created to address this limitation by
+automatically optimizing all the resources of a vibrant device integrated on a chip. The
+term \emph{vibrant} stands for automatic resource management and optimization, and for
+autonomous decision making.
+
+\subsection{Research Question}
+
+The question we answer is: \emph{how much does an SoC gain when electronic adaptation is
+complemented by mechanical and molecular adaptation, coordinated under the same power
+limit?} Before running simulations we fixed the following hypothesis:
+
+\begin{quote}
+\textbf{H1.} VdoC uses at least 15\% less energy than electronic-only adaptation, at the
+same performance, without exceeding 800\,W.
+\end{quote}
+
+\subsection{Contributions}
+
+\begin{itemize}
+\item a reference architecture with 8 circular layers that brings together the AI, quantum,
+modular, molecular and blockchain domains (Section~\ref{sec:architecture});
+\item a power budget with an absolute limit of 800\,W, enforced by an independent
+hardware limiter;
+\item a reproducible simulator with no external dependencies
+(Section~\ref{sec:implementation});
+\item an evaluation of H1, with the separate contribution of each adaptive layer and its
+upper bound (Section~\ref{sec:results});
+\item an improved version, VdoC-3, evaluated for energy, sustained throughput and aging
+over 15 years (Section~\ref{sec:strategies}).
+\end{itemize}

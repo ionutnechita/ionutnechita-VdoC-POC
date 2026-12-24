@@ -1,0 +1,32 @@
+# VdoC: Dispozitiv vibrant pe un Cip / Vibrant Device on a Chip
+
+Articol (română și engleză) și simulator pentru un SoC hibrid cu 8 straturi
+circulare, care se adaptează la sarcină și la mediu sub un plafon absolut de 800 W.
+
+*Paper (Romanian and English) and simulator for a hybrid SoC with 8 circular
+layers that adapts to workload and environment under an absolute 800 W limit.*
+
+| Cale | Conținut |
+|---|---|
+| `VdoC-paper.pdf`, `VdoC-paper-en.pdf` | articolul compilat, în română și engleză |
+| `paper.tex`, `sections/` | sursa în română |
+| `paper-en.tex`, `sections/en/` | sursa în engleză |
+| `preamble.tex`, `paper.bib` | preambul și bibliografie comune |
+| `sim/model.py`, `sim/transient.py` | VdoC-1 și limitatorul de putere |
+| `sim/v2.py`, `sim/lifetime.py` | VdoC-2, VdoC-3 și îmbătrânirea pe 15 ani |
+| `docs/ipoteze.md` | ipotezele, fixate înainte de rulare, și verdictele |
+| `results/` | CSV-uri și tabele LaTeX generate de simulator |
+
+## Comenzi
+
+Simulatorul cere doar Python 3.10+, fără pachete suplimentare.
+
+```bash
+python3 -m sim.run demo                        # exemplu scurt în terminal
+python3 -m sim.run                             # VdoC-1 și limitatorul
+python3 -m sim.run_v2                          # VdoC-3: energie, debit, longevitate
+python3 -m unittest sim.test_sim sim.test_v2   # teste
+tectonic paper.tex && tectonic paper-en.tex    # compilează articolele
+```
+
+Parametrii sunt ipoteze de proiectare, nu măsurători pe siliciu.

@@ -1,35 +1,76 @@
-\Blindtext
+Simulatorul este scris în Python, folosind doar biblioteca standard. El
+este \emph{comportamental}: modelează putere, căldură și cozi de lucru, nu instrucțiuni.
+Pentru microarhitectură ar fi necesar un simulator precum
+gem5~\cite{binkert2011gem5}.
 
-\begin{lstlisting}[language=Python, caption=Python example]
-import numpy as np
+\subsection{Modelul de putere}
 
-def incmatrix(genl1,genl2):
-    m = len(genl1)
-    n = len(genl2)
-    M = None #to become the incidence matrix
-    VT = np.zeros((n*m,1), int)  #dummy variable
+Calculul este împărțit în șase zone: patru AI, una CPU și una ZK. Puterea
+zonei $i$ este
+\begin{equation}
+    P_i = D_i\, a_i \left(\frac{V_i}{0{,}85}\right)^{2} f_i
+        + L_i\, \frac{V_i}{0{,}85}\, e^{(T_i-85)/\theta},
+    \label{eq:power}
+\end{equation}
+unde $a_i$ este activitatea, $f_i \in [0{,}4;\,1]$ frecvența normalizată, iar
+$D_i$ și $L_i$ sunt puterea dinamică și scurgerile la punctul de referință. Tensiunea
+conține marja de siguranță $g_i$:
+\begin{equation}
+    V_i = 0{,}55 + 0{,}25\,\frac{f_i - 0{,}4}{0{,}6} + g_i .
+\end{equation}
+Fără stratul molecular, $g_i$ este fixată la 50\,mV. Cu el, $g_i$ coboară lent
+spre necesarul estimat, la care se adaugă 10\,mV. Memoria, interconectarea și I/O
+depind liniar de trafic, iar la total se aplică pierderi de conversie de 9\%.
 
-    #compute the bitwise xor matrix
-    M1 = bitxormatrix(genl1)
-    M2 = np.triu(bitxormatrix(genl2),1) 
+\subsection{Modelul termic}
 
-    for i in range(m-1):
-        for j in range(i+1, m):
-            [r,c] = np.where(M2 == M1[i,j])
-            for k in range(len(r)):
-                VT[(i)*n + r[k]] = 1;
-                VT[(i)*n + c[k]] = 1;
-                VT[(j)*n + r[k]] = 1;
-                VT[(j)*n + c[k]] = 1;
+Zonele sunt așezate pe un inel și schimbă căldură cu vecinele:
+\begin{equation}
+\begin{split}
+    C\,\frac{dT_i}{dt} = P_i &- \left(G_0 + G_1 q_i^{0{,}8}\right)(T_i - T_c) \\
+        &+ G_s\,(T_{i-1} + T_{i+1} - 2T_i),
+\end{split}
+\end{equation}
+unde $q_i$ este debitul local și $T_c$ temperatura lichidului. Puterea pompei
+crește cu cubul debitului mediu.
 
-                if M is None:
-                    M = np.copy(VT)
-                else:
-                    M = np.concatenate((M, VT), 1)
+\subsection{Politici comparate}
 
-                VT = np.zeros((n*m,1), int)
+\begin{itemize}
+\item \textbf{Fix}: frecvență constantă de 0,85, cu oprirea ceasului în repaus;
+\item \textbf{E}: adaptare electronică per zonă, referința noastră;
+\item \textbf{E+Mec} și \textbf{E+Mol}: E plus câte un singur strat adaptiv;
+\item \textbf{VdoC}: toate cele trei scări.
+\end{itemize}
+Consumul propriu al straturilor este inclus: 1\,W pentru supape și 5\,W pentru
+stratul molecular, ambele înainte de pierderile de conversie.
 
-    return M
+\subsection{Sarcini de lucru}
+
+Folosim patru sarcini sintetice de 120\,s: \texttt{ai}, \texttt{zk},
+\texttt{mixt} și \texttt{suprasarcina}, ultima cu vârfuri de 9\,s în care
+toate zonele sunt cerute la 98\%. Toate politicile primesc exact aceeași
+cerere. Pasul de timp este de 5\,ms, iar fiecare experiment se repetă cu 5
+semințe aleatoare.
+
+\subsection{Limitatorul de putere}
+
+Salturile de sarcină sunt prea rapide pentru pasul de 5\,ms, așa că limitatorul
+are un model separat, cu pas de 1\,\textmu s și întârziere a senzorului de
+2\,\textmu s. Sarcina sare aleator până la 1050\,W, peste plafon în mod intenționat.
+Comparăm patru variante: fără limitator, buclă software la 1\,ms, limitator
+hardware reactiv și limitator reactiv cu rampă de cel mult 20\,W/\textmu s.
+
+\subsection{Exemplu de utilizare}
+
+\begin{lstlisting}[caption={Compararea politicilor}, label={lst:demo}]
+from sim.model import *
+
+trace = make_workload("mixt", 60, 0.005, 0)
+profile = PROFILES["edge"]      # plafon 300 W
+
+for policy in POLICIES:
+    r = simulate(policy, profile, trace, 0.005)
+    print(policy.name, r["j_per_work"],
+          r["peak_w"], r["tmax_c"])
 \end{lstlisting}
-
-\Blindtext

@@ -1,0 +1,37 @@
+\section{Parametrii simulatorului} \label{sec:params}
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}llr@{}}
+    \toprule
+    Simbol & Semnificație & Valoare \\
+    \midrule
+    $D_i$ & putere dinamică AI / CPU / ZK & 75 / 50 / 30\,W \\
+    $L_i$ & scurgeri AI / CPU / ZK & 17 / 12 / 5\,W \\
+    $\theta$ & constanta scurgerilor & 40\,\textdegree C \\
+    $C$ & capacitate termică & 15\,J/K \\
+    $G_0$, $G_1$ & răcire & 0,6; 1,8\,W/K \\
+    $G_s$ & cuplaj lateral & 0,5\,W/K \\
+     & pompă, la debit maxim & 14\,W \\
+     & supape / strat molecular & 1 / 5\,W \\
+     & constanta de timp mecanică & 50\,ms \\
+     & constanta de timp moleculară & 20\,s \\
+     & temperatură-țintă / maximă & 70 / 95\,\textdegree C \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Pentru VdoC-2 și VdoC-3, temperatura-țintă este de 50\,\textdegree C.
+
+\section{Reproducerea rezultatelor} \label{sec:repro}
+
+Simulatorul cere doar Python 3.10 sau mai nou:
+
+\begin{lstlisting}[language=bash]
+python3 -m sim.run demo
+python3 -m sim.run
+python3 -m sim.run_v2
+python3 -m unittest sim.test_sim sim.test_v2
+\end{lstlisting}
+
+A doua și a treia comandă regenerează fișierele din \texttt{results/}, din care articolul
+preia direct tabelele de rezultate și graficele.

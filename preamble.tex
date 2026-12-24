@@ -1,0 +1,66 @@
+% Comun pentru paper.tex (romana) si paper-en.tex (engleza)
+\usepackage{iftex}
+\usepackage[margin=2cm, columnsep=0.7cm]{geometry}
+\ifPDFTeX
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\fi
+\expandafter\usepackage\expandafter[\paperlang]{babel}
+\usepackage[hidelinks, pdfauthor={Ionut Nechita}]{hyperref}
+
+\usepackage{bm}
+\usepackage{indentfirst}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{mathtools}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{courier}
+\usepackage{acronym}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{siunitx}
+\usepackage{algorithm}
+\usepackage{newpxtext, newpxmath}
+\ifPDFTeX\else
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic,
+    Scale=0.9]
+\fi
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[capitalize, noabbrev]{cleveref}
+\ifPDFTeX
+\usepackage[activate={true, nocompatibility}, final,
+            tracking=true, kerning=true, spacing=true,
+            factor=1100, stretch=10, shrink=10]{microtype}
+\else
+\usepackage[protrusion=true, final]{microtype}
+\fi
+
+\DeclareCaptionFormat{modifiedlst}{\rule{\linewidth}{0.85pt}\\[-2.9pt]#1#2#3}
+\captionsetup[lstlisting]{format =  modifiedlst,
+labelfont=bf,singlelinecheck=off,labelsep=space}
+\lstset{basicstyle=\footnotesize\ttfamily,
+        breakatwhitespace = false,
+        breaklines = true,
+        keepspaces = true,
+        language = Python,
+        showspaces = false,
+        showstringspaces = false,
+        frame = tb,
+        numbers = left,
+        numbersep = 5pt,
+        xleftmargin = 16pt,
+        framexleftmargin = 16pt,
+        belowskip = \bigskipamount,
+        aboveskip = \bigskipamount,
+        escapeinside={<@}{@>}}
+
+% \input obisnuit nu merge inaintea lui \bottomrule
+\newcommand{\tabinput}[1]{\csname @@input\endcsname #1 }
+\DeclareMathOperator{\clamp}{clamp}

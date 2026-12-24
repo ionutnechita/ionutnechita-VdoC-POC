@@ -1,0 +1,216 @@
+Rezultatul negativ al ipotezei H1 arată că trebuie redusă energia calculului și a
+memoriei, nu doar reglat consumul existent. Această secțiune caută strategii care
+fac SoC-ul performant sub 800\,W și îl mențin așa mult timp.
+
+\subsection{Strategii}
+
+\begin{itemize}
+\item \textbf{Mutarea sarcinii}: lucrul AI trece liber între module. Se evită
+modulele supraîncărcate, iar uzura se distribuie uniform.
+\item \textbf{Lat și lent}: 8 module AI în loc de 4, la frecvență și tensiune mai
+mici. Paralelismul care permite scăderea tensiunii este o tehnică
+clasică~\cite{chandrakasan1992lowpower}.
+\item \textbf{Oprirea alimentării}: ReGate raportează o economie medie de
+15,5\% pentru acceleratoare AI~\cite{xue2025regate}.
+\item \textbf{Memorie 3D}: lipirea hibridă reduce energia de acces cu 77--83\% față de
+HBM~\cite{li2026atlas}.
+\item \textbf{Calcul analogic în memorie}: un cip cu memorie cu schimbare de fază a
+atins 2,48--9,76\,TOPS/W~\cite{legallo2023hermes}. Presupunem prudent că doar
+jumătate din operațiile AI îl folosesc, la jumătate din energie.
+\item \textbf{Tensiune aproape de prag}: la sarcină mică, frecvența coboară
+până la 0,2~\cite{dreslinski2010ntc}.
+\item \textbf{Oprirea memoriei și a rețelei inactive}: până la jumătate din
+consumul lor static, când nu există trafic.
+\end{itemize}
+
+În stiva din figura~\ref{fig:stack}, modulele AI ocupă stratul 7, memoria 3D și
+calculul analogic stratul 6, iar controlerul stratul 4. Stratul molecular rămâne
+senzor de mediu și de îmbătrânire. Tabelul~\ref{tab:v2params} listează ipotezele.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}p{3.6cm}lr@{}}
+        \toprule
+        Parametru & Nume & Valoare \\
+        \midrule
+        scurgeri eliminate în repaus & \texttt{gate\_eff}   & 70\% \\
+        cost dinamic al opririi      & \texttt{gate\_cost}  & 3,3\% \\
+        trafic servit de memoria 3D  & \texttt{near\_hit}   & 60\% \\
+        energie de acces relativă    & \texttt{near\_cost}  & 0,2 \\
+        operații AI analogice        & \texttt{cim\_share}  & 50\% \\
+        energie analogică relativă   & \texttt{cim\_cost}   & 0,5 \\
+        consum static eliminat la trafic zero & \texttt{uncore\_eff} & 50\% \\
+        frecvență minimă             & \texttt{low\_f}      & 0,2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Ipotezele strategiilor. Memoria 3D și circuitele analogice adaugă 8\,W,
+    respectiv 6\,W consum static}
+    \label{tab:v2params}
+\end{table}
+
+\subsection{Ipoteze și metodă}
+
+Pragurile au fost fixate înaintea rulării modelului:
+\begin{itemize}
+\item \textbf{H2}: cu cel puțin 30\% mai puțină energie decât E pe \texttt{ai} și
+\texttt{mixt};
+\item \textbf{H3}: debit AI susținut de cel puțin 1,5 ori mai mare la 800\,W;
+\item \textbf{H4}: cel puțin 95\% din debitul inițial după 10 ani.
+\end{itemize}
+
+Proiectarea a avut două iterații. Prima, VdoC-2, a obținut 22,9\% pe
+\texttt{ai} și 21,4\% pe \texttt{mixt}, deci H2 a fost respinsă. A doua, VdoC-3, adaugă
+ultimele două strategii și este evaluată cu același prag, pe semințe
+aleatoare nefolosite anterior. Simulările durează 60\,s. Cu toate strategiile oprite, modelul nou reproduce
+rezultatele politicii E.
+
+\subsection{Energie}
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Configurație & ai & zk & mixt & suprasarcina \\
+        \midrule
+        \tabinput{results/v2_energie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia de energie față de E (\%), cu strategiile adăugate pe rând;
+    5 semințe noi, interval de încredere de 95\%}
+    \label{tab:v2energy}
+\end{table*}
+
+Conform tabelului~\ref{tab:v2energy}, VdoC-3 economisește 32,4\% pe \texttt{ai}, dar
+28,1\% pe \texttt{mixt}. \textbf{H2 este confirmată doar parțial}: pragul este trecut
+pe una dintre cele două sarcini. Întârzierea rămâne practic zero.
+
+Modulele suplimentare nu ajută singure. Pe \texttt{zk}, opt module aproape
+inactive cresc consumul cu 11\% prin scurgeri; abia oprirea alimentării
+le face utile. Strategiile trebuie deci proiectate împreună.
+Tabelul~\ref{tab:v2ablation} arată cât se pierde când lipsește câte una. Cea mai
+valoroasă este oprirea memoriei și a rețelei inactive.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Strategie eliminată & ai & mixt \\
+        \midrule
+        \tabinput{results/v2_ablatie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia pierdută (puncte procentuale) când o strategie este
+    eliminată din VdoC-3; \texttt{wide} = 8 module, \texttt{adapt} = VdoC-1}
+    \label{tab:v2ablation}
+\end{table}
+
+\subsection{Debit susținut sub plafon}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Profil & Config. & Debit & Raport & \textdegree C & W \\
+        \midrule
+        \tabinput{results/v2_debit.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Debitul AI susținut (module echivalente la frecvență maximă);
+    \emph{pesimist} = VdoC-3 cu toate ipotezele nefavorabile}
+    \label{tab:v2throughput}
+\end{table}
+
+\textbf{H3 este confirmată}: la 800\,W, VdoC-3 susține un debit de 1,93 ori mai mare
+(tabelul~\ref{tab:v2throughput}). Raportul rămâne 1,63 și când toate
+ipotezele sunt nefavorabile. Costul este siliciul AI dublu: debitul pe
+modul este cu 4\% mai mic decât la E. Referința folosește doar 588\,W, fiind limitată de
+frecvența maximă, așa că debitul pe watt crește de 1,42 ori. Pe
+\texttt{edge} câștigul scade la 1,38 și dispare în varianta pesimistă.
+
+\subsection{Longevitate}
+
+Modelul urmărește 400 de cipuri timp de 15 ani, lunar, cu două mecanisme.
+Deplasarea tensiunii de prag (BTI) urmează o lege de putere în timp, iar electromigrarea
+urmează ecuația lui Black~\cite{black1969electromigration}:
+\begin{equation}
+    \Delta V_t \propto V^{3}\, e^{-E_1/kT}\, t^{0{,}2}, \qquad
+    \mathrm{MTTF} \propto J^{-1{,}1}\, e^{E_2/kT},
+\end{equation}
+cu $E_1 = 0{,}08$\,eV și $E_2 = 0{,}9$\,eV. Tratarea duratei de viață ca problemă de
+arhitectură urmează~\cite{srinivasan2004ramp}, iar distribuirea uzurii are precedent în
+Facelift~\cite{tiwari2008facelift}. Durata caracteristică $\eta$ este calibrată pe
+cel mai solicitat modul din E, deci rezultatele sunt \emph{relative}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, xmin=0, xmax=15, ymin=70, ymax=102,
+    xlabel={Ani}, ylabel={Debit susținut (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.04)}, anchor=south west, draw=none}]
+\addplot[red!80!black, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_e.csv}; \addlegendentry{E}
+\addplot[green!50!black, dashed, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_e_rotatie.csv}; \addlegendentry{E + rotație}
+\addplot[blue!70!black, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_vdoc-3plin.csv}; \addlegendentry{VdoC-3 plin}
+\end{axis}
+\end{tikzpicture}
+\caption{Debitul mediu păstrat în timp, pentru $\eta = 15$ ani}
+\label{fig:life}
+\end{figure}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & & \multicolumn{3}{c}{Debit mediu (\%)} & \\
+        \cmidrule(lr){3-5}
+        Configurație & $\eta$ & 5 ani & 10 ani & 15 ani & $\geq$95\% \\
+        \midrule
+        \tabinput{results/v2_viata.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Debitul păstrat față de cel inițial; ultima coloană este procentul
+    de cipuri cu cel puțin 95\% din debit după 10 ani}
+    \label{tab:v2life}
+\end{table}
+
+\textbf{H4 este confirmată} (tabelul~\ref{tab:v2life}, figura~\ref{fig:life}). La
+aceeași sarcină ca E, VdoC-3 nu pierde practic nimic în 10 ani. Chiar dacă
+primește de două ori mai multă muncă (\emph{VdoC-3 plin}), păstrează 99,5\% în
+cazul mai sever, față de 87,9\% pentru E.
+
+Concluzia trebuie însă nuanțată: și E ajunge la 99,9\% dacă sarcina
+este rotită între module. Longevitatea vine deci în primul rând din
+distribuirea uzurii, o măsură ieftină și aplicabilă și altor procesoare. VdoC-3 o
+păstrează la un debit aproape dublu.
+
+\subsection{Sensibilitate și limite}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parametru & Pesimist & Optimist \\
+        \midrule
+        \tabinput{results/v2_sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia VdoC-3 pe \texttt{mixt} (\%) la variația unei singure
+    ipoteze; o sămânță}
+    \label{tab:v2sens}
+\end{table}
+
+Nicio ipoteză luată separat nu coboară economia sub 24\%
+(tabelul~\ref{tab:v2sens}). Dacă însă toate sunt nefavorabile simultan, ea scade la
+14,6\% pe \texttt{ai} și 11,5\% pe \texttt{mixt}. În plus:
+\begin{itemize}
+\item nu sunt modelate costul de fabricație, randamentul și defectele memoriei, ale
+nucleelor CPU și ZK sau ale interconectării;
+\item precizia calculului analogic este presupusă suficientă pentru
+jumătate din operațiile AI;
+\item sarcina AI se împarte ideal între module, ceea ce avantajează
+configurațiile cu mutare;
+\item parametrii de îmbătrânire sunt valori tipice, nu date de la un producător.
+\end{itemize}

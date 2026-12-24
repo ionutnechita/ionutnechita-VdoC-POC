@@ -1,45 +1,75 @@
 \setlength{\parindent}{0.8cm}
 
-Observam in prezent o multitudine de dispozitive electronice care sunt echipate
-cu procesoare(microprocesoare) puternice, fiabile si pregatite sa indeplineasca 
-sarcinile pentru care au fost construite. Dispozitive fixe, mobile, 
-speciale, critice, etc; acestea ne ajuta sa indeplinim sarcinile grele mult 
-mai usor. Dar acest aspect creeaza o integrare pe orizontala, prin multitudinea 
-de dispozitive. In timp ce integrarea pe verticala ramane in principal in zona 
-software. Prin integrare ne referim la dezvoltare de solutii, atat hardware 
-si software. Putem intelege de aici ca integrarea orizontala si verticala 
-indeplinesc cu succes cerintele.
+Observăm în prezent o multitudine de dispozitive electronice care sunt echipate
+cu procesoare (microprocesoare) puternice, fiabile și pregătite să îndeplinească
+sarcinile pentru care au fost construite. Dispozitive fixe, mobile,
+speciale, critice etc.; acestea ne ajută să îndeplinim sarcinile grele mult
+mai ușor. Dar acest aspect creează o integrare pe orizontală, prin multitudinea
+de dispozitive, în timp ce integrarea pe verticală rămâne în principal în zona
+software. Prin integrare ne referim la dezvoltarea de soluții, atât hardware,
+cât și software. Putem înțelege de aici că integrarea orizontală și cea verticală
+îndeplinesc cu succes cerințele.
 
-Remarcam multitudinea de dispozitive si optiuni software care sunt imbunatatite 
-in fiecare zi, pentru a beneficia de cea mai buna experienta de utilizare.
-Dar observam ca acest lucru nu e de ajuns si ca limitarile exista, intre 
-cele doua integrari si chiar inauntrul uneia sau a altei integrari.
+Remarcăm multitudinea de dispozitive și opțiuni software care sunt îmbunătățite
+în fiecare zi, pentru a beneficia de cea mai bună experiență de utilizare.
+Dar observăm că acest lucru nu e de ajuns și că limitările există, între
+cele două integrări și chiar înăuntrul uneia sau al alteia.
 
-Spunem ca dispozitivele electronice sunt performante, productive, eficiente,
-calitative si asigura un suport impresionant. Dar acestea folosesc procesoare
-care indeplinesc anumite sarcini date de utilizator care in majoritatea cazurilor
-ele sunt foarte comune sau prezinta o recurenta. Ceea ce arata ca procesoarele 
-ori nu sunt utilizate indeajuns, ori nu sunt folosite optim.
+Spunem că dispozitivele electronice sunt performante, productive, eficiente,
+calitative și asigură un suport impresionant. Dar acestea folosesc procesoare
+care îndeplinesc anumite sarcini date de utilizator, care în majoritatea cazurilor
+sunt foarte comune sau prezintă o recurență. Ceea ce arată că procesoarele
+ori nu sunt utilizate îndeajuns, ori nu sunt folosite optim. O parte din cauză
+este fizică: limita de putere nu permite ca toți tranzistorii să lucreze simultan
+la frecvență maximă~\cite{esmaeilzadeh2011dark}.
 
-Limitarile pe care le avem in integrarea pe orizontala pot fi reduse pe parcurs
-prin imbunatatirea procesului arhitectural si de constructie a procesoarelor.
-Vedem de la an la an acest lucru ca se intampla, dar acesta este unul lent,
-din cauza mai multor factori, unul dintre ei este arhitectural.
+Limitările pe care le avem în integrarea pe orizontală pot fi reduse pe parcurs
+prin îmbunătățirea procesului arhitectural și de construcție a procesoarelor.
+Vedem de la an la an că acest lucru se întâmplă, dar progresul este unul lent,
+din cauza mai multor factori, unul dintre ei fiind cel
+arhitectural~\cite{hennessy2019golden}.
 
-Arhitectura procesoarelor este una simpla in acest moment, un procesor cu un
-numar exact de nuclee si fire de executie, cu nivel de memorie cache limitat
-si imbinat. De aici putem observa ca limitarile sunt prezente. Un punct de plecare
-pentru a reduce limitarile ar fi procesoarele hibride sau cu mai multe componente, 
-SoC(Sistem in Cip, System on a Chip). Dar acestea devin dupa o perioada limitate 
-din cauza componentelor si functiilor care sunt strans legate.
+Structura de bază a unui procesor este fixată la fabricație: un
+număr exact de nuclee și fire de execuție, cu un nivel de memorie cache limitat
+și îmbinat. De aici putem observa că limitările sunt prezente. Un punct de plecare
+pentru a reduce limitările ar fi procesoarele hibride sau cu mai multe componente,
+SoC (Sistem pe Cip, \emph{System on a Chip}). Dar acestea devin după o perioadă
+limitate din cauza componentelor și funcțiilor care sunt strâns legate.
 
-Viitorul dispozitivelor este creat prin procesoare hibride, dar cu optimizare 
-dinamica. Ceea ce observam ca nu se intampla. Optimizarea dinamica din procesoare
-nu exista sau este una precoce.
+Viitorul dispozitivelor este creat prin procesoare hibride, dar cu optimizare
+dinamică. Optimizarea dinamică există deja în procesoare, însă acționează aproape
+exclusiv în domeniul electronic: frecvență, tensiune și plasarea firelor de
+execuție. Răcirea, îmbătrânirea și mediul sunt tratate separat sau prin marje fixe.
 
-Conceptul de VdoC(Dispozitiv vibrant pe un Cip) este creat pentru a optimiza
-acest aspect limitativ prin optimizarea automata a tuturor resurselor din cadrul
-unui dispozitiv vibrant integrat pe un cip. Termenul vibrant este folosit pentru 
-a reprezenta gestionarea/optimizarea automata a resurselor si luarea deciziilor
+Conceptul de VdoC (Dispozitiv vibrant pe un Cip) este creat pentru a optimiza
+acest aspect limitativ prin optimizarea automată a tuturor resurselor din cadrul
+unui dispozitiv vibrant integrat pe un cip. Termenul \emph{vibrant} este folosit pentru
+a reprezenta gestionarea/optimizarea automată a resurselor și luarea deciziilor
 autonome.
 
+\subsection{Întrebarea de cercetare}
+
+Întrebarea la care răspundem este: \emph{cât câștigă un SoC dacă adaptarea
+electronică este completată de una mecanică și una moleculară, coordonate sub
+același plafon de putere?} Înainte de simulări am fixat următoarea ipoteză:
+
+\begin{quote}
+\textbf{H1.} VdoC consumă cu cel puțin 15\% mai puțină energie decât adaptarea
+exclusiv electronică, la aceeași performanță, fără să depășească 800\,W.
+\end{quote}
+
+\subsection{Contribuții}
+
+\begin{itemize}
+\item o arhitectură de referință cu 8 straturi circulare, care reunește
+domeniile AI, cuantic, modular, molecular și blockchain
+(secțiunea~\ref{sec:architecture});
+\item un buget energetic cu plafon absolut de 800\,W, impus de un limitator
+hardware independent;
+\item un simulator reproductibil, fără dependențe externe
+(secțiunea~\ref{sec:implementation});
+\item o evaluare a ipotezei H1, cu contribuția separată a fiecărui strat
+adaptiv și cu limita ei superioară (secțiunea~\ref{sec:results});
+\item o versiune îmbunătățită, VdoC-3, evaluată pentru energie, debit susținut
+și îmbătrânire pe 15 ani (secțiunea~\ref{sec:strategies}).
+\end{itemize}

@@ -1,0 +1,32 @@
+We defined VdoC as a hybrid SoC with 8 circular layers and separate roles for AI,
+quantum, modular, molecular and blockchain functions, and evaluated it with a
+reproducible simulator. The main conclusions are:
+
+\begin{enumerate}
+\item The 800\,W limit can be held in the model, but only with a hardware limiter; a
+1\,ms software loop is not enough.
+\item Tuning cooling and voltage margin alone does not justify the added
+complexity (H1 rejected).
+\item Performance comes from changing compute and memory. VdoC-3 sustains 1.93 times the
+AI throughput under 800\,W, with twice the AI silicon (H3 confirmed), and saves 28--32\%
+energy on the target workloads (H2 partially confirmed).
+\item Longevity comes mainly from rotating work between tiles. VdoC-3 keeps over 99\% of its
+throughput after 10 years (H4 confirmed).
+\end{enumerate}
+
+An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
+that is not working, and evenly spread wear, all under a limit enforced in hardware.
+
+\subsection{Future Work}
+
+\begin{itemize}
+\item \textbf{Validation}: calibrating the parameters on real measurements, and an FPGA
+prototype of the limiter and controller.
+\item \textbf{Real workloads}: execution traces from AI model inference and ZK proof
+generation.
+\item \textbf{Cost}: area, yield and price of the 8 tiles.
+\item \textbf{Molecular layer}: evaluating it as a chemical sensor, by what it can detect
+rather than by energy.
+\item \textbf{Modularity}: replacing a worn tile as an alternative to replacing the
+whole chip.
+\end{itemize}

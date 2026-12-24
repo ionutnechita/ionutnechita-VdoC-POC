@@ -1,0 +1,156 @@
+\subsection{Principii}
+
+VdoC este o platformă hibridă: siliciul execută calculul rapid, iar
+elementele mecanice și moleculare îl ajută să se adapteze. Fiecare domeniu
+primește un rol compatibil cu fizica și cu maturitatea lui
+(tabelul~\ref{tab:domains}).
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lp{5.4cm}@{}}
+        \toprule
+        Domeniu & Rol în VdoC \\
+        \midrule
+        AI         & motorul principal de calcul \\
+        Modular    & chipleturi cu interfață UCIe \\
+        Blockchain & criptografie, dovezi ZK, identitate hardware; fără minerit \\
+        Cuantic    & generator de numere aleatoare și legătură spre un QPU extern \\
+        Molecular  & senzori chimici și memorie analogică lentă \\
+        \bottomrule
+    \end{tabular}
+    \caption{Rolul celor cinci domenii}
+    \label{tab:domains}
+\end{table}
+
+\subsection{Cele 8 straturi circulare}
+
+Figura~\ref{fig:stack} prezintă stiva. Calculul, cea mai fierbinte
+componentă, se află lângă răcire. Stratul molecular este un cartuș
+înlocuibil, amplasat pe margine și izolat termic, pentru că materialele
+organice îmbătrânesc mai repede decât siliciul.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.62cm, font=\footnotesize]
+\foreach \n/\name/\col in {
+    1/{Bază: alimentare, I/O}/gray!30,
+    2/{Molecular: OECT, senzori}/green!25,
+    3/{Interfață cuantică}/violet!20,
+    4/{Încredere și control}/orange!30,
+    5/{Interconectare}/yellow!35,
+    6/{Memorie 3D}/cyan!20,
+    7/{Calcul: CPU și AI}/red!25,
+    8/{Termo-mecanic}/blue!20}{
+    \fill[\col, draw=black!60] (-1.5,\n) arc[start angle=180, end angle=360,
+        x radius=1.5cm, y radius=0.28cm] -- (1.5,\n+0.45)
+        arc[start angle=0, end angle=-180, x radius=1.5cm, y radius=0.28cm]
+        -- cycle;
+    \fill[\col, draw=black!60] (0,\n+0.45) ellipse[x radius=1.5cm,
+        y radius=0.28cm];
+    \node[anchor=west] at (1.75,\n+0.35) {\textbf{\n}\enspace\name};
+}
+\end{tikzpicture}
+\caption{Stiva VdoC, de la bază (1) la răcire (8)}
+\label{fig:stack}
+\end{figure}
+
+Forma circulară aparține suportului, nu cipurilor. Chipleturile rămân
+dreptunghiulare, deoarece decuparea de cipuri rotunde irosește
+siliciu. Rețeaua internă are inele concentrice și legături radiale, iar
+marginea discului oferă perimetru pentru I/O și pentru cartușul molecular.
+
+\subsection{Bugetul de putere}
+
+Plafonul de 800\,W include pierderile de conversie și pompele, dar nu și
+QPU-ul extern. Tabelul~\ref{tab:budget} arată bugetul în suprasarcină.
+Consumul nominal este de 500\,W, iar modul \emph{boost} ajunge la 650\,W.
+Peste acest prag, funcționarea este limitată la 10\,s.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Componentă & Putere (W) \\
+        \midrule
+        8. Termo-mecanic          & 15  \\
+        7. Calcul (CPU și AI)     & 430 \\
+        6. Memorie                & 100 \\
+        5. Interconectare         & 55  \\
+        4. Încredere și control   & 40  \\
+        3. Interfață cuantică     & 10  \\
+        2. Molecular              & 5   \\
+        1. Bază, I/O              & 35  \\
+        Pierderi de conversie     & 65  \\
+        Rezervă                   & 45  \\
+        \midrule
+        \textbf{Total}            & \textbf{800} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Bugetul de proiectare în suprasarcină}
+    \label{tab:budget}
+\end{table}
+
+Alimentarea se face la 48\,V, adică aproximativ 17\,A la intrare. La
+0,75\,V, stratul de calcul cere circa 570\,A, așa că ultima treaptă de conversie
+trebuie să fie în imediata apropiere a chipleturilor. Pentru un disc cu diametrul de
+70\,mm, fluxul termic mediu este de aproximativ 21\,W/cm$^2$. Dacă siliciul de calcul are
+8\,cm$^2$, fluxul local ajunge la circa 54\,W/cm$^2$, ceea ce impune răcirea
+cu lichid.
+
+\subsection{Adaptarea pe trei scări de timp}
+
+\begin{itemize}
+\item \textbf{electronică} (ns--ms): frecvența și tensiunea fiecărei zone;
+\item \textbf{mecanică} (zeci de ms): debitul de răcire al fiecărei zone;
+\item \textbf{moleculară} (secunde--ore): marja de tensiune, corectată după
+temperatură și îmbătrânire.
+\end{itemize}
+
+Algoritmul~\ref{alg:control} descrie un pas de control. Controlerul
+optimizează \emph{sub} plafon, dar nu îl poate modifica: ultimul cuvânt îl are
+limitatorul hardware.
+
+\begin{algorithm}[t]
+\caption{Un pas al controlerului VdoC}
+\label{alg:control}
+\begin{algorithmic}[1]
+    \REQUIRE cererea $d_i$, restanța $b_i$, temperatura $T_i$, plafonul $P_{\max}$
+    \ENSURE $P \leq P_{\max}$
+    \STATE actualizează lent marja $g_i$ \COMMENT{molecular}
+    \STATE $f_i \leftarrow \clamp(1{,}25\,d_i + 4\,b_i;\; f_{\min};\; 1)$
+    \IF{$T_i > T_{\max} - 5$}
+        \STATE redu $f_i$ proporțional
+    \ENDIF
+    \FORALL{grupurile AI, ZK, CPU, în această ordine}
+        \IF{$P(f) > P_{\max}$}
+            \STATE redu frecvența grupului
+        \ENDIF
+    \ENDFOR
+    \IF{$P(f) > P_{\max}$}
+        \STATE omite cicluri de ceas în toate zonele
+    \ENDIF
+    \STATE dirijează debitul spre zonele fierbinți \COMMENT{mecanic}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Profiluri configurate din fabrică}
+
+Factorii de mediu și plafoanele se stabilesc la fabricație
+(tabelul~\ref{tab:profiles}). Un profil poate coborî plafonul, dar nu îl poate
+ridica peste 800\,W. Într-un produs real, profilul ar fi semnat criptografic și
+verificat la pornire; simulatorul verifică doar valorile.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Profil & Nominal & Boost & Plafon & Mediu \\
+        \midrule
+        datacenter & 500\,W & 650\,W & 800\,W & 25\,\textdegree C \\
+        auto       & 400\,W & 500\,W & 600\,W & 45\,\textdegree C \\
+        edge       & 220\,W & 260\,W & 300\,W & 35\,\textdegree C \\
+        \bottomrule
+    \end{tabular}
+    \caption{Profiluri de fabrică}
+    \label{tab:profiles}
+\end{table}

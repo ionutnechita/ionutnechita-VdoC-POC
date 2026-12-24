@@ -1,0 +1,208 @@
+The rejection of H1 shows that the energy of compute and memory must be reduced, rather than
+just tuning existing consumption. This section looks for strategies that make the SoC fast
+under 800\,W and keep it that way for a long time.
+
+\subsection{Strategies}
+
+\begin{itemize}
+\item \textbf{Work pooling}: AI work moves freely between tiles. This avoids overloaded tiles
+and spreads wear evenly.
+\item \textbf{Wide and slow}: 8 AI tiles instead of 4, at lower frequency and voltage.
+Parallelism that allows voltage to drop is a classic
+technique~\cite{chandrakasan1992lowpower}.
+\item \textbf{Power gating}: ReGate reports a mean saving of 15.5\% for AI
+accelerators~\cite{xue2025regate}.
+\item \textbf{3D memory}: hybrid bonding reduces access energy by 77--83\% compared with
+HBM~\cite{li2026atlas}.
+\item \textbf{Analog in-memory compute}: a phase-change memory chip reached
+2.48--9.76\,TOPS/W~\cite{legallo2023hermes}. We conservatively assume that only half of the
+AI operations use it, at half the energy.
+\item \textbf{Near-threshold voltage}: at low load, frequency drops to
+0.2~\cite{dreslinski2010ntc}.
+\item \textbf{Gating idle memory and interconnect}: up to half of their static power, when
+there is no traffic.
+\end{itemize}
+
+In the stack of Figure~\ref{fig:stack}, the AI tiles occupy layer 7, 3D memory and analog
+compute layer 6, and the controller layer 4. The molecular layer remains an environment and
+aging sensor. Table~\ref{tab:v2params} lists the assumptions.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}p{3.6cm}lr@{}}
+        \toprule
+        Parameter & Name & Value \\
+        \midrule
+        idle leakage removed        & \texttt{gate\_eff}   & 70\% \\
+        dynamic cost of gating      & \texttt{gate\_cost}  & 3.3\% \\
+        traffic served by 3D memory & \texttt{near\_hit}   & 60\% \\
+        relative access energy      & \texttt{near\_cost}  & 0.2 \\
+        analog AI operations        & \texttt{cim\_share}  & 50\% \\
+        relative analog energy      & \texttt{cim\_cost}   & 0.5 \\
+        static power removed at zero traffic & \texttt{uncore\_eff} & 50\% \\
+        minimum frequency           & \texttt{low\_f}      & 0.2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Strategy assumptions. 3D memory and analog circuits add 8\,W and 6\,W of static
+    power, respectively}
+    \label{tab:v2params}
+\end{table}
+
+\subsection{Hypotheses and Method}
+
+The thresholds were fixed before running the model:
+\begin{itemize}
+\item \textbf{H2}: at least 30\% less energy than E on \texttt{ai} and \texttt{mixed};
+\item \textbf{H3}: at least 1.5 times the sustained AI throughput at 800\,W;
+\item \textbf{H4}: at least 95\% of the initial throughput after 10 years.
+\end{itemize}
+
+The design went through two iterations. The first, VdoC-2, saved 22.9\% on \texttt{ai} and
+21.4\% on \texttt{mixed}, so H2 was rejected. The second, VdoC-3, adds the last two strategies
+and is evaluated against the same threshold on previously unused random seeds. Simulations
+last 60\,s. With every strategy disabled, the new model reproduces the results of policy E.
+
+\subsection{Energy}
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Configuration & ai & zk & mixed & overload \\
+        \midrule
+        \tabinput{results/en/v2_energie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Energy saving vs. E (\%), adding strategies one at a time; 5 new seeds, 95\%
+    confidence interval}
+    \label{tab:v2energy}
+\end{table*}
+
+As Table~\ref{tab:v2energy} shows, VdoC-3 saves 32.4\% on \texttt{ai} but 28.1\% on
+\texttt{mixed}. \textbf{H2 is only partially confirmed}: the threshold is passed on one of the
+two workloads. Delay remains practically zero.
+
+Additional tiles do not help on their own. On \texttt{zk}, eight nearly idle tiles raise
+energy by 11\% through leakage; only power gating makes them useful. The strategies
+must therefore be designed together. Table~\ref{tab:v2ablation} shows how much is lost when
+each one is missing. The most valuable is gating idle memory and interconnect.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Strategy removed & ai & mixed \\
+        \midrule
+        \tabinput{results/en/v2_ablatie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Saving lost (percentage points) when one strategy is removed from VdoC-3;
+    \texttt{wide} = 8 tiles, \texttt{adapt} = VdoC-1}
+    \label{tab:v2ablation}
+\end{table}
+
+\subsection{Sustained Throughput Under the Limit}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Profile & Config. & Thr. & Ratio & \textdegree C & W \\
+        \midrule
+        \tabinput{results/en/v2_debit.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Sustained AI throughput (equivalent tiles at maximum frequency);
+    \emph{pessimistic} = VdoC-3 with every assumption unfavourable}
+    \label{tab:v2throughput}
+\end{table}
+
+\textbf{H3 is confirmed}: at 800\,W, VdoC-3 sustains 1.93 times the throughput
+(Table~\ref{tab:v2throughput}). The ratio is still 1.63 when every assumption is
+unfavourable. The cost is twice the AI silicon: throughput per tile is 4\% lower than in E. The
+baseline uses only 588\,W because it is limited by maximum frequency, so throughput per watt
+grows 1.42 times. On \texttt{edge} the gain falls to 1.38 and disappears in the pessimistic
+variant.
+
+\subsection{Longevity}
+
+The model follows 400 chips for 15 years, month by month, with two mechanisms. Threshold
+voltage shift (BTI) follows a power law in time, and electromigration follows Black's
+equation~\cite{black1969electromigration}:
+\begin{equation}
+    \Delta V_t \propto V^{3}\, e^{-E_1/kT}\, t^{0.2}, \qquad
+    \mathrm{MTTF} \propto J^{-1.1}\, e^{E_2/kT},
+\end{equation}
+with $E_1 = 0.08$\,eV and $E_2 = 0.9$\,eV. Treating lifetime as an architectural problem
+follows~\cite{srinivasan2004ramp}, and spreading wear has a precedent in
+Facelift~\cite{tiwari2008facelift}. The characteristic life $\eta$ is calibrated on the most
+heavily used tile of E, so the results are \emph{relative}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=5cm, xmin=0, xmax=15, ymin=70, ymax=102,
+    xlabel={Years}, ylabel={Sustained throughput (\%)}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.03,0.04)}, anchor=south west, draw=none}]
+\addplot[red!80!black, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_e.csv}; \addlegendentry{E}
+\addplot[green!50!black, dashed, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_e_rotatie.csv}; \addlegendentry{E + rotation}
+\addplot[blue!70!black, thick] table[x=an, y=debit, col sep=comma]
+    {results/viata_vdoc-3plin.csv}; \addlegendentry{VdoC-3 loaded}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean throughput retained over time, for $\eta = 15$ years}
+\label{fig:life}
+\end{figure}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & & \multicolumn{3}{c}{Mean throughput (\%)} & \\
+        \cmidrule(lr){3-5}
+        Configuration & $\eta$ & 5 y & 10 y & 15 y & $\geq$95\% \\
+        \midrule
+        \tabinput{results/en/v2_viata.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Throughput retained relative to the initial value; the last column is the
+    percentage of chips with at least 95\% of their throughput after 10 years}
+    \label{tab:v2life}
+\end{table}
+
+\textbf{H4 is confirmed} (Table~\ref{tab:v2life}, Figure~\ref{fig:life}). At the same load as
+E, VdoC-3 loses practically nothing in 10 years. Even when given twice the work
+(\emph{VdoC-3 loaded}), it retains 99.5\% in the harsher case, against 87.9\% for E.
+
+This conclusion needs a qualification: E also reaches 99.9\% if work is rotated between tiles.
+Longevity therefore comes primarily from spreading wear, a cheap measure that applies to other
+processors as well. VdoC-3 keeps it at nearly twice the throughput.
+
+\subsection{Sensitivity and Limitations}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parameter & Pessimistic & Optimistic \\
+        \midrule
+        \tabinput{results/en/v2_sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC-3 saving on \texttt{mixed} (\%) when a single assumption changes; one seed}
+    \label{tab:v2sens}
+\end{table}
+
+No single assumption brings the saving below 24\% (Table~\ref{tab:v2sens}). If all of
+them are unfavourable at once, however, it falls to 14.6\% on \texttt{ai} and 11.5\% on
+\texttt{mixed}. In addition:
+\begin{itemize}
+\item manufacturing cost, yield, and failures of memory, the CPU and ZK cores or the
+interconnect are not modelled;
+\item analog compute precision is assumed to be sufficient for half of the AI operations;
+\item AI work divides ideally between tiles, which favours the configurations with pooling;
+\item the aging parameters are typical values, not data from a manufacturer.
+\end{itemize}

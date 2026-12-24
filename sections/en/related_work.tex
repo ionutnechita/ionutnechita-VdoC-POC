@@ -1,0 +1,40 @@
+\subsection{Dynamic Adaptation in Processors}
+
+Heterogeneous architectures combine different cores with the same instruction set to
+match hardware to the workload~\cite{kumar2005heterogeneous}. The idea has reached
+mainstream products such as Intel Alder Lake, where the hardware gives the operating
+system hints for thread placement~\cite{rotem2022alder}. Power capping is also
+established: RAPL estimates and caps power over time
+windows~\cite{david2010rapl}. VdoC takes these mechanisms as its baseline, not as
+novelty.
+
+A system that configures, optimizes and protects itself was described as
+\emph{autonomic computing}~\cite{kephart2003autonomic}. The term \emph{vibrant} follows this
+direction, at the level of a chip.
+
+\subsection{Thermal Management}
+
+Compact thermal models showed that temperature must be treated as an architectural
+problem~\cite{skadron2003temperature}. Cooling through silicon microchannels has been known
+since 1981~\cite{tuckerman1981heat}, and co-designing electronics and microfluidics
+allows heat fluxes above 1\,kW/cm$^2$ to be removed~\cite{vanerp2020codesign}.
+
+\subsection{Organic and Molecular Electronics}
+
+Organic field-effect transistors have exceeded the mobility of amorphous
+silicon~\cite{sirringhaus2014ofet}, but remain orders of magnitude below crystalline
+silicon. Organic electrochemical transistors (OECTs) couple ionic and electronic
+transport~\cite{rivnay2018oect}, which suits them to sensing, and related devices
+have been used as non-volatile, low-voltage artificial
+synapses~\cite{vandeburgt2017synapse}. In VdoC, organic materials therefore act as sensors
+and slow memory, not as general-purpose compute.
+
+\subsection{Modularity, Cryptography and Quantum}
+
+The UCIe standard defines how chiplets connect within one
+package~\cite{dassharma2023ucie}. For zero-knowledge (ZK) proofs, dedicated accelerators
+such as PipeZK show the advantage of specialized hardware~\cite{zhang2021pipezk}. Quantum
+random number generators are a mature technology~\cite{herrero2017qrng}, while
+superconducting qubits operate at millikelvin
+temperatures~\cite{kjaergaard2020qubits} and cannot be integrated next to a processor
+drawing hundreds of watts.

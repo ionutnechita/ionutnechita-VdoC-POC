@@ -1,0 +1,150 @@
+\subsection{Principles}
+
+VdoC is a hybrid platform: silicon does the fast computing, while mechanical and
+molecular elements help it adapt. Each domain gets a role that matches its physics and
+maturity (Table~\ref{tab:domains}).
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lp{5.4cm}@{}}
+        \toprule
+        Domain & Role in VdoC \\
+        \midrule
+        AI         & main compute engine \\
+        Modular    & chiplets with a UCIe interface \\
+        Blockchain & cryptography, ZK proofs, hardware identity; no mining \\
+        Quantum & random number generator and link to an external QPU \\
+        Molecular  & chemical sensors and slow analog memory \\
+        \bottomrule
+    \end{tabular}
+    \caption{Roles of the five domains}
+    \label{tab:domains}
+\end{table}
+
+\subsection{The 8 Circular Layers}
+
+Figure~\ref{fig:stack} shows the stack. Compute, the hottest component, sits next to the
+cooling. The molecular layer is a replaceable cartridge, placed at the edge and thermally
+isolated, because organic materials age faster than silicon.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.62cm, font=\footnotesize]
+\foreach \n/\name/\col in {
+    1/{Base: power, I/O}/gray!30,
+    2/{Molecular: OECT, sensors}/green!25,
+    3/{Quantum interface}/violet!20,
+    4/{Trust and control}/orange!30,
+    5/{Interconnect}/yellow!35,
+    6/{3D memory}/cyan!20,
+    7/{Compute: CPU and AI}/red!25,
+    8/{Thermo-mechanical}/blue!20}{
+    \fill[\col, draw=black!60] (-1.5,\n) arc[start angle=180, end angle=360,
+        x radius=1.5cm, y radius=0.28cm] -- (1.5,\n+0.45)
+        arc[start angle=0, end angle=-180, x radius=1.5cm, y radius=0.28cm]
+        -- cycle;
+    \fill[\col, draw=black!60] (0,\n+0.45) ellipse[x radius=1.5cm,
+        y radius=0.28cm];
+    \node[anchor=west] at (1.75,\n+0.35) {\textbf{\n}\enspace\name};
+}
+\end{tikzpicture}
+\caption{The VdoC stack, from base (1) to cooling (8)}
+\label{fig:stack}
+\end{figure}
+
+The circular shape belongs to the carrier, not to the dies. Chiplets stay rectangular,
+because cutting round dies wastes silicon. The internal network has concentric rings and
+radial links, and the edge of the disc provides perimeter for I/O and for the molecular
+cartridge.
+
+\subsection{Power Budget}
+
+The 800\,W limit includes conversion losses and pumps, but not the external QPU.
+Table~\ref{tab:budget} shows the budget under overload. Nominal power is 500\,W and
+\emph{boost} mode reaches 650\,W. Operation above that level is limited to 10\,s.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Component & Power (W) \\
+        \midrule
+        8. Thermo-mechanical          & 15  \\
+        7. Compute (CPU and AI)     & 430 \\
+        6. Memory                 & 100 \\
+        5. Interconnect          & 55  \\
+        4. Trust and control   & 40  \\
+        3. Quantum interface     & 10  \\
+        2. Molecular              & 5   \\
+        1. Base, I/O              & 35  \\
+        Conversion losses     & 65  \\
+        Reserve                   & 45  \\
+        \midrule
+        \textbf{Total}            & \textbf{800} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Design budget under overload}
+    \label{tab:budget}
+\end{table}
+
+Power is delivered at 48\,V, about 17\,A at the input. At 0.75\,V the compute layer draws
+about 570\,A, so the last conversion stage must sit right next to the chiplets. For a disc
+70\,mm in diameter, the mean heat flux is about 21\,W/cm$^2$. If the compute silicon covers
+8\,cm$^2$, the local flux reaches about 54\,W/cm$^2$, which calls for liquid cooling.
+
+\subsection{Adaptation on Three Time Scales}
+
+\begin{itemize}
+\item \textbf{electronic} (ns--ms): the frequency and voltage of each zone;
+\item \textbf{mechanical} (tens of ms): the coolant flow of each zone;
+\item \textbf{molecular} (seconds--hours): the voltage margin, corrected for temperature and
+aging.
+\end{itemize}
+
+Algorithm~\ref{alg:control} describes one control step. The controller optimizes
+\emph{below} the limit but cannot change it: the hardware limiter has the last word.
+
+\begin{algorithm}[t]
+\caption{One step of the VdoC controller}
+\label{alg:control}
+\begin{algorithmic}[1]
+    \REQUIRE demand $d_i$, backlog $b_i$, temperature $T_i$, limit $P_{\max}$
+    \ENSURE $P \leq P_{\max}$
+    \STATE slowly update the margin $g_i$ \COMMENT{molecular}
+    \STATE $f_i \leftarrow \clamp(1.25\,d_i + 4\,b_i;\; f_{\min};\; 1)$
+    \IF{$T_i > T_{\max} - 5$}
+        \STATE reduce $f_i$ proportionally
+    \ENDIF
+    \FORALL{groups AI, ZK, CPU, in this order}
+        \IF{$P(f) > P_{\max}$}
+            \STATE reduce the group's frequency
+        \ENDIF
+    \ENDFOR
+    \IF{$P(f) > P_{\max}$}
+        \STATE skip clock cycles in all zones
+    \ENDIF
+    \STATE steer the flow to hot zones \COMMENT{mechanical}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Factory-Configured Profiles}
+
+Environmental factors and limits are set at manufacturing (Table~\ref{tab:profiles}). A
+profile can lower the limit but cannot raise it above 800\,W. In a real product the profile
+would be cryptographically signed and verified at boot; the simulator only checks the
+values.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Profile & Nominal & Boost & Limit & Ambient \\
+        \midrule
+        datacenter & 500\,W & 650\,W & 800\,W & 25\,\textdegree C \\
+        auto       & 400\,W & 500\,W & 600\,W & 45\,\textdegree C \\
+        edge       & 220\,W & 260\,W & 300\,W & 35\,\textdegree C \\
+        \bottomrule
+    \end{tabular}
+    \caption{Factory profiles}
+    \label{tab:profiles}
+\end{table}

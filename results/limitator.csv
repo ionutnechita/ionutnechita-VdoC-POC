@@ -1,0 +1,5 @@
+mod,varf_instant_w,varf_10us_w,ferestre_peste_800,putere_pierduta_pct
+fara,1050.0,1050.0,128785,0.0
+software,1050.0,1050.0,70012,0.0
+reactiv,1050.0,739.7245898710289,0,2.482137459006508
+reactiv+rampa,800.0,739.8009015392348,0,0.7816551015269756

@@ -1,0 +1,74 @@
+The simulator is written in Python and uses only the standard library. It is
+\emph{behavioural}: it models power, heat and work queues, not instructions.
+Microarchitecture studies would need a simulator such as
+gem5~\cite{binkert2011gem5}.
+
+\subsection{Power Model}
+
+Compute is divided into six zones: four AI, one CPU and one ZK. The power of zone $i$ is
+\begin{equation}
+    P_i = D_i\, a_i \left(\frac{V_i}{0.85}\right)^{2} f_i
+        + L_i\, \frac{V_i}{0.85}\, e^{(T_i-85)/\theta},
+    \label{eq:power}
+\end{equation}
+where $a_i$ is activity, $f_i \in [0.4,\,1]$ is normalized frequency, and $D_i$ and $L_i$
+are dynamic power and leakage at the reference point. The voltage includes the
+safety margin $g_i$:
+\begin{equation}
+    V_i = 0.55 + 0.25\,\frac{f_i - 0.4}{0.6} + g_i .
+\end{equation}
+Without the molecular layer, $g_i$ is fixed at 50\,mV. With it, $g_i$ falls slowly towards
+the estimated requirement plus 10\,mV. Memory, interconnect and I/O depend linearly on
+traffic, and conversion losses of 9\% are applied to the total.
+
+\subsection{Thermal Model}
+
+The zones sit on a ring and exchange heat with their neighbours:
+\begin{equation}
+\begin{split}
+    C\,\frac{dT_i}{dt} = P_i &- \left(G_0 + G_1 q_i^{0.8}\right)(T_i - T_c) \\
+        &+ G_s\,(T_{i-1} + T_{i+1} - 2T_i),
+\end{split}
+\end{equation}
+where $q_i$ is the local flow and $T_c$ the coolant temperature. Pump power grows with
+the cube of the mean flow.
+
+\subsection{Compared Policies}
+
+\begin{itemize}
+\item \textbf{Fixed}: constant frequency of 0.85, with clock gating when idle;
+\item \textbf{E}: per-zone electronic adaptation, our baseline;
+\item \textbf{E+Mech} and \textbf{E+Mol}: E plus a single adaptive layer;
+\item \textbf{VdoC}: all three scales.
+\end{itemize}
+The layers' own power is included: 1\,W for the valves and 5\,W for the molecular layer,
+both before conversion losses.
+
+\subsection{Workloads}
+
+We use four synthetic 120\,s workloads: \texttt{ai}, \texttt{zk}, \texttt{mixed} and
+\texttt{overload}, the last with 9\,s surges in which every zone is requested at 98\%. All
+policies receive exactly the same demand. The time step is 5\,ms and each experiment
+is repeated with 5 random seeds.
+
+\subsection{Power Limiter}
+
+Load steps are too fast for the 5\,ms step, so the limiter has a separate model with a
+1\,\textmu s step and a sensor delay of 2\,\textmu s. The load jumps randomly up to 1050\,W,
+deliberately above the limit. We compare four variants: no limiter, a 1\,ms software loop,
+a reactive hardware limiter, and a reactive limiter with a ramp of at most
+20\,W/\textmu s.
+
+\subsection{Usage Example}
+
+\begin{lstlisting}[caption={Comparing the policies (\texttt{mixt} is the \texttt{mixed} workload)}, label={lst:demo}]
+from sim.model import *
+
+trace = make_workload("mixt", 60, 0.005, 0)
+profile = PROFILES["edge"]      # 300 W limit
+
+for policy in POLICIES:
+    r = simulate(policy, profile, trace, 0.005)
+    print(policy.name, r["j_per_work"],
+          r["peak_w"], r["tmax_c"])
+\end{lstlisting}

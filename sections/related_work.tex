@@ -1,27 +1,42 @@
-\Blindtext
-\begin{algorithm} % enter the algorithm environment
-\caption{Calculate $y = x^n$} % give the algorithm a caption
-\label{alg1} % and a label for \ref{} commands later in the document
-\begin{algorithmic}[1] % enter the algorithmic environment
-    \REQUIRE $n \geq 0 \vee x \neq 0$
-    \ENSURE $y = x^n$
-    \STATE $y \Leftarrow 1$
-    \IF{$n < 0$}
-        \STATE $X \Leftarrow 1 / x$
-        \STATE $N \Leftarrow -n$
-    \ELSE
-        \STATE $X \Leftarrow x$
-        \STATE $N \Leftarrow n$
-    \ENDIF
-    \WHILE{$N \neq 0$}
-        \IF{$N$ is even}
-            \STATE $X \Leftarrow X \times X$
-            \STATE $N \Leftarrow N / 2$
-        \ELSE[$N$ is odd]
-            \STATE $y \Leftarrow y \times X$
-            \STATE $N \Leftarrow N - 1$
-        \ENDIF
-    \ENDWHILE
-\end{algorithmic}
-\end{algorithm}
-\Blindtext
+\subsection{Adaptarea dinamică în procesoare}
+
+Arhitecturile eterogene combină nuclee diferite cu același set de instrucțiuni,
+pentru a potrivi hardware-ul cu sarcina~\cite{kumar2005heterogeneous}. Ideea a
+ajuns în produse de larg consum, precum Intel Alder Lake, unde hardware-ul oferă
+sistemului de operare indicații pentru plasarea firelor de
+execuție~\cite{rotem2022alder}. Limitarea puterii este și ea consacrată: RAPL
+estimează și plafonează consumul pe ferestre de timp~\cite{david2010rapl}.
+VdoC preia aceste mecanisme ca punct de comparație, nu ca noutate.
+
+Conceptul de sistem care se configurează, se optimizează și se protejează singur
+a fost formulat ca \emph{autonomic computing}~\cite{kephart2003autonomic}.
+Termenul \emph{vibrant} se înscrie în această direcție, la nivelul unui cip.
+
+\subsection{Managementul termic}
+
+Modelele termice compacte au arătat că temperatura trebuie tratată ca o
+problemă de arhitectură~\cite{skadron2003temperature}. Răcirea prin microcanale în
+siliciu este cunoscută din 1981~\cite{tuckerman1981heat}, iar proiectarea
+comună a electronicii și a microfluidicii permite extragerea unor fluxuri de
+peste 1\,kW/cm$^2$~\cite{vanerp2020codesign}.
+
+\subsection{Electronica organică și moleculară}
+
+Tranzistorii organici cu efect de câmp au depășit mobilitatea siliciului
+amorf~\cite{sirringhaus2014ofet}, dar rămân cu ordine de mărime sub siliciul
+cristalin. Tranzistorii electrochimici organici (OECT) cuplează transportul
+ionic cu cel electronic~\cite{rivnay2018oect}, ceea ce îi face potriviți pentru
+senzori, iar dispozitive înrudite au fost folosite ca sinapse artificiale
+nevolatile, de joasă tensiune~\cite{vandeburgt2017synapse}. De aceea, în VdoC
+materialele organice au rol de senzor și memorie lentă, nu de calcul general.
+
+\subsection{Modularitate, criptografie și cuantic}
+
+Standardul UCIe definește interconectarea chipleturilor în același
+pachet~\cite{dassharma2023ucie}. Pentru dovezile cu divulgare zero (ZK),
+acceleratoarele dedicate precum PipeZK arată avantajul hardware-ului
+specializat~\cite{zhang2021pipezk}. Generatoarele cuantice de numere aleatoare
+sunt o tehnologie matură~\cite{herrero2017qrng}, în timp ce qubiții
+supraconductori lucrează la temperaturi de ordinul
+milikelvinilor~\cite{kjaergaard2020qubits} și nu pot fi integrați lângă un
+procesor de sute de wați.

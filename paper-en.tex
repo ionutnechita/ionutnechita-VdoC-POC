@@ -1,0 +1,35 @@
+\documentclass[a4paper, twocolumn]{article}
+\newcommand{\paperlang}{english}
+\input{preamble.tex}
+\hypersetup{pdftitle={Vibrant Device on a Chip},
+             pdfsubject={Vibrant Device on a Chip},
+             pdfkeywords={SoC, dynamic adaptation, chiplet, power capping, lifetime}}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Guarantee:}}
+
+\title{\vspace{-1.5em}\textbf{Vibrant Device on a Chip}}
+\author{{\textbf{Ionut Nechita}} \\
+        {\href{mailto:ionut_n2001@yahoo.com}
+        {\texttt{<ionut\_n2001@yahoo.com>}}} \\
+        {Galați, România}}
+
+\begin{document}
+
+    \maketitle
+
+    \begin{abstract} \input{sections/en/abstract.tex} \end{abstract} % \tableofcontents
+    \section{Introduction} \label{sec:introduction} \input{sections/en/introduction.tex}
+    \section{Related Work} \label{sec:related_work} \input{sections/en/related_work.tex}
+    \section{The VdoC Architecture} \label{sec:architecture} \input{sections/en/architecture.tex}
+    \section{Simulator Implementation} \label{sec:implementation} \input{sections/en/implementation.tex}
+    \section{Results} \label{sec:results} \input{sections/en/results.tex}
+    \section{VdoC-3: Performance and Longevity} \label{sec:strategies} \input{sections/en/strategies.tex}
+    \section{Conclusions} \label{sec:conclusions} \input{sections/en/conclusions.tex}
+
+    \bibliographystyle{abbrv}
+    \bibliography{paper}
+    \appendix
+
+    \input{sections/en/appendices.tex}
+
+\end{document}

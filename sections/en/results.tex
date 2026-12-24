@@ -1,0 +1,162 @@
+\subsection{Main Hypothesis}
+
+This section evaluates the first version, VdoC-1, in which the additional layers only tune
+cooling and voltage margin. Table~\ref{tab:policies} compares the policies.
+\textbf{Hypothesis H1 is not confirmed.} Compared with electronic adaptation, VdoC saves at
+most 0.4\% energy, and for the \texttt{mixed} workload the difference is practically zero.
+The proposed threshold was 15\%.
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{llrrrrr}
+        \toprule
+        Workload & Policy & J/work & Saving vs. E (\%) &
+        Delay (ms) & Peak (W) & $T_{\max}$ (\textdegree C) \\
+        \midrule
+        \tabinput{results/en/politici.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Policies on the \texttt{datacenter} profile: mean of 5 seeds, with a 95\%
+    confidence interval for the saving; peak and $T_{\max}$ are maxima. One unit of work is
+    one second of compute on one zone at maximum frequency}
+    \label{tab:policies}
+\end{table*}
+
+The real gain comes from electronic adaptation: the fixed configuration uses 2.7\% to
+18.9\% more energy than E. Under overload it also accumulates a mean delay of 227\,ms, while
+the adaptive policies have no delay.
+
+The additional layers behave differently. The mechanical one helps the \texttt{zk} workload
+(1.5\%), where a single zone is hot, but loses on \texttt{mixed} and \texttt{overload}. The
+molecular one helps when power is high (0.9\% under overload), but on \texttt{zk} its own
+5\,W exceed the saving. The voltage margin never fell below the requirement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmin=0, xmax=120, ymin=0,
+    ymax=880, ylabel={Power (W)}, xticklabels={}, font=\footnotesize,
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none},
+    legend columns=3, grid=major, grid style={gray!20}]
+\addplot[blue!70!black, thick] table[x=t, y=w, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[orange!90!black] table[x=t, y=w, col sep=comma]
+    {results/timp_fix.csv}; \addlegendentry{Fixed}
+\addplot[red, dashed, domain=0:120, samples=2] {800}; \addlegendentry{800\,W}
+\end{axis}
+\begin{axis}[yshift=-3.8cm, width=\linewidth, height=4.2cm, xmin=0, xmax=120,
+    ylabel={$T_{\max}$ (\textdegree C)}, xlabel={Time (s)},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={draw=none, fill=none, at={(0.5,1.0)}, anchor=south},
+    legend columns=2]
+\addplot[blue!70!black, thick] table[x=t, y=tmax, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[green!50!black] table[x=t, y=tmax, col sep=comma]
+    {results/timp_e.csv}; \addlegendentry{E}
+\end{axis}
+\end{tikzpicture}
+\caption{The \texttt{overload} workload, with surges at 21--30\,s and 81--90\,s}
+\label{fig:surge}
+\end{figure}
+
+\subsection{Why the Threshold Is Not Reached}
+
+After the main result we ran an additional analysis that was not planned initially. We varied
+the target temperature of the mechanical layer and computed an ideal variant, in which the
+adaptive layers consume nothing, cooling is at maximum, and the voltage margin is exactly
+what is required (Table~\ref{tab:bound}).
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Variant & ai & zk & mixed & overload \\
+        \midrule
+        \tabinput{results/en/limita.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC saving vs. E (\%) by target temperature, and the ideal variant}
+    \label{tab:bound}
+\end{table}
+
+The initial 70\,\textdegree C target was a poor choice: it saves pump power but increases
+leakage. A target of 45--55\,\textdegree C brings between 0.5\% and 1.3\%. Even the ideal
+variant stays at 6.1--6.6\%, far below 15\%. The limit therefore comes from the structure of
+the budget: the pump, leakage and voltage margin are too small a part of total power, and a
+better controller cannot change that.
+
+\subsection{Parameter Sensitivity}
+
+Because the parameters are assumptions, we varied each one by $\pm$50\%
+(Table~\ref{tab:sens}). The saving stays between $-$2.2\% and 2.7\%, so the rejection of H1
+does not depend on the exact value of any single parameter.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parameter & $-$50\% & +50\% \\
+        \midrule
+        \tabinput{results/en/sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC saving vs. E (\%) when one parameter changes; \texttt{mixed} workload, one
+    seed}
+    \label{tab:sens}
+\end{table}
+
+\subsection{Factory Profiles}
+
+Table~\ref{tab:profres} shows that the limit is respected in every profile. On \texttt{edge},
+power reaches the 300\,W limit itself, so capping is active. The saving stays close to zero
+in warmer environments too.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Profile & Limit & Saving (\%) & Peak & $T_{\max}$ \\
+        \midrule
+        \tabinput{results/en/profile.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC vs. E on the \texttt{mixed} workload (W, \textdegree C)}
+    \label{tab:profres}
+\end{table}
+
+\subsection{Holding the 800\,W Limit}
+
+In ordinary workloads the peak was 683\,W, below the limit. The limiter was therefore tested
+separately, with steps up to 1050\,W (Table~\ref{tab:limiter}).
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Limiter & Instant & 10\,\textmu s & Violations & Loss (\%) \\
+        \midrule
+        \tabinput{results/en/limitator.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Peak power (W), number of 10\,\textmu s windows above 800\,W, and useful power
+    lost; 20 runs of 20\,ms each}
+    \label{tab:limiter}
+\end{table}
+
+The software loop is not enough: it reacts every 1\,ms and the peak stays at 1050\,W. Both
+hardware variants hold the limit over 10\,\textmu s windows. The ramp brings two advantages:
+the instantaneous peak does not exceed 800\,W, and the useful power lost falls from 2.48\% to
+0.78\%, because the limiter no longer overcorrects.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item The parameters are design assumptions, not silicon measurements.
+\item The workloads are synthetic, and E is a simple DVFS policy, not a commercial product.
+\item The molecular layer is reduced to slow correction of the voltage margin. On-chip
+electronic sensors could do the same.
+\item The quantum interface is only a constant 10\,W load.
+\item Simulations last 120\,s, so aging is a fixed parameter here, not a process followed over
+time.
+\end{itemize}

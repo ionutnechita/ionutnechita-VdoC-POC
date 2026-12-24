@@ -1,26 +1,167 @@
-\Blindtext
+\subsection{Ipoteza principală}
 
-\begin{figure}[t]
-    \includegraphics[width=\linewidth]{example-image-b}
-    \caption{Example figure}
-\end{figure}
+Această secțiune evaluează prima versiune, VdoC-1, în care straturile
+suplimentare reglează doar răcirea și marja de tensiune. Tabelul~\ref{tab:policies} compară politicile. \textbf{Ipoteza H1 nu se
+confirmă.} Față de adaptarea electronică, VdoC economisește cel mult
+0,4\% energie, iar pentru sarcina \texttt{mixt} diferența este practic nulă.
+Pragul propus era de 15\%.
 
-\Blindtext
-
-\begin{table}[b]
-    \centering
-    \begin{tabular}{llr}
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{llrrrrr}
         \toprule
-        \multicolumn{2}{c}{Item} \\
-        \cmidrule(r){1-2}
-        Animal    & Description & Price (\$) \\
+        Sarcină & Politică & J/lucru & Economie față de E (\%) &
+        Întârziere (ms) & Vârf (W) & $T_{\max}$ (\textdegree C) \\
         \midrule
-        Gnat      & per gram    & 13.65      \\
-            &    each     & 0.01       \\
-        Gnu       & stuffed     & 92.50      \\
-        Emu       & stuffed     & 33.33      \\
-        Armadillo & frozen      & 8.99       \\
+        \tabinput{results/politici.tex}
         \bottomrule
     \end{tabular}
-    \caption{Some sort of data?}
+    \caption{Politicile pe profilul \texttt{datacenter}: media a 5 semințe, cu
+    interval de încredere de 95\% pentru economie; vârful și $T_{\max}$ sunt maxime.
+    O unitate de lucru este o secundă de calcul al unei zone la frecvență maximă}
+    \label{tab:policies}
+\end{table*}
+
+Câștigul real vine din adaptarea electronică: configurația fixă consumă cu
+2,7\% până la 18,9\% mai mult decât E. În suprasarcină, ea acumulează și o întârziere
+medie de 227\,ms, în timp ce politicile adaptive nu întârzie.
+
+Straturile suplimentare se comportă diferit. Cel mecanic ajută sarcina \texttt{zk}
+(1,5\%), unde o singură zonă este fierbinte, dar pierde la \texttt{mixt} și
+\texttt{suprasarcina}. Cel molecular ajută când consumul este mare
+(0,9\% în suprasarcină), dar la \texttt{zk} cei 5\,W proprii depășesc economia.
+Nu a apărut nicio situație în care marja de tensiune să fie sub necesar.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmin=0, xmax=120, ymin=0,
+    ymax=880, ylabel={Putere (W)}, xticklabels={}, font=\footnotesize,
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none},
+    legend columns=3, grid=major, grid style={gray!20}]
+\addplot[blue!70!black, thick] table[x=t, y=w, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[orange!90!black] table[x=t, y=w, col sep=comma]
+    {results/timp_fix.csv}; \addlegendentry{Fix}
+\addplot[red, dashed, domain=0:120, samples=2] {800}; \addlegendentry{800\,W}
+\end{axis}
+\begin{axis}[yshift=-3.8cm, width=\linewidth, height=4.2cm, xmin=0, xmax=120,
+    ylabel={$T_{\max}$ (\textdegree C)}, xlabel={Timp (s)},
+    font=\footnotesize, grid=major, grid style={gray!20},
+    legend style={draw=none, fill=none, at={(0.5,1.0)}, anchor=south},
+    legend columns=2]
+\addplot[blue!70!black, thick] table[x=t, y=tmax, col sep=comma]
+    {results/timp_vdoc.csv}; \addlegendentry{VdoC}
+\addplot[green!50!black] table[x=t, y=tmax, col sep=comma]
+    {results/timp_e.csv}; \addlegendentry{E}
+\end{axis}
+\end{tikzpicture}
+\caption{Sarcina \texttt{suprasarcina}, cu vârfuri la 21--30\,s și 81--90\,s}
+\label{fig:surge}
+\end{figure}
+
+\subsection{De ce nu se atinge pragul}
+
+După rezultatul principal am făcut o analiză suplimentară, neprevăzută
+inițial. Am variat temperatura-țintă a stratului mecanic și am calculat o
+variantă ideală, în care straturile adaptive nu consumă nimic, răcirea este
+maximă, iar marja de tensiune este exact cea necesară (tabelul~\ref{tab:bound}).
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Variantă & ai & zk & mixt & supras. \\
+        \midrule
+        \tabinput{results/limita.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia VdoC față de E (\%), în funcție de temperatura-țintă, și
+    varianta ideală}
+    \label{tab:bound}
 \end{table}
+
+Ținta inițială de 70\,\textdegree C a fost o alegere slabă: economisește
+putere la pompă, dar crește scurgerile. O țintă de 45--55\,\textdegree C aduce
+între 0,5\% și 1,3\%. Chiar și varianta ideală rămâne la 6,1--6,6\%, mult sub 15\%.
+Așadar, limita vine din structura bugetului: pompa, scurgerile și marja de
+tensiune sunt o parte prea mică din consumul total, iar un controler mai bun nu
+poate schimba acest lucru.
+
+\subsection{Sensibilitatea la parametri}
+
+Parametrii fiind ipoteze, i-am variat pe rând cu $\pm$50\%
+(tabelul~\ref{tab:sens}). Economia rămâne între $-$2,2\% și 2,7\%, deci
+respingerea ipotezei H1 nu depinde de valoarea exactă a unui singur parametru.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Parametru & $-$50\% & +50\% \\
+        \midrule
+        \tabinput{results/sensibilitate.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia VdoC față de E (\%) la variația unui parametru; sarcina
+    \texttt{mixt}, o singură sămânță}
+    \label{tab:sens}
+\end{table}
+
+\subsection{Profiluri de fabrică}
+
+Tabelul~\ref{tab:profres} arată că plafonul este respectat în toate profilurile.
+Pe \texttt{edge}, consumul atinge chiar limita de 300\,W, deci plafonarea este
+activă. Economia rămâne aproape de zero și în medii mai calde.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Profil & Plafon & Economie (\%) & Vârf & $T_{\max}$ \\
+        \midrule
+        \tabinput{results/profile.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{VdoC față de E pe sarcina \texttt{mixt} (W, \textdegree C)}
+    \label{tab:profres}
+\end{table}
+
+\subsection{Respectarea limitei de 800\,W}
+
+În sarcinile obișnuite vârful a fost de 683\,W, sub plafon. De aceea,
+limitatorul a fost testat separat, cu salturi până la 1050\,W
+(tabelul~\ref{tab:limiter}).
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Limitator & Instant & 10\,\textmu s & Depășiri & Pierdere (\%) \\
+        \midrule
+        \tabinput{results/limitator.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Vârful de putere (W), numărul ferestrelor de 10\,\textmu s peste 800\,W
+    și puterea utilă pierdută; 20 de rulări a câte 20\,ms}
+    \label{tab:limiter}
+\end{table}
+
+Bucla software nu este suficientă: reacționează la 1\,ms, iar vârful rămâne
+1050\,W. Ambele variante hardware respectă limita pe ferestre de 10\,\textmu s.
+Rampa aduce două avantaje: vârful instantaneu nu trece de 800\,W, iar puterea
+utilă pierdută scade de la 2,48\% la 0,78\%, pentru că limitatorul nu mai
+supracorectează.
+
+\subsection{Limitele studiului}
+
+\begin{itemize}
+\item Parametrii sunt ipoteze de proiectare, nu măsurători pe siliciu.
+\item Sarcinile sunt sintetice, iar E este un DVFS simplu, nu un produs comercial.
+\item Stratul molecular este redus la corecția lentă a marjei de tensiune.
+Senzorii electronici de pe cip ar putea face același lucru.
+\item Interfața cuantică este doar un consum constant de 10\,W.
+\item Simulările durează 120\,s, deci îmbătrânirea este un parametru fix, nu un
+proces urmărit în timp.
+\end{itemize}

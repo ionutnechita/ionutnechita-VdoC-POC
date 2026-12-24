@@ -1,7 +1,33 @@
-\blindtext[4]
+Am definit VdoC ca un SoC hibrid cu 8 straturi circulare, cu roluri separate pentru AI,
+cuantic, modular, molecular și blockchain, și l-am evaluat cu un simulator
+reproductibil. Concluziile principale sunt:
 
-\begin{equation}
-    i\hbar\frac{\partial}{\partial t}\left|\Psi(t)\right>=H\left|\Psi(t)\right>
-\end{equation}
+\begin{enumerate}
+\item Plafonul de 800\,W poate fi respectat în model, dar numai cu un limitator
+hardware; o buclă software de 1\,ms nu ajunge.
+\item Reglarea răcirii și a marjei de tensiune, singură, nu justifică
+complexitatea adăugată (H1 respinsă).
+\item Performanța vine din schimbarea calculului și a memoriei. VdoC-3 susține
+un debit AI de 1,93 ori mai mare sub 800\,W, cu siliciu AI dublu (H3 confirmată), și
+economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
+\item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
+peste 99\% din debit după 10 ani (H4 confirmată).
+\end{enumerate}
 
-\blindtext \cite{}
+Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
+oprirea a tot ce nu lucrează și uzură distribuită, toate sub un plafon impus
+de hardware.
+
+\subsection{Direcții viitoare}
+
+\begin{itemize}
+\item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și un
+prototip FPGA pentru limitator și controler.
+\item \textbf{Sarcini reale}: urme de execuție din inferența modelelor AI și din
+generarea dovezilor ZK.
+\item \textbf{Cost}: suprafață, randament și preț pentru cele 8 module.
+\item \textbf{Stratul molecular}: evaluarea lui ca senzor chimic, prin ce poate
+detecta, nu prin energie.
+\item \textbf{Modularitate}: înlocuirea unui modul uzat ca alternativă la
+schimbarea întregului cip.
+\end{itemize}

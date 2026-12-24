@@ -1,0 +1,37 @@
+\section{Simulator Parameters} \label{sec:params}
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}llr@{}}
+    \toprule
+    Symbol & Meaning & Value \\
+    \midrule
+    $D_i$ & dynamic power AI / CPU / ZK & 75 / 50 / 30\,W \\
+    $L_i$ & leakage AI / CPU / ZK & 17 / 12 / 5\,W \\
+    $\theta$ & leakage constant & 40\,\textdegree C \\
+    $C$ & heat capacity & 15\,J/K \\
+    $G_0$, $G_1$ & cooling & 0.6; 1.8\,W/K \\
+    $G_s$ & lateral coupling & 0.5\,W/K \\
+     & pump, at maximum flow & 14\,W \\
+     & valves / molecular layer & 1 / 5\,W \\
+     & mechanical time constant & 50\,ms \\
+     & molecular time constant & 20\,s \\
+     & target / maximum temperature & 70 / 95\,\textdegree C \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\noindent For VdoC-2 and VdoC-3 the target temperature is 50\,\textdegree C.
+
+\section{Reproducing the Results} \label{sec:repro}
+
+The simulator only needs Python 3.10 or newer:
+
+\begin{lstlisting}[language=bash]
+python3 -m sim.run demo
+python3 -m sim.run
+python3 -m sim.run_v2
+python3 -m unittest sim.test_sim sim.test_v2
+\end{lstlisting}
+
+The second and third commands regenerate the files in \texttt{results/}, from which the paper
+takes its result tables and plots directly.
