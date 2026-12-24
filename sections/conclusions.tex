@@ -27,6 +27,9 @@ presupusă), dar un chiplet dedicat ar face același lucru cu circa 14\,W în lo
 reale depinde de un consum mic în repaus al straturilor 2 și 3.
 \item Ediția Eco reduce costul total cu numai 5,4\% (H9d respinsă). Max devine mai ieftin abia când
 altfel ar fi nevoie de două cipuri.
+\item AI și dovezile ZK încap împreună: dovezile se termină în 4,2\,s, cu cel mult 8,5\% întârziere AI în plus (H10a
+confirmată). Reducerea ZK înaintea AI nu ajută (H10b respinsă). Dovezile executate în ritmul termenului
+economisesc 22\% (H10c confirmată), iar o ediție cu 3 chipleturi ZK merită doar la dovezi continue (H10d confirmată).
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
@@ -38,12 +41,12 @@ de hardware.
 \begin{itemize}
 \item \textbf{Validare}: calibrarea parametrilor pe măsurători reale și un
 prototip FPGA pentru limitator și controler.
-\item \textbf{Execuție reală}: consum măsurat pe operații, gruparea cererilor și urme pentru
-generarea dovezilor ZK.
+\item \textbf{Execuție reală}: consum măsurat pe operații, gruparea cererilor, timpi măsurați
+pentru dovezi ZK și concurența pentru banda de memorie.
 \item \textbf{Cost}: prețuri actuale și costul de proiectare, în funcție de volum.
 \item \textbf{Stratul molecular}: materiale stabile cel puțin un an și testarea rolului de
 diagnostic chimic.
 \item \textbf{Stratul cuantic}: zgomot la nivel de circuit și un prototip FPGA al chipletului
 decodor.
-\item \textbf{Variante}: ediții cu mai multe chipleturi ZK sau CPU pentru fiecare profil.
+\item \textbf{Variante}: ediții cu mai multe nuclee CPU și variante pentru profilurile \texttt{auto} și \texttt{edge}.
 \end{itemize}

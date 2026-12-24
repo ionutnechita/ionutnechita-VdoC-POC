@@ -1,0 +1,140 @@
+Până aici, modulul ZK a fost aproape mereu puțin încărcat. Un operator de blockchain îl poate însă ține
+ocupat în timp ce modulele AI răspund la cereri. Verificăm dacă cele două sarcini încap împreună sub
+același plafon.
+
+\subsection{Calibrare pe acceleratoare publicate}
+
+Parametrii chipletului ZK erau presupuși. Îi comparăm acum cu zkPHIRE~\cite{daftardar2026zkphire},
+un accelerator pentru dovezi HyperPlonk, urmașul lui zkSpeed~\cite{daftardar2025zkspeed}. Autorii
+raportează aria și puterea la 7\,nm, din sinteză și simulare, nu de pe un cip fabricat.
+
+\begin{itemize}
+\item \textbf{Putere.} Fără interfața HBM, densitatea este de 0,59\,W/mm$^2$. Proiectul lor de
+75\,mm$^2$ ar consuma astfel 35,5\,W, față de cei 35\,W presupuși de noi pentru un chiplet de 80\,mm$^2$.
+\item \textbf{Memorie.} Același proiect cere 512\,GB/s. La consumul lor pe interfață ar însemna 16\,W;
+modelul nostru adaugă 17\,W.
+\item \textbf{Timp.} O dovadă zkEVM durează 829\,ms pe proiectul de 294\,mm$^2$. Scalat cu raportul
+timpilor publicați pentru cele două proiecte, un chiplet VdoC are nevoie de circa 3,8\,s.
+\end{itemize}
+Parametrii rămân deci neschimbați.
+
+\subsection{Ipoteze}
+
+Sarcina ZK este o dovadă la fiecare 12\,s, ritmul blocurilor Ethereum, cu termenul de 10\,s
+propus de Ethereum Foundation~\cite{gold2025realtime}. Sarcina AI este formată din urmele Azure la 80\%
+din capacitatea lui E, pe 12 ferestre de 60\,s. Folosim VdoC-4 Max cu decodorul pornit. Pragurile, fixate înainte de
+rulare, sunt:
+\begin{itemize}
+\item \textbf{H10a}: toate dovezile se termină în 10\,s, iar întârzierea AI crește cu cel mult 10\%;
+\item \textbf{H10b}: dacă limitatorul reduce întâi ZK, nu AI, întârzierea pe \texttt{code} scade cu cel
+puțin 10\%, iar dovezile rămân sub 10\,s;
+\item \textbf{H10c}: o dovadă întinsă pe 9\,s cere cu cel puțin 20\% mai puțină energie decât una
+executată cât mai repede;
+\item \textbf{H10d}: o ediție cu 7 module AI și 3 chipleturi ZK păstrează cel puțin 80\% din debitul AI
+al lui Max, cu ZK la maximum, și consumă cu cel puțin 25\% mai puțin pe dovadă când AI-ul este oprit.
+\end{itemize}
+
+\subsection{Coexistență și prioritate}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Urmă & Ordinea reducerii & W & AI (ms) & ZK (s) & J \\
+        \midrule
+        \tabinput{results/v7_coexistenta.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{AI și o dovadă la 12\,s pe VdoC-4 Max: puterea medie, întârzierea medie AI, cea mai mare
+    latență a unei dovezi și energia suplimentară pe dovadă. \emph{Ritm} folosește ordinea AI, ZK, CPU. Pe
+    \texttt{code}, AI-ul este saturat, deci energia dovezii nu poate fi separată}
+    \label{tab:coexist}
+\end{table}
+
+\textbf{H10a este confirmată} (tabelul~\ref{tab:coexist}): cea mai lentă dovadă durează 4,2\,s, iar
+întârzierea AI crește cu 8,5\% pe \texttt{conv} (de la 4,4 la 4,8\,ms) și cu 1,5\% pe \texttt{code}.
+Chipletul ZK consumă puțin față de 8 module AI, deci cele două sarcini concurează rar pentru putere.
+La \texttt{code}, întârzierea de peste 8\,s arată că sarcina AI singură depășește deja cipul la vârfuri.
+
+\textbf{H10b este respinsă.} Dacă ZK este redus primul, AI câștigă doar 1,4\% pe \texttt{code}, iar unele
+dovezi nu se mai termină înainte de blocul următor. Câteva zeci de wați nu ajută 8 module AI, dar
+opresc practic un singur chiplet. Păstrăm deci ordinea inițială: AI, ZK, CPU.
+
+\subsection{Dovezi în ritmul termenului}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}rrrrr@{}}
+        \toprule
+        Lucru (s) & Latență (s) & \multicolumn{2}{c}{Energie (J)} & Economie \\
+        \cmidrule(lr){3-4}
+        la $f=1$ & rapid & rapid & în ritm & (\%) \\
+        \midrule
+        \tabinput{results/v7_dimensiune.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Energia suplimentară pe dovadă, pe \texttt{conv}, pentru dovezi de dimensiuni diferite. În
+    ritm, latența este mereu de 9\,s}
+    \label{tab:pace}
+\end{table}
+
+O dovadă gata în 4\,s nu valorează mai mult decât una gata în 9\,s, dacă termenul este de 10\,s.
+Controlerul poate deci lucra la frecvență și tensiune mai mici. \textbf{H10c este confirmată}: energia
+scade de la 212 la 165\,J, adică 22,3\%.
+
+Câștigul depinde însă de cât timp liber rămâne (tabelul~\ref{tab:pace}). La o dovadă de 1,5 ori mai mare,
+el scade la 9,8\%, iar la una de două ori mai mare dispare. În aceste teste, ritmul lent merită doar
+când lucrul umple cel mult circa 60\% din termen.
+
+\subsection{O ediție pentru dovezi}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Mărime & Max (8+1) & ZK (7+3) \\
+        \midrule
+        \tabinput{results/v7_editie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Edițiile cu 8 module AI și un chiplet ZK, respectiv 7 și 3, la 740\,W, cu decodorul pornit.
+    Ultima linie este pentru dovezi continue}
+    \label{tab:zkedition}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=49, ymin=5, ymax=7.8,
+    xlabel={Dovezi pe minut}, ylabel={Debit AI}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
+\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_max.csv}; \addlegendentry{Max (8+1)}
+\addplot[orange!90!black, thick, mark=square*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_zk.csv}; \addlegendentry{ZK (7+3)}
+\end{axis}
+\end{tikzpicture}
+\caption{Debitul AI susținut la 740\,W, în funcție de numărul de dovezi generate simultan}
+\label{fig:frontier}
+\end{figure}
+
+Un modul AI ocupă aproape aceeași arie ca două chipleturi ZK. Ediția \emph{ZK} face acest schimb
+(tabelul~\ref{tab:zkedition}, figura~\ref{fig:frontier}). \textbf{H10d este confirmată}: ea păstrează 83,5\%
+din debitul AI al lui Max și consumă cu 36,5\% mai puțin pe dovadă, pentru că același consum de bază se
+împarte la de trei ori mai multe dovezi.
+
+Avantajul apare doar când există suficiente dovezi. La una singură la 12\,s, cu AI-ul oprit, diferența
+este de numai 3\%. Pentru Max, dovezile la maximum costă doar 5\% din debitul AI, deci
+majoritatea operatorilor nu au nevoie de o ediție separată.
+
+\subsection{Limite}
+
+\begin{itemize}
+\item Timpul unei dovezi este extrapolat dintr-un accelerator simulat, nu măsurat.
+\item Concurența pentru banda de memorie nu este modelată. Trei chipleturi ZK ar cere circa
+1,5\,TB/s, în timp ce și modulele AI folosesc memoria; efectul real poate fi mai mare decât cel arătat aici.
+\item Execuția blocului și pregătirea datelor pe CPU nu sunt incluse în cei 3,8\,s.
+\item Presupunem că mai multe chipleturi ZK lucrează independent, fiecare la dovada lui.
+\end{itemize}

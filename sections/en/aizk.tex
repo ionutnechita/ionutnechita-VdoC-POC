@@ -1,0 +1,141 @@
+So far the ZK unit has almost always been lightly loaded. A blockchain operator, however, may keep it
+busy while the AI tiles answer requests. We check whether the two workloads fit together under the
+same limit.
+
+\subsection{Calibration on Published Accelerators}
+
+The parameters of the ZK chiplet were assumed. We now compare them with
+zkPHIRE~\cite{daftardar2026zkphire}, an accelerator for HyperPlonk proofs and the successor of
+zkSpeed~\cite{daftardar2025zkspeed}. The authors report area and power at 7\,nm from synthesis and
+simulation, not from a fabricated chip.
+
+\begin{itemize}
+\item \textbf{Power.} Without the HBM interface, the density is 0.59\,W/mm$^2$. Their 75\,mm$^2$
+design would thus use 35.5\,W, against the 35\,W we assumed for an 80\,mm$^2$ chiplet.
+\item \textbf{Memory.} The same design needs 512\,GB/s. At their interface power this would be 16\,W;
+our model adds 17\,W.
+\item \textbf{Time.} A zkEVM proof takes 829\,ms on the 294\,mm$^2$ design. Scaled by the ratio of
+the published times of the two designs, a VdoC chiplet needs about 3.8\,s.
+\end{itemize}
+The parameters therefore stay unchanged.
+
+\subsection{Hypotheses}
+
+The ZK workload is one proof every 12\,s, the pace of Ethereum blocks, with the 10\,s deadline proposed
+by the Ethereum Foundation~\cite{gold2025realtime}. The AI workload consists of the Azure traces at 80\%
+of E's capacity, over 12 windows of 60\,s. We use VdoC-4 Max with the decoder on. The thresholds, fixed before
+running, are:
+\begin{itemize}
+\item \textbf{H10a}: all proofs finish within 10\,s, and AI delay grows by at most 10\%;
+\item \textbf{H10b}: if the limiter cuts ZK first instead of AI, delay on \texttt{code} falls by at
+least 10\% and proofs stay under 10\,s;
+\item \textbf{H10c}: a proof spread over 9\,s needs at least 20\% less energy than one run as fast as
+possible;
+\item \textbf{H10d}: an edition with 7 AI tiles and 3 ZK chiplets keeps at least 80\% of Max's AI
+throughput with ZK at maximum, and uses at least 25\% less energy per proof when AI is off.
+\end{itemize}
+
+\subsection{Coexistence and Priority}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrr@{}}
+        \toprule
+        Trace & Order of cuts & W & AI (ms) & ZK (s) & J \\
+        \midrule
+        \tabinput{results/en/v7_coexistenta.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{AI and one proof every 12\,s on VdoC-4 Max: mean power, mean AI delay, largest proof
+    latency and extra energy per proof. \emph{Paced} uses the order AI, ZK, CPU. On \texttt{code} the AI
+    tiles are saturated, so the energy of a proof cannot be separated}
+    \label{tab:coexist}
+\end{table}
+
+\textbf{H10a is confirmed} (Table~\ref{tab:coexist}): the slowest proof takes 4.2\,s, and AI delay grows by
+8.5\% on \texttt{conv} (from 4.4 to 4.8\,ms) and by 1.5\% on \texttt{code}. The ZK chiplet uses little
+power next to 8 AI tiles, so the two workloads rarely compete for it. On \texttt{code}, the delay above
+8\,s shows that the AI load alone already exceeds the chip at peaks.
+
+\textbf{H10b is rejected.} If ZK is cut first, AI gains only 1.4\% on \texttt{code}, and some proofs no
+longer finish before the next block. A few tens of watts do not help 8 AI tiles, but they
+practically stop a single chiplet. We therefore keep the original order: AI, ZK, CPU.
+
+\subsection{Pacing Proofs to the Deadline}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}rrrrr@{}}
+        \toprule
+        Work (s) & Latency (s) & \multicolumn{2}{c}{Energy (J)} & Saving \\
+        \cmidrule(lr){3-4}
+        at $f=1$ & fast & fast & paced & (\%) \\
+        \midrule
+        \tabinput{results/en/v7_dimensiune.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Extra energy per proof on \texttt{conv}, for proofs of different sizes. Paced proofs always
+    have a latency of 9\,s}
+    \label{tab:pace}
+\end{table}
+
+A proof ready in 4\,s is worth no more than one ready in 9\,s if the deadline is 10\,s. The controller
+can therefore work at a lower frequency and voltage. \textbf{H10c is confirmed}: energy falls from 212 to
+165\,J, or 22.3\%.
+
+The gain depends on how much slack is left (Table~\ref{tab:pace}). For a proof 1.5 times larger it falls to
+9.8\%, and for one twice as large it disappears. In these tests, pacing only pays off when the
+work fills at most about 60\% of the deadline.
+
+\subsection{An Edition for Proofs}
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Quantity & Max (8+1) & ZK (7+3) \\
+        \midrule
+        \tabinput{results/en/v7_editie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{The editions with 8 AI tiles and one ZK chiplet, and with 7 and 3, at 740\,W with the decoder
+    on. The last row is for continuous proving}
+    \label{tab:zkedition}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.4cm, xmin=0, xmax=49, ymin=5, ymax=7.8,
+    xlabel={Proofs per minute}, ylabel={AI throughput}, font=\footnotesize,
+    grid=major, grid style={gray!20},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=2]
+\addplot[blue!70!black, thick, mark=*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_max.csv}; \addlegendentry{Max (8+1)}
+\addplot[orange!90!black, thick, mark=square*, mark size=1.4pt]
+    table[x=dovezi, y=ai, col sep=comma] {results/v7_frontiera_zk.csv}; \addlegendentry{ZK (7+3)}
+\end{axis}
+\end{tikzpicture}
+\caption{Sustained AI throughput at 740\,W against the number of proofs generated at the same time}
+\label{fig:frontier}
+\end{figure}
+
+One AI tile takes almost the same area as two ZK chiplets. The \emph{ZK} edition makes this swap
+(Table~\ref{tab:zkedition}, Figure~\ref{fig:frontier}). \textbf{H10d is confirmed}: it keeps 83.5\% of Max's
+AI throughput and uses 36.5\% less energy per proof, because the same base power is shared by three
+times as many proofs.
+
+The advantage appears only when there are enough proofs. With a single one every 12\,s and AI off, the
+difference is only 3\%. For Max, proving at full rate costs just 5\% of AI throughput, so most
+operators do not need a separate edition.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item The time of a proof is extrapolated from a simulated accelerator, not measured.
+\item Contention for memory bandwidth is not modelled. Three ZK chiplets would need about 1.5\,TB/s
+while the AI tiles also use the memory; the real effect may be larger than shown here.
+\item Block execution and data preparation on the CPU are not included in the 3.8\,s.
+\item We assume that several ZK chiplets work independently, each on its own proof.
+\end{itemize}

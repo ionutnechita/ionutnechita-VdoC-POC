@@ -23,6 +23,8 @@ class Strategy:
     lowv: bool = False      # tensiune aproape de prag, f minim 0.2
     uncore: bool = False    # oprirea memoriei si a retelei inactive
     tiles: int = 0          # numar explicit de module AI; 0 = dupa `wide`
+    zks: int = 1            # chipleturi ZK
+    order: str = "a|z|c"    # ordinea limitarii; "az|c" = AI si ZK impreuna
 
     @property
     def m(self):
@@ -70,10 +72,10 @@ class Chip:
         self.s, self.pr, self.p, self.q = s, profile, p, q
         self.fmin = q.low_f if s.lowv else p.f_min
         self.m = tiles or s.m
-        self.n = self.m + 2
-        self.cpu, self.zk = self.m, self.m + 1
-        self.dyn = [p.dyn_w[0]] * self.m + [p.dyn_w[4], p.dyn_w[5]]
-        self.leak = [p.leak_w[0]] * self.m + [p.leak_w[4], p.leak_w[5]]
+        self.n = self.m + 1 + s.zks
+        self.cpu, self.zk = self.m, range(self.m + 1, self.n)
+        self.dyn = [p.dyn_w[0]] * self.m + [p.dyn_w[4]] + [p.dyn_w[5]] * s.zks
+        self.leak = [p.leak_w[0]] * self.m + [p.leak_w[4]] + [p.leak_w[5]] * s.zks
         if s.cim:
             k = 1 - q.cim_share + q.cim_share * q.cim_cost
             self.dyn[:self.m] = [d * k for d in self.dyn[:self.m]]
@@ -129,11 +131,13 @@ class Chip:
 
 
 def limit(chip, freq, cost, cap):
-    """Reduce frecventele in ordinea AI, ZK, CPU pana sub plafon."""
+    """Reduce frecventele in ordinea din strategie, pana sub plafon."""
+    zones = {"a": range(chip.m), "z": chip.zk, "c": (chip.cpu,)}
     fmin = chip.fmin
     if cost(freq) <= cap:
         return freq
-    for group in (range(chip.m), (chip.zk,), (chip.cpu,)):
+    for names in chip.s.order.split("|"):
+        group = [i for x in names for i in zones[x]]
         lo, hi, full = 0.0, 1.0, freq[:]
 
         def scaled(x):
@@ -154,8 +158,11 @@ def limit(chip, freq, cost, cap):
     return [f * lo for f in freq]
 
 
-def simulate(s, profile, trace, dt, p=Params(), q=V2Params()):
+def simulate(s, profile, trace, dt, p=Params(), q=V2Params(), log=None):
+    """`log`, daca este o lista, primeste restanta ZK dupa fiecare pas."""
     c = Chip(s, profile, p, q)
+    if s.zks != 1 and not s.pool:
+        raise ValueError("mai multe chipleturi ZK cer mutarea sarcinii")
     n, m = c.n, c.m
     temp = [c.coolant + 15.0] * n
     flow = [c.flow0] * n
@@ -198,9 +205,11 @@ def simulate(s, profile, trace, dt, p=Params(), q=V2Params()):
                 freq[i] = min(1.0, max(c.fmin, (1.25 * jobs[0] + 4.0 * backlog[0])
                                        / len(active)))
                 need[i] = (jobs[0] + backlog[0] / dt) / len(active)
-            for i, z in ((1, c.cpu), (2, c.zk)):
-                freq[z] = min(1.0, max(c.fmin, 1.25 * jobs[i] + 4.0 * backlog[i]))
-                need[z] = jobs[i] + backlog[i] / dt
+            for i, group in ((1, (c.cpu,)), (2, c.zk)):
+                k = len(group)
+                for z in group:
+                    freq[z] = min(1.0, max(c.fmin, (1.25 * jobs[i] + 4.0 * backlog[i]) / k))
+                    need[z] = (jobs[i] + backlog[i] / dt) / k
         else:
             jobs = [d[i] / m * 4 if m != 4 and i < 4 else d[i] for i in range(4)]
             jobs = [jobs[i % 4] for i in range(m)] + [d[4], d[5]]
@@ -228,7 +237,7 @@ def simulate(s, profile, trace, dt, p=Params(), q=V2Params()):
 
         if s.pool:
             ai = sum(freq[i] * (dt - q.wake_s if i in woken else dt) for i in active)
-            room = [ai, freq[c.cpu] * dt, freq[c.zk] * dt]
+            room = [ai, freq[c.cpu] * dt, sum(freq[z] for z in c.zk) * dt]
         else:
             room = [f * dt for f in freq]
         for j in range(queues):
@@ -237,6 +246,8 @@ def simulate(s, profile, trace, dt, p=Params(), q=V2Params()):
             work += done
             delay += backlog[j] * dt
 
+        if log is not None:
+            log.append(backlog[-1])
         if s.adapt:
             flow = [x + (y - x) * a_valve for x, y in zip(flow, c.new_flow(zp))]
         old = temp
@@ -249,19 +260,22 @@ def simulate(s, profile, trace, dt, p=Params(), q=V2Params()):
         tmax = max(tmax, max(temp))
     return {"energy_j": energy, "work": work, "j_per_work": energy / work,
             "delay_ms": 1000 * delay / work, "left": sum(backlog),
-            "peak_w": peak, "tmax_c": tmax}
+            "peak_w": peak, "tmax_c": tmax, "seconds": len(trace) * dt}
 
 
-def _sustained(s, profile, p=Params(), q=V2Params(), alive=None, side_load=0.3):
+def _sustained(s, profile, p=Params(), q=V2Params(), alive=None, side_load=0.3,
+               zk_load=None):
     """Regim stabil cu exact `alive` module AI pornite; None daca nu incape."""
     c = Chip(s, profile, p, q)
     alive = c.m if alive is None else alive
+    side = [side_load] + [side_load if zk_load is None else zk_load] * s.zks
     if alive == 0:
         return 0.0, 0.0, 0.0, c.coolant, 0.0
 
     def steady(f):
-        freq = [f] * alive + [c.fmin] * (c.m - alive) + [max(c.fmin, side_load)] * 2
-        busy = [1.0] * alive + [0.0] * (c.m - alive) + [side_load / freq[-1]] * 2
+        freq = [f] * alive + [c.fmin] * (c.m - alive) + [max(c.fmin, x) for x in side]
+        busy = [1.0] * alive + [0.0] * (c.m - alive) + [
+            x / max(c.fmin, x) for x in side]
         temp, flow = [60.0] * c.n, [c.flow0] * c.n
         for _ in range(60):
             guard = [c.guard(t) for t in temp]
@@ -285,14 +299,14 @@ def _sustained(s, profile, p=Params(), q=V2Params(), alive=None, side_load=0.3):
     return alive * lo, lo, v, t, w
 
 
-def sustained(s, profile, p=Params(), q=V2Params(), alive=None):
+def sustained(s, profile, p=Params(), q=V2Params(), alive=None, zk_load=None):
     """Debitul AI maxim in regim stabil sub plafon.
 
     Alege si cate dintre modulele functionale raman pornite. Intoarce
     (debit, frecventa, tensiune, temperatura maxima, putere totala).
     """
     alive = Chip(s, profile, p, q).m if alive is None else alive
-    options = [_sustained(s, profile, p, q, k) for k in range(alive + 1)]
+    options = [_sustained(s, profile, p, q, k, zk_load=zk_load) for k in range(alive + 1)]
     return max((x for x in options if x), default=(0.0,) * 5)
 
 

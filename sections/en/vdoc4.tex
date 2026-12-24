@@ -53,7 +53,7 @@ We use new seeds and time windows, not used for VdoC-3.
         \bottomrule
     \end{tabular}
     \caption{Azure traces at 40\% load, 12 new windows: saving over E* with a 95\% interval, mean
-    power and mean delay}
+    power and mean delay. The last \texttt{code} window has only 41\,s, all that is left of the trace}
     \label{tab:v4traces}
 \end{table}
 
@@ -114,7 +114,8 @@ Table~\ref{tab:v4budget} shows where the power goes. The decoder takes 9\,W more
 from layer 2 and the rest from compute. Compared with the design budget in Table~\ref{tab:budget},
 the interconnect and the base exceed their allocation by 12 and 8\,W, because 8 tiles generate more
 traffic. The difference is covered by layer 4, which is lightly loaded here. An operator running AI
-and ZK proofs at full load at the same time would therefore get less AI throughput.
+and ZK proofs at full load at the same time would get somewhat less AI throughput
+(Section~\ref{sec:aizk}).
 
 \subsection{Eco or Max?}
 

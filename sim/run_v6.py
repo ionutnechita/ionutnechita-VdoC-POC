@@ -56,7 +56,7 @@ def price(s, c=cost.CostParams()):
 
 
 def watts(rs):
-    return sum(r["energy_j"] for r in rs) / SECONDS / len(rs)
+    return sum(r["energy_j"] for r in rs) / sum(r["seconds"] for r in rs)
 
 
 def delay(rs):
@@ -87,10 +87,10 @@ def breakdown(s, p, x):
     off = 1 - q.uncore_eff * max(0.0, 1 - t) if s.uncore else 1
     out = [("8", p.pump_max_w * (sum(flow) / v2.BASE_ZONES) ** 3
             + (p.valve_w if s.adapt else 0)),
-           ("7", sum(zp[:c.zk])),
+           ("7", sum(zp[:c.cpu + 1])),
            ("6", 30 * off + 70 * near * t + (q.near_static_w if s.mem3d else 0)
             + (q.cim_static_w if s.cim else 0)),
-           ("5", 15 * off + 40 * t), ("4", zp[c.zk]), ("3", p.quantum_w),
+           ("5", 15 * off + 40 * t), ("4", sum(zp[z] for z in c.zk)), ("3", p.quantum_w),
            ("2", p.mol_w if s.adapt else 0.0), ("1", 10 + 25 * t)]
     out.append(("pierderi", p.loss * sum(w for _, w in out)))
     assert abs(sum(w for _, w in out) - total) < 1e-6

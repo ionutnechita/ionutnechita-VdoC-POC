@@ -27,6 +27,9 @@ efficiency), but a dedicated chiplet would do the same with about 14\,W instead 
 Meeting the threshold on real traces depends on low idle power in layers 2 and 3.
 \item The Eco edition cuts total cost by only 5.4\% (H9d rejected). Max becomes cheaper only when
 two chips would otherwise be needed.
+\item AI and ZK proofs fit together: proofs finish in 4.2\,s, with at most 8.5\% more AI delay (H10a
+confirmed). Cutting ZK before AI does not help (H10b rejected). Proofs paced to the deadline save 22\%
+(H10c confirmed), and an edition with 3 ZK chiplets pays off only for continuous proving (H10d confirmed).
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -37,11 +40,11 @@ that is not working, and evenly spread wear, all under a limit enforced in hardw
 \begin{itemize}
 \item \textbf{Validation}: calibrating the parameters on real measurements, and an FPGA
 prototype of the limiter and controller.
-\item \textbf{Real execution}: measured power per operation, request batching, and traces for ZK
-proof generation.
+\item \textbf{Real execution}: measured power per operation, request batching, measured ZK
+proof times and contention for memory bandwidth.
 \item \textbf{Cost}: current prices, and design cost as a function of volume.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
-\item \textbf{Variants}: editions with more ZK or CPU chiplets for each profile.
+\item \textbf{Variants}: editions with more CPU cores, and variants for the \texttt{auto} and \texttt{edge} profiles.
 \end{itemize}

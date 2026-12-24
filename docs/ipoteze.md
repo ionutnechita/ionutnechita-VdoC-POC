@@ -146,3 +146,43 @@ Se reverifică H4 (95% din debit după 10 ani) pentru ambele ediții.
 - Corectură: debitele H3 erau calculate la 800 W, dar limitatorul ține consumul la 740 W. La 740 W, raportul față
   de E scade de la 1,93 la 1,82 (VdoC-3 și VdoC-4 Max). H3 rămâne confirmată (prag 1,5).
 - H4 reverificată: Eco 100%, Max la încărcare dublă 99,6% după 10 ani (eta = 15 ani).
+
+# Iterația a șaptea: AI și dovezi ZK simultan (fixată înainte de rulare)
+
+Calibrare din zkPHIRE (HPCA 2026, valori la 7 nm, simulate de autori, nu măsurate pe siliciu):
+
+- 0,59 W/mm² fără interfața HBM; proiectul E (75 mm², din care 14,9 mm² interfață) ar consuma 35,5 W, față de cei
+  35 W presupuși până acum pentru chipletul ZK (80 mm²). Parametrii rămân neschimbați;
+- o dovadă zkEVM (2^27 porți) durează 829 ms pe proiectul de 294 mm². Scalat cu raportul timpilor la 2^24 porți
+  (477 ms față de 104 ms, ultimul fiind jumătate din timpul la 2^25), pe un chiplet durează W = 3,81 s la f = 1.
+
+Sarcina: o dovadă la fiecare 12 s (ritmul blocurilor Ethereum), cu termen de 10 s (ținta Ethereum Foundation), peste
+urmele `conv` și `code` la 80% din capacitatea lui E. VdoC-4 Max, decodorul pornit, 12 ferestre de 60 s (cele de la H9).
+
+- **H10a (coexistență):** toate dovezile se termină în 10 s, iar întârzierea medie AI crește cu cel mult 10% pe
+  fiecare urmă.
+- **H10b (prioritate):** dacă limitatorul reduce întâi ZK, nu AI, întârzierea AI pe `code` scade cu cel puțin 10%, iar
+  toate dovezile rămân sub 10 s.
+- **H10c (ritm):** o dovadă întinsă pe 9 s consumă cu cel puțin 20% mai puțină energie suplimentară decât una executată
+  cât mai repede (`conv`), cu toate dovezile sub 10 s.
+- **H10d (ediția ZK):** 7 module AI + 3 chipleturi ZK (arie aproape egală) păstrează la 740 W, cu ZK la maximum, cel
+  puțin 80% din debitul AI al lui Max în aceleași condiții și consumă cu cel puțin 25% mai puțină energie pe dovadă
+  când AI-ul este oprit.
+
+Transparență: înainte de fixare am rulat o singură sondare, care arată că Max păstrează la 740 W un debit de 6,44 cu
+CPU și ZK ambele la maximum. De aceea acest număr se raportează, dar nu este o ipoteză.
+
+## Rezultatul iterației a șaptea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H10a, dovezi / întârziere AI | 10 s / +10% | 4,2 s; +8,5% pe `conv`, +1,5% pe `code` | confirmată |
+| H10b, ZK redus întâi | -10% pe `code` | -1,4%, iar unele dovezi nu se termină | respinsă |
+| H10c, dovada în ritm | 20% | 22,3% (9,8% la o dovadă de 1,5x, -1,1% la 2x) | confirmată, doar la dimensiunea de referință sau mai mică |
+| H10d, 7 AI + 3 ZK | 80% din debit; 25% energie | 83,5%; 36,5% | confirmată, la dovezi continue |
+
+Corecturi:
+
+- ultima fereastră `code` folosită la H9b avea 41 s, nu 60 s. Puterea medie pe `code` era subestimată cu 2,7% (E\* 321 W,
+  nu 312 W; Max 272 W, nu 265 W). Economiile și verdictul H9b nu se schimbă, fiind raporturi energie/lucru;
+- la H10, ultima fereastră este mutată cu 19 s mai devreme, ca să fie completă pe ambele urme.
