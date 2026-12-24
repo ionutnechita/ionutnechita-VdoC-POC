@@ -13,8 +13,8 @@ maturity (Table~\ref{tab:domains}).
         AI         & main compute engine \\
         Modular    & chiplets with a UCIe interface \\
         Blockchain & cryptography, ZK proofs, hardware identity; no mining \\
-        Quantum & random number generator and link to an external QPU \\
-        Molecular  & chemical sensors and slow analog memory \\
+        Quantum & error decoder, random numbers and link to an external QPU \\
+        Molecular  & coolant diagnostics \\
         \bottomrule
     \end{tabular}
     \caption{Roles of the five domains}
@@ -32,8 +32,8 @@ isolated, because organic materials age faster than silicon.
 \begin{tikzpicture}[x=1cm, y=0.62cm, font=\footnotesize]
 \foreach \n/\name/\col in {
     1/{Base: power, I/O}/gray!30,
-    2/{Molecular: OECT, sensors}/green!25,
-    3/{Quantum interface}/violet!20,
+    2/{Molecular: electrodes, OECT}/green!25,
+    3/{Quantum: decoder, link}/violet!20,
     4/{Trust and control}/orange!30,
     5/{Interconnect}/yellow!35,
     6/{3D memory}/cyan!20,
@@ -60,22 +60,26 @@ cartridge.
 \subsection{The Role of Each Layer}
 \label{sec:layers}
 
+The roles below are the final ones, from VdoC-4 (Section~\ref{sec:vdoc4}). VdoC-1, evaluated in
+Section~\ref{sec:results}, also used the molecular layer for the voltage margin.
+
 \textbf{Layer 1, the base}, receives 48\,V, performs the first conversion, and hosts I/O and
 the hardware limiter. The limiter sits here because it must work even when the layers above
 it hang.
 
-\textbf{Layer 2, molecular}, holds OECT arrays that measure humidity, corrosive compounds
-and coolant leaks, and slowly record aging history. Its response time, from seconds to
-minutes, rules it out of any fast loop. Section~\ref{sec:layer2change} narrows its role based on
-simulations.
+\textbf{Layer 2, molecular}, has two parts. Resistive electrodes and a humidity sensor
+detect leaks and stop the pump. OECT arrays, in a replaceable cartridge, periodically identify the
+ions in the coolant; they respond in seconds or minutes, so they are not part of any fast loop.
+Section~\ref{sec:layer2change} explains this split.
 
 \textbf{Layer 3, the quantum interface}, provides random numbers for keys and a digital link
 to an external QPU. In variational algorithms, a classical computer optimizes the parameters
 of a short quantum circuit~\cite{cerezo2021vqa}; VdoC would run the classical part and the
-QPU the circuit.
+QPU the circuit. A dedicated chiplet decodes quantum errors in real time
+(Section~\ref{sec:decoder}).
 
 \textbf{Layer 4, trust and control}, runs Algorithm~\ref{alg:control}, holds the chip's
-identity and accelerates ZK proofs. For signing the profile we propose ML-DSA, standardized
+identity, accelerates ZK proofs and reads the silicon aging sensors. For signing the profile we propose ML-DSA, standardized
 to resist quantum computers as well~\cite{fips204}.
 
 \textbf{Layer 5, interconnect}, links the chiplets through rings and spokes. Two directions
@@ -100,8 +104,8 @@ losing an adaptive layer reduces efficiency, not safety.
         Failed layer & Behaviour \\
         \midrule
         1. Base         & full shutdown \\
-        2. Molecular    & fixed 50\,mV margin; replaceable cartridge \\
-        3. Quantum      & electronic backup generator \\
+        2. Molecular    & alarm and a lower limit; replaceable cartridge \\
+        3. Quantum      & backup generator; decoding on AI tiles \\
         4. Control      & minimum frequency; limiter stays active \\
         5. Interconnect & routing in the ring's other direction \\
         6. 3D memory    & direct access to external memory \\
@@ -117,7 +121,8 @@ losing an adaptive layer reduces efficiency, not safety.
 \subsection{Power Budget}
 
 The 800\,W limit includes conversion losses and pumps, but not the external QPU.
-Table~\ref{tab:budget} shows the budget under overload. Nominal power is 500\,W and
+Table~\ref{tab:budget} shows the VdoC-4 design budget under overload, and
+Table~\ref{tab:v4budget} the simulated values. Nominal power is 500\,W and
 \emph{boost} mode reaches 650\,W. Operation above that level is limited to 10\,s.
 
 \begin{table}[t]
@@ -131,16 +136,17 @@ Table~\ref{tab:budget} shows the budget under overload. Nominal power is 500\,W 
         6. Memory                 & 100 \\
         5. Interconnect          & 55  \\
         4. Trust and control   & 40  \\
-        3. Quantum interface     & 10  \\
-        2. Molecular              & 5   \\
+        3. Quantum interface, decoder & 19 \\
+        2. Molecular              & 1   \\
         1. Base, I/O              & 35  \\
         Conversion losses     & 65  \\
-        Reserve                   & 45  \\
+        Reserve                   & 40  \\
         \midrule
         \textbf{Total}            & \textbf{800} \\
         \bottomrule
     \end{tabular}
-    \caption{Design budget under overload}
+    \caption{Design budget under overload. In VdoC-1 to VdoC-3, layers 3 and 2 had 10 and 5\,W and
+    the reserve was 45\,W}
     \label{tab:budget}
 \end{table}
 
@@ -148,6 +154,7 @@ Power is delivered at 48\,V, about 17\,A at the input. At 0.75\,V the compute la
 about 570\,A, so the last conversion stage must sit right next to the chiplets. For a disc
 70\,mm in diameter, the mean heat flux is about 21\,W/cm$^2$. If the compute silicon covers
 8\,cm$^2$, the local flux reaches about 54\,W/cm$^2$, which calls for liquid cooling.
+With the 8 tiles of the Max edition, about 13\,cm$^2$, the flux falls to roughly 33\,W/cm$^2$.
 
 \subsection{Adaptation on Three Time Scales}
 
@@ -155,7 +162,7 @@ about 570\,A, so the last conversion stage must sit right next to the chiplets. 
 \item \textbf{electronic} (ns--ms): the frequency and voltage of each zone;
 \item \textbf{mechanical} (tens of ms): the coolant flow of each zone;
 \item \textbf{molecular} (seconds--hours): the voltage margin, corrected for temperature and
-aging.
+aging. In VdoC-4, aging is read by silicon sensors.
 \end{itemize}
 
 Algorithm~\ref{alg:control} describes one control step. The controller optimizes

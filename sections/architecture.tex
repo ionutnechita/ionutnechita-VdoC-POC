@@ -14,8 +14,8 @@ primește un rol compatibil cu fizica și cu maturitatea lui
         AI         & motorul principal de calcul \\
         Modular    & chipleturi cu interfață UCIe \\
         Blockchain & criptografie, dovezi ZK, identitate hardware; fără minerit \\
-        Cuantic    & generator de numere aleatoare și legătură spre un QPU extern \\
-        Molecular  & senzori chimici și memorie analogică lentă \\
+        Cuantic    & decodor de erori, numere aleatoare și legătură spre un QPU extern \\
+        Molecular  & diagnosticul lichidului de răcire \\
         \bottomrule
     \end{tabular}
     \caption{Rolul celor cinci domenii}
@@ -34,8 +34,8 @@ organice îmbătrânesc mai repede decât siliciul.
 \begin{tikzpicture}[x=1cm, y=0.62cm, font=\footnotesize]
 \foreach \n/\name/\col in {
     1/{Bază: alimentare, I/O}/gray!30,
-    2/{Molecular: OECT, senzori}/green!25,
-    3/{Interfață cuantică}/violet!20,
+    2/{Molecular: electrozi, OECT}/green!25,
+    3/{Cuantic: decodor, legătură}/violet!20,
     4/{Încredere și control}/orange!30,
     5/{Interconectare}/yellow!35,
     6/{Memorie 3D}/cyan!20,
@@ -62,22 +62,26 @@ marginea discului oferă perimetru pentru I/O și pentru cartușul molecular.
 \subsection{Rolul fiecărui strat}
 \label{sec:layers}
 
+Rolurile de mai jos sunt cele finale, din VdoC-4 (secțiunea~\ref{sec:vdoc4}). VdoC-1, evaluat în
+secțiunea~\ref{sec:results}, folosea stratul molecular și pentru marja de tensiune.
+
 \textbf{Stratul 1, baza}, primește 48\,V, face prima conversie și găzduiește I/O și
 limitatorul hardware. Limitatorul stă aici pentru că trebuie să funcționeze și când
 straturile superioare sunt blocate.
 
-\textbf{Stratul 2, molecular}, conține rețele de OECT care măsoară umiditatea, compușii
-corozivi și scurgerile de lichid și păstrează lent istoricul de îmbătrânire. Timpul lui
-de răspuns, de la secunde la minute, îl exclude din orice buclă rapidă.
-Secțiunea~\ref{sec:layer2change} îi restrânge rolul pe baza simulărilor.
+\textbf{Stratul 2, molecular}, are două părți. Electrozii rezistivi și senzorul de
+umiditate detectează scurgerile și opresc pompa. Rețelele de OECT, într-un cartuș înlocuibil, identifică
+periodic ionii din lichid; ele răspund în secunde sau minute, deci nu intră în nicio buclă
+rapidă. Secțiunea~\ref{sec:layer2change} explică această împărțire.
 
 \textbf{Stratul 3, interfața cuantică}, oferă numere aleatoare pentru chei și o
 legătură digitală spre un QPU extern. În algoritmii variaționali, un calculator clasic
 optimizează parametrii unui circuit cuantic scurt~\cite{cerezo2021vqa}; VdoC ar
-rula partea clasică, iar QPU-ul circuitul.
+rula partea clasică, iar QPU-ul circuitul. Un chiplet dedicat decodează erorile
+cuantice în timp real (secțiunea~\ref{sec:decoder}).
 
 \textbf{Stratul 4, încredere și control}, rulează algoritmul~\ref{alg:control}, păstrează
-identitatea cipului și accelerează dovezile ZK. Pentru semnarea profilului
+identitatea cipului, accelerează dovezile ZK și citește senzorii de îmbătrânire din siliciu. Pentru semnarea profilului
 propunem ML-DSA, standardizat pentru a rezista și calculatoarelor
 cuantice~\cite{fips204}.
 
@@ -103,8 +107,8 @@ pierderea unui strat adaptiv reduce eficiența, nu siguranța.
         Strat defect & Comportament \\
         \midrule
         1. Bază        & oprire completă \\
-        2. Molecular   & marjă fixă de 50\,mV; cartuș înlocuibil \\
-        3. Cuantic     & generator electronic de rezervă \\
+        2. Molecular   & alarmă și plafon redus; cartuș înlocuibil \\
+        3. Cuantic     & generator de rezervă; decodare pe module AI \\
         4. Control     & frecvență minimă; limitatorul rămâne activ \\
         5. Interconectare & rutare pe sensul opus al inelului \\
         6. Memorie 3D  & acces direct la memoria externă \\
@@ -120,7 +124,8 @@ pierderea unui strat adaptiv reduce eficiența, nu siguranța.
 \subsection{Bugetul de putere}
 
 Plafonul de 800\,W include pierderile de conversie și pompele, dar nu și
-QPU-ul extern. Tabelul~\ref{tab:budget} arată bugetul în suprasarcină.
+QPU-ul extern. Tabelul~\ref{tab:budget} arată bugetul de proiectare al lui VdoC-4 în
+suprasarcină, iar tabelul~\ref{tab:v4budget} valorile simulate.
 Consumul nominal este de 500\,W, iar modul \emph{boost} ajunge la 650\,W.
 Peste acest prag, funcționarea este limitată la 10\,s.
 
@@ -135,16 +140,17 @@ Peste acest prag, funcționarea este limitată la 10\,s.
         6. Memorie                & 100 \\
         5. Interconectare         & 55  \\
         4. Încredere și control   & 40  \\
-        3. Interfață cuantică     & 10  \\
-        2. Molecular              & 5   \\
+        3. Interfață cuantică, decodor & 19 \\
+        2. Molecular              & 1   \\
         1. Bază, I/O              & 35  \\
         Pierderi de conversie     & 65  \\
-        Rezervă                   & 45  \\
+        Rezervă                   & 40  \\
         \midrule
         \textbf{Total}            & \textbf{800} \\
         \bottomrule
     \end{tabular}
-    \caption{Bugetul de proiectare în suprasarcină}
+    \caption{Bugetul de proiectare în suprasarcină. În VdoC-1--VdoC-3, straturile 3 și 2 aveau 10 și
+    5\,W, iar rezerva 45\,W}
     \label{tab:budget}
 \end{table}
 
@@ -153,7 +159,8 @@ Alimentarea se face la 48\,V, adică aproximativ 17\,A la intrare. La
 trebuie să fie în imediata apropiere a chipleturilor. Pentru un disc cu diametrul de
 70\,mm, fluxul termic mediu este de aproximativ 21\,W/cm$^2$. Dacă siliciul de calcul are
 8\,cm$^2$, fluxul local ajunge la circa 54\,W/cm$^2$, ceea ce impune răcirea
-cu lichid.
+cu lichid. Cu cele 8 module ale ediției Max, adică circa 13\,cm$^2$, fluxul scade la aproximativ
+33\,W/cm$^2$.
 
 \subsection{Adaptarea pe trei scări de timp}
 
@@ -161,7 +168,7 @@ cu lichid.
 \item \textbf{electronică} (ns--ms): frecvența și tensiunea fiecărei zone;
 \item \textbf{mecanică} (zeci de ms): debitul de răcire al fiecărei zone;
 \item \textbf{moleculară} (secunde--ore): marja de tensiune, corectată după
-temperatură și îmbătrânire.
+temperatură și îmbătrânire. În VdoC-4 aceasta este citită de senzori de siliciu.
 \end{itemize}
 
 Algoritmul~\ref{alg:control} descrie un pas de control. Controlerul

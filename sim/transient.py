@@ -8,8 +8,12 @@ MODES = ("fara", "software", "reactiv", "reactiv+rampa")
 
 
 def run(mode, seed=0, steps_us=20000, virus_w=1050.0, setpoint=740.0,
-        delay_us=2, ramp_w=20.0, trace=0):
-    """Puterea ceruta sare aleator intre repaus si un varf de virus_w."""
+        delay_us=2, ramp_w=20.0, trace=0, exempt_w=0.0):
+    """Puterea ceruta sare aleator intre repaus si un varf de virus_w.
+
+    `exempt_w` este consumul constant al decodorului, pe care limitatorul il
+    masoara, dar nu il reduce; varful ramane virus_w in total.
+    """
     rng = random.Random(seed)
     want, left = 150.0, 200
     power, limit = 150.0, float("inf")
@@ -30,7 +34,8 @@ def run(mode, seed=0, steps_us=20000, virus_w=1050.0, setpoint=740.0,
         elif mode != "fara":
             # reducere proportionala imediata, revenire lenta
             if seen > setpoint:
-                limit = min(limit, power) * setpoint / seen
+                limit = exempt_w + (min(limit, power) - exempt_w) * (
+                    setpoint - exempt_w) / (seen - exempt_w)
             else:
                 limit = min(virus_w, limit + 2.0)
         target = min(want, limit)

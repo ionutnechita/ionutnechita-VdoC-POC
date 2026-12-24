@@ -1,0 +1,188 @@
+The previous chapters each changed one layer. VdoC-4 brings these changes together in a single
+configuration and checks whether they work together under 800\,W.
+
+\subsection{What Changes}
+
+\begin{itemize}
+\item \textbf{Layer 2}: electrodes and humidity for protection, OECT only for periodic diagnostics.
+Assumed power falls from 5 to 1\,W. Aging, which sets the voltage margin, is measured by silicon
+sensors in layer 4.
+\item \textbf{Layer 3}: a decoder chiplet, using 19\,W for 880 logical qubits and 1\,W (assumption)
+when there is no QPU.
+\item \textbf{Layer 1}: the limiter measures the decoder's power but does not cut it. A slowed-down
+decoder would build up a backlog.
+\item \textbf{Two editions} from the same chiplets: \emph{Max}, with 8 AI tiles and every strategy, and
+\emph{Eco}, with minimal equipment.
+\end{itemize}
+
+Any chip can switch layer 3 off. We therefore compare against \textbf{E*}, which is E with the same
+gating. The hypotheses, fixed before running, are:
+\begin{itemize}
+\item \textbf{H9a}: Max uses at least 30\% less energy than E* on \texttt{ai} and \texttt{mixed};
+\item \textbf{H9b}: Max uses at least 25\% less energy than E* on both real traces, with no greater
+delay;
+\item \textbf{H9c}: with the decoder on, Max keeps at least 95\% of VdoC-3's throughput, and the
+limiter allows no 10\,\textmu s window above 800\,W;
+\item \textbf{H9d}: at equal load, Eco's total 5-year cost is at least 10\% lower than that of E*.
+\end{itemize}
+We use new seeds and time windows, not used for VdoC-3.
+
+\subsection{Energy}
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Configuration & ai & zk & mixed & overload \\
+        \midrule
+        \tabinput{results/en/v6_energie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Energy saving over E* (\%); 5 new seeds, 95\% confidence interval}
+    \label{tab:v4energy}
+\end{table*}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}llrrr@{}}
+        \toprule
+        Trace & Config. & Saving (\%) & W & ms \\
+        \midrule
+        \tabinput{results/en/v6_urme.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Azure traces at 40\% load, 12 new windows: saving over E* with a 95\% interval, mean
+    power and mean delay}
+    \label{tab:v4traces}
+\end{table}
+
+\textbf{H9a is confirmed} (Table~\ref{tab:v4energy}): 35.2\% on \texttt{ai} and 31.0\% on
+\texttt{mixed}. \textbf{H9b is confirmed, but narrowly} (Table~\ref{tab:v4traces}): 26.2\% on
+\texttt{conv} and 26.7\% on \texttt{code}, with lower delay.
+
+Almost all of the gain over VdoC-3 comes from layers 2 and 3, which used power while they had
+nothing to do. It therefore depends on the assumed idle power: with 5\,W for each layer instead of
+1\,W, \texttt{conv} falls to 24.0\%, below the threshold. If every technical assumption is
+unfavourable, the saving is only 5.5\% on \texttt{conv} and 10.4\% on \texttt{code}.
+
+\subsection{Throughput and Budget at the Limit}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{Throughput at} & \multicolumn{3}{c}{At 740\,W} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-6}
+        Config. & 800\,W & 740\,W & Ratio & \textdegree C & W \\
+        \midrule
+        \tabinput{results/en/v6_debit.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Sustained AI throughput. The VdoC-4 editions have the decoder on; \emph{pessimistic} =
+    Max with every technical assumption unfavourable}
+    \label{tab:v4throughput}
+\end{table}
+
+\textbf{H9c is confirmed}: with the decoder serving 880 logical qubits, Max keeps 99.5\% of VdoC-3's
+throughput (Table~\ref{tab:v4throughput}). Under 1050\,W load steps, the limiter that protects the
+decoder allows no window above 800\,W in 20 runs.
+
+Integration also exposed a \textbf{correction}. Section~\ref{sec:strategies} computes throughput at
+800\,W, but the limiter in Section~\ref{sec:results} holds power at 740\,W to leave room for load
+steps. At this operating point the ratio to E falls from 1.93 to \textbf{1.82}, for both VdoC-3 and
+Max. H3 remains confirmed.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Component (W) & VdoC-3 & VdoC-4 Max \\
+        \midrule
+        \tabinput{results/en/v6_buget.tex}
+        \midrule
+        \textbf{Total} & \textbf{800} & \textbf{800} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Simulated power per layer at maximum AI throughput, with CPU and ZK at 30\% and the
+    decoder on for VdoC-4}
+    \label{tab:v4budget}
+\end{table}
+
+Table~\ref{tab:v4budget} shows where the power goes. The decoder takes 9\,W more, of which 4\,W come
+from layer 2 and the rest from compute. Compared with the design budget in Table~\ref{tab:budget},
+the interconnect and the base exceed their allocation by 12 and 8\,W, because 8 tiles generate more
+traffic. The difference is covered by layer 4, which is lightly loaded here. An operator running AI
+and ZK proofs at full load at the same time would therefore get less AI throughput.
+
+\subsection{Eco or Max?}
+
+We compared 32 editions: 4, 5, 6 or 8 AI tiles, with or without 3D memory, analog compute and
+valves. The \$400 of equipment from Section~\ref{sec:realworld} is split, as an assumption, into
+\$200, \$100 and \$100. At 40\% load the simplest edition wins: 4 tiles and no extra equipment.
+\emph{Eco} keeps only work pooling, block gating and near-threshold voltage.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Quantity & E* & Eco & Max \\
+        \midrule
+        \tabinput{results/en/v6_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Cost at equal load (\texttt{conv}, 40\%). The decoder, optional for all, is not
+    included}
+    \label{tab:v4cost}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmin=15, xmax=105, ymin=3000, ymax=9200,
+    xlabel={Mean load (\% of E's capacity)}, ylabel={5-year cost (\$)},
+    font=\footnotesize, grid=major, grid style={gray!20}, scaled y ticks=false,
+    yticklabel style={/pgf/number format/set thousands separator={}},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
+    table[x=sarcina, y=e, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{E*}
+\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
+    table[x=sarcina, y=eco, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Eco}
+\addplot[blue!70!black, dashed, thick, mark=triangle*, mark size=1.6pt, mark options={solid}]
+    table[x=sarcina, y=max, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Max}
+\end{axis}
+\end{tikzpicture}
+\caption{Cost of a single chip over 5 years on the \texttt{conv} trace. At 80\% and 100\%, E* and Eco
+no longer keep up}
+\label{fig:v4cost}
+\end{figure}
+
+\textbf{H9d is rejected}: Eco costs 5.4\% less than E*, not 10\% (Table~\ref{tab:v4cost}). The gain
+stays positive, between 3.7 and 6.9\%, when we vary the markup, energy price and defect density. It does not
+include the design cost of power gating, however.
+
+Max is not cheaper as a direct replacement for a single E* (Figure~\ref{fig:v4cost}). At 80\% load,
+however, a chip with 4 tiles has a mean delay of 683\,ms, against 4\,ms for Max. If the load is split across two Eco chips,
+the cost reaches \$9142, against \$7735 for a single Max, making Max 15\% cheaper. The choice is
+simple:
+\begin{itemize}
+\item \textbf{Eco} for light loads, as long as 4 tiles are enough;
+\item \textbf{Max} when two smaller chips would be needed, or when response time at peaks matters.
+\end{itemize}
+
+\subsection{Longevity}
+
+In the more severe case ($\eta = 15$ years), Eco keeps all of its throughput after 10 years, and Max,
+at twice the load, 99.6\%. The difference shows up with failures: Eco has no spare tiles and loses
+25\% of its throughput with each tile, like E. Longevity with spares therefore remains an advantage of
+the Max edition. Decoder aging is not modelled.
+
+\subsection{Limitations}
+
+\begin{itemize}
+\item The 1\,W idle power of layers 2 and 3 is assumed, and H9b depends on it.
+\item The decoder load is constant; we do not simulate it starting during an AI peak.
+\item Eco and Max use the same power model, so they inherit all of VdoC-3's assumptions.
+\item Prices are those of Section~\ref{sec:realworld}, with the same caveats.
+\end{itemize}

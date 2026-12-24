@@ -8,7 +8,7 @@ reproducible simulator. The main conclusions are:
 \item Tuning cooling and voltage margin alone does not justify the added
 complexity (H1 rejected).
 \item Performance comes from changing compute and memory. VdoC-3 sustains 1.93 times the
-AI throughput under 800\,W, with twice the AI silicon (H3 confirmed), and saves 28--32\%
+AI throughput at 800\,W (1.82 at the 740\,W held by the limiter), with twice the AI silicon (H3 confirmed), and saves 28--32\%
 energy on the target workloads (H2 partially confirmed).
 \item Longevity comes mainly from rotating work between tiles. VdoC-3 keeps over 99\% of its
 throughput after 10 years (H4 confirmed).
@@ -22,6 +22,11 @@ loses its effect in about two weeks, and a simple electrode does just as well.
 if decoding falls to a few microseconds.
 \item The AI tiles can decode quantum errors in real time (H8a--H8c confirmed, with assumed
 efficiency), but a dedicated chiplet would do the same with about 14\,W instead of 463\,W.
+\item VdoC-4 Max combines these changes: compared with E*, it saves 31--35\% on
+\texttt{ai} and \texttt{mixed} and 26--27\% on the real traces, and keeps 99.5\% of VdoC-3's throughput with the decoder on (H9a--H9c confirmed).
+Meeting the threshold on real traces depends on low idle power in layers 2 and 3.
+\item The Eco edition cuts total cost by only 5.4\% (H9d rejected). Max becomes cheaper only when
+two chips would otherwise be needed.
 \end{enumerate}
 
 An SoC that stays fast therefore needs spare silicon, low voltage, gating of everything
@@ -38,5 +43,5 @@ proof generation.
 \item \textbf{Molecular layer}: materials stable for at least one year, and testing the chemical
 diagnostic role.
 \item \textbf{Quantum layer}: circuit-level noise and an FPGA prototype of the decoder chiplet.
-\item \textbf{Variants}: a different mix of AI, CPU and ZK chiplets for each profile.
+\item \textbf{Variants}: editions with more ZK or CPU chiplets for each profile.
 \end{itemize}

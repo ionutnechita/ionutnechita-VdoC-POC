@@ -62,6 +62,15 @@ WORDS = {"mixt": "mixed", "suprasarcina": "overload", "Fix": "Fixed",
          "cost de fabricație (\\$)": "manufacturing cost (\\$)",
          "preț de vânzare (\\$)": "selling price (\\$)",
          "energie, 5 ani (\\$)": "energy, 5 years (\\$)",
+         "module AI": "AI tiles", "putere medie (W)": "mean power (W)",
+         "cost total, 5 ani (\\$)": "total cost, 5 years (\\$)",
+         "8. Termo-mecanic": "8. Thermo-mechanical",
+         "7. Calcul (CPU și AI)": "7. Compute (CPU and AI)", "6. Memorie": "6. Memory",
+         "5. Interconectare": "5. Interconnect",
+         "4. Încredere și control": "4. Trust and control",
+         "3. Interfață cuantică": "3. Quantum interface",
+         "1. Bază, I/O": "1. Base, I/O", "Pierderi de conversie": "Conversion losses",
+         "Rezerva limitatorului": "Limiter reserve",
          "cost pe debit, 5 ani (\\$)": "cost per throughput, 5 years (\\$)"}
 RO = {"fara": "fără", "reactiv+rampa": "reactiv+rampă", "E + rotatie": "E + rotație"}
 

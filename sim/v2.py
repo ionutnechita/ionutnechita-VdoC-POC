@@ -22,6 +22,11 @@ class Strategy:
     adapt: bool = False     # racire dirijata + marja adaptiva (VdoC-1)
     lowv: bool = False      # tensiune aproape de prag, f minim 0.2
     uncore: bool = False    # oprirea memoriei si a retelei inactive
+    tiles: int = 0          # numar explicit de module AI; 0 = dupa `wide`
+
+    @property
+    def m(self):
+        return self.tiles or (8 if self.wide else 4)
 
 
 FULL = Strategy("VdoC-2", True, True, True, True, True, True)
@@ -64,7 +69,7 @@ class Chip:
     def __init__(self, s, profile, p=Params(), q=V2Params(), tiles=None):
         self.s, self.pr, self.p, self.q = s, profile, p, q
         self.fmin = q.low_f if s.lowv else p.f_min
-        self.m = tiles or (8 if s.wide else 4)
+        self.m = tiles or s.m
         self.n = self.m + 2
         self.cpu, self.zk = self.m, self.m + 1
         self.dyn = [p.dyn_w[0]] * self.m + [p.dyn_w[4], p.dyn_w[5]]

@@ -20,7 +20,7 @@
 \end{tabular}
 \end{center}
 
-\noindent For VdoC-2 and VdoC-3 the target temperature is 50\,\textdegree C.
+\noindent From VdoC-2 onwards the target temperature is 50\,\textdegree C.
 
 \section{Reproducing the Results} \label{sec:repro}
 
@@ -33,10 +33,12 @@ python3 -m sim.run_v2
 python3 -m sim.run_v3
 python3 -m sim.layers
 python3 -m sim.run_v5
+python3 -m sim.run_v6
 python3 -m unittest sim.test_sim \
     sim.test_v2 sim.test_v3 \
-    sim.test_layers sim.test_decoder
+    sim.test_layers sim.test_decoder \
+    sim.test_v6
 \end{lstlisting}
 
-Commands two to six regenerate the files in \texttt{results/}, from which the paper
+Commands two to seven regenerate the files in \texttt{results/}, from which the paper
 takes its result tables and plots directly.

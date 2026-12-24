@@ -20,7 +20,7 @@
 \end{tabular}
 \end{center}
 
-\noindent Pentru VdoC-2 și VdoC-3, temperatura-țintă este de 50\,\textdegree C.
+\noindent Începând cu VdoC-2, temperatura-țintă este de 50\,\textdegree C.
 
 \section{Reproducerea rezultatelor} \label{sec:repro}
 
@@ -33,10 +33,12 @@ python3 -m sim.run_v2
 python3 -m sim.run_v3
 python3 -m sim.layers
 python3 -m sim.run_v5
+python3 -m sim.run_v6
 python3 -m unittest sim.test_sim \
     sim.test_v2 sim.test_v3 \
-    sim.test_layers sim.test_decoder
+    sim.test_layers sim.test_decoder \
+    sim.test_v6
 \end{lstlisting}
 
-Comenzile de la a doua la a șasea regenerează fișierele din \texttt{results/}, din care articolul
+Comenzile de la a doua la a șaptea regenerează fișierele din \texttt{results/}, din care articolul
 preia direct tabelele de rezultate și graficele.

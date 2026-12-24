@@ -1,0 +1,190 @@
+Capitolele anterioare au schimbat pe rând câte un strat. VdoC-4 adună aceste schimbări într-o
+singură configurație și verifică dacă funcționează împreună sub 800\,W.
+
+\subsection{Ce se schimbă}
+
+\begin{itemize}
+\item \textbf{Stratul 2}: electrozi și umiditate pentru protecție, OECT doar pentru diagnostic
+periodic. Consumul presupus scade de la 5 la 1\,W. Îmbătrânirea, din care se calculează marja de
+tensiune, este măsurată de senzori de siliciu din stratul 4.
+\item \textbf{Stratul 3}: chiplet decodor, cu 19\,W la 880 de qubiți logici și 1\,W (ipoteză) când nu
+există QPU.
+\item \textbf{Stratul 1}: limitatorul măsoară puterea decodorului, dar nu o reduce. Un decodor
+încetinit ar acumula restanțe.
+\item \textbf{Două ediții} din aceleași chipleturi: \emph{Max}, cu 8 module AI și toate strategiile, și
+\emph{Eco}, cu echipare minimă.
+\end{itemize}
+
+Oprirea stratului 3 poate fi aplicată oricărui cip. De aceea comparăm cu \textbf{E*}, adică E cu
+aceeași oprire. Ipotezele, fixate înainte de rulare, sunt:
+\begin{itemize}
+\item \textbf{H9a}: Max consumă cu cel puțin 30\% mai puțin decât E* pe \texttt{ai} și \texttt{mixt};
+\item \textbf{H9b}: Max consumă cu cel puțin 25\% mai puțin decât E* pe ambele urme reale, fără
+întârziere mai mare;
+\item \textbf{H9c}: cu decodorul pornit, Max păstrează cel puțin 95\% din debitul lui VdoC-3, iar
+limitatorul nu lasă nicio fereastră de 10\,\textmu s peste 800\,W;
+\item \textbf{H9d}: la aceeași sarcină, Eco are un cost total pe 5 ani cu cel puțin 10\% mai mic decât E*.
+\end{itemize}
+Folosim semințe și ferestre de timp noi, nefolosite la VdoC-3.
+
+\subsection{Energie}
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Configurație & ai & zk & mixt & suprasarcina \\
+        \midrule
+        \tabinput{results/v6_energie.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Economia de energie față de E* (\%); 5 semințe noi, interval de încredere de 95\%}
+    \label{tab:v4energy}
+\end{table*}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{@{}llrrr@{}}
+        \toprule
+        Urmă & Config. & Economie (\%) & W & ms \\
+        \midrule
+        \tabinput{results/v6_urme.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Urmele Azure la 40\% sarcină, 12 ferestre noi: economia față de E*, cu interval de
+    95\%, puterea și întârzierea medie}
+    \label{tab:v4traces}
+\end{table}
+
+\textbf{H9a este confirmată} (tabelul~\ref{tab:v4energy}): 35,2\% pe \texttt{ai} și 31,0\% pe
+\texttt{mixt}. \textbf{H9b este confirmată, dar la limită} (tabelul~\ref{tab:v4traces}): 26,2\% pe
+\texttt{conv} și 26,7\% pe \texttt{code}, cu întârziere mai mică.
+
+Câștigul față de VdoC-3 vine aproape integral din straturile 2 și 3, care consumau
+degeaba când nu aveau de lucru. El depinde deci de consumul presupus în repaus: cu 5\,W pentru
+fiecare strat în loc de 1\,W, \texttt{conv} scade la 24,0\%, sub prag. Dacă toate ipotezele
+tehnice sunt nefavorabile, economia rămâne de numai 5,5\% pe \texttt{conv} și 10,4\% pe \texttt{code}.
+
+\subsection{Debit și buget la plafon}
+
+\begin{table}[t]
+    \centering\small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        & \multicolumn{2}{c}{Debit la} & \multicolumn{3}{c}{La 740\,W} \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-6}
+        Config. & 800\,W & 740\,W & Raport & \textdegree C & W \\
+        \midrule
+        \tabinput{results/v6_debit.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Debitul AI susținut. Edițiile VdoC-4 au decodorul pornit; \emph{pesimist} = Max cu
+    toate ipotezele tehnice nefavorabile}
+    \label{tab:v4throughput}
+\end{table}
+
+\textbf{H9c este confirmată}: cu decodorul la 880 de qubiți logici, Max păstrează 99,5\% din debitul
+lui VdoC-3 (tabelul~\ref{tab:v4throughput}). La salturi de 1050\,W, limitatorul care protejează decodorul
+nu lasă nicio fereastră peste 800\,W în 20 de rulări.
+
+Integrarea a scos la iveală și o \textbf{corectură}. Secțiunea~\ref{sec:strategies} calculează debitul la
+800\,W, dar limitatorul din secțiunea~\ref{sec:results} ține consumul la 740\,W, ca să aibă rezervă
+pentru salturi. La acest punct de lucru, raportul față de E scade de la 1,93 la \textbf{1,82}, atât
+pentru VdoC-3, cât și pentru Max. H3 rămâne confirmată.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Componentă (W) & VdoC-3 & VdoC-4 Max \\
+        \midrule
+        \tabinput{results/v6_buget.tex}
+        \midrule
+        \textbf{Total} & \textbf{800} & \textbf{800} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Puterea simulată pe straturi la debit AI maxim, cu CPU și ZK la 30\% și decodorul
+    pornit la VdoC-4}
+    \label{tab:v4budget}
+\end{table}
+
+Tabelul~\ref{tab:v4budget} arată unde ajunge puterea. Decodorul ocupă 9\,W în plus, dintre care 4\,W vin
+de la stratul 2, iar restul de la calcul. Față de bugetul de proiectare din tabelul~\ref{tab:budget},
+interconectarea și baza depășesc alocarea cu 12, respectiv 8\,W, pentru că 8 module produc mai mult
+trafic. Diferența este acoperită de stratul 4, puțin încărcat aici. Un operator care rulează
+simultan AI și dovezi ZK la maximum ar avea deci un debit AI mai mic.
+
+\subsection{Eco sau Max?}
+
+Am comparat 32 de ediții: 4, 5, 6 sau 8 module AI, cu sau fără memorie 3D, calcul analogic și supape.
+Cei 400\,\$ de echipare din secțiunea~\ref{sec:realworld} sunt împărțiți, ca ipoteză, în 200, 100 și
+100\,\$. La 40\% sarcină câștigă cea mai simplă ediție: 4 module, fără nicio echipare suplimentară.
+\emph{Eco} păstrează doar mutarea sarcinii, oprirea blocurilor și tensiunea aproape de prag.
+
+\begin{table}[t]
+    \centering\small
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Mărime & E* & Eco & Max \\
+        \midrule
+        \tabinput{results/v6_cost.tex}
+        \bottomrule
+    \end{tabular}
+    \caption{Costul la aceeași sarcină (\texttt{conv}, 40\%). Decodorul, opțional la toate, nu este
+    inclus}
+    \label{tab:v4cost}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=4.6cm, xmin=15, xmax=105, ymin=3000, ymax=9200,
+    xlabel={Sarcina medie (\% din capacitatea lui E)}, ylabel={Cost pe 5 ani (\$)},
+    font=\footnotesize, grid=major, grid style={gray!20}, scaled y ticks=false,
+    yticklabel style={/pgf/number format/set thousands separator={}},
+    legend style={at={(0.5,1.03)}, anchor=south, draw=none}, legend columns=3]
+\addplot[red!80!black, thick, mark=square*, mark size=1.4pt]
+    table[x=sarcina, y=e, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{E*}
+\addplot[green!50!black, thick, mark=*, mark size=1.4pt]
+    table[x=sarcina, y=eco, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Eco}
+\addplot[blue!70!black, dashed, thick, mark=triangle*, mark size=1.6pt, mark options={solid}]
+    table[x=sarcina, y=max, col sep=comma] {results/v6_cost_grafic.csv}; \addlegendentry{Max}
+\end{axis}
+\end{tikzpicture}
+\caption{Costul unui singur cip pe 5 ani, pe urma \texttt{conv}. La 80\% și 100\%, E* și Eco nu mai
+țin pasul}
+\label{fig:v4cost}
+\end{figure}
+
+\textbf{H9d este respinsă}: Eco costă cu 5,4\% mai puțin decât E*, nu cu 10\%
+(tabelul~\ref{tab:v4cost}). Câștigul rămâne pozitiv, între 3,7 și 6,9\%, când variem adaosul comercial,
+prețul energiei și defectele. El nu include însă costul de proiectare al
+opririi alimentării.
+
+Max nu este mai ieftin ca înlocuitor direct al unui singur E* (figura~\ref{fig:v4cost}). La 80\% sarcină, însă, un cip
+cu 4 module are o întârziere medie de 683\,ms, față de 4\,ms la Max. Dacă sarcina se împarte
+pe două cipuri Eco, costul ajunge la 9142\,\$, față de 7735\,\$ pentru un singur Max, adică
+Max este cu 15\% mai ieftin. Regula de alegere este simplă:
+\begin{itemize}
+\item \textbf{Eco} pentru sarcini mici, cât timp 4 module ajung;
+\item \textbf{Max} când ar fi nevoie de două cipuri mai mici sau când contează timpul de
+răspuns la vârfuri.
+\end{itemize}
+
+\subsection{Longevitate}
+
+În cazul mai sever ($\eta = 15$ ani), Eco păstrează tot debitul după 10 ani, iar Max, cu sarcină
+dublă, 99,6\%. Diferența apare la defecte: Eco nu are module de rezervă și pierde 25\% din debit cu
+fiecare modul, ca E. Longevitatea cu rezervă rămâne deci un avantaj al ediției Max. Îmbătrânirea
+decodorului nu este modelată.
+
+\subsection{Limite}
+
+\begin{itemize}
+\item Consumul de 1\,W în repaus al straturilor 2 și 3 este presupus, iar H9b depinde de el.
+\item Sarcina decodorului este constantă; nu simulăm pornirea lui în timpul unui vârf AI.
+\item Eco și Max folosesc același model de putere, deci moștenesc toate ipotezele lui VdoC-3.
+\item Prețurile sunt cele din secțiunea~\ref{sec:realworld}, cu aceleași rezerve.
+\end{itemize}

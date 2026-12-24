@@ -103,3 +103,46 @@ Comparație raportată indiferent de rezultat: un ASIC dedicat publicat (0,06 mm
 | H8c, latența la 99,9% | 27,5 µs | 17,0 µs (36,7 µs la p = 1%) | confirmată |
 
 Comparația cu ASIC-ul: 463 W pe module AI față de circa 14 W, deci arhitectura primește un chiplet decodor.
+
+# Iterația a șasea: VdoC-4 (fixată înainte de rulare)
+
+VdoC-4 adună concluziile capitolelor anterioare:
+
+- stratul 2: electrozi și umiditate pentru protecție, OECT doar pentru diagnostic periodic; 1 W în loc de 5 W.
+  Senzorii de îmbătrânire pentru marja de tensiune sunt circuite de siliciu din stratul 4;
+- stratul 3: chiplet decodor, 14 W + 5 W legătură la 880 de qubiți logici; 1 W când nu există QPU (ipoteză);
+- limitatorul nu reduce puterea decodorului, pentru că un decodor încetinit acumulează restanțe;
+- două ediții din aceleași chipleturi: **Max** (8 module AI, toate strategiile) și **Eco** (vezi H9d).
+
+Referința este **E\***: E cu stratul 3 oprit în același fel. Oprirea lui nu este un merit al lui VdoC-4,
+deci nu trebuie să apară drept câștig. Se raportează și comparația cu E inițial.
+
+- **H9a (energie):** Max consumă cu cel puțin 30% mai puțin decât E\* pe `ai` și pe `mixt`, la
+  întârziere sub 5 ms. Semințe noi: 200-204.
+- **H9b (urme reale):** Max consumă cu cel puțin 25% mai puțin decât E\* pe `conv` și pe `code`, la 40%,
+  fără întârziere mai mare. 12 ferestre noi, între cele folosite la H5.
+- **H9c (integrare):** cu decodorul la 880 de qubiți logici, Max păstrează cel puțin 95% din debitul
+  susținut al lui VdoC-3 (7,70) sub 800 W, iar limitatorul nu lasă nicio fereastră de 10 µs peste 800 W
+  la salturi de 1050 W (20 de semințe).
+- **H9d (cost):** Eco are un cost total pe 5 ani (preț + energie), la aceeași sarcină (`conv`, 40%), cu cel
+  puțin 10% mai mic decât E\*. Ediția se alege pe ferestrele vechi (4-8 module, cu sau fără memorie 3D,
+  calcul analogic și supape) și se verifică pe cele noi.
+
+Cei 400 $ de echipare suplimentară se împart, ca ipoteză: memorie 3D 200, analogic 100, supape 100.
+Se reverifică H4 (95% din debit după 10 ani) pentru ambele ediții.
+
+## Rezultatul iterației a șasea
+
+| Ipoteză | Prag | Rezultat | Verdict |
+|---|---|---|---|
+| H9a, `ai` / `mixt` față de E\* | 30% | 35,2% / 31,0% | confirmată |
+| H9b, `conv` / `code` față de E\* | 25% | 26,2% / 26,7%; întârziere mai mică | confirmată, la limită |
+| H9c, debit cu decodorul pornit | 95% din VdoC-3 | 99,5%; nicio fereastră peste 800 W | confirmată |
+| H9d, costul Eco pe 5 ani | 10% | 5,4% | respinsă |
+
+- Ediția Eco aleasă pe ferestrele vechi: 4 module, fără memorie 3D, calcul analogic sau supape.
+- H9b nu mai trece pe `conv` (24,0%) dacă straturile 2 și 3 consumă câte 5 W în repaus, nici cu toate ipotezele
+  tehnice nefavorabile (5,5% și 10,4%).
+- Corectură: debitele H3 erau calculate la 800 W, dar limitatorul ține consumul la 740 W. La 740 W, raportul față
+  de E scade de la 1,93 la 1,82 (VdoC-3 și VdoC-4 Max). H3 rămâne confirmată (prag 1,5).
+- H4 reverificată: Eco 100%, Max la încărcare dublă 99,6% după 10 ani (eta = 15 ani).

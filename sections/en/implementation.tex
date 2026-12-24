@@ -57,7 +57,7 @@ Load steps are too fast for the 5\,ms step, so the limiter has a separate model 
 1\,\textmu s step and a sensor delay of 2\,\textmu s. The load jumps randomly up to 1050\,W,
 deliberately above the limit. We compare four variants: no limiter, a 1\,ms software loop,
 a reactive hardware limiter, and a reactive limiter with a ramp of at most
-20\,W/\textmu s.
+20\,W/\textmu s. The limiter acts from 740\,W, which leaves a 60\,W reserve.
 
 \subsection{Usage Example}
 

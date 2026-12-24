@@ -8,7 +8,7 @@ hardware; o buclă software de 1\,ms nu ajunge.
 \item Reglarea răcirii și a marjei de tensiune, singură, nu justifică
 complexitatea adăugată (H1 respinsă).
 \item Performanța vine din schimbarea calculului și a memoriei. VdoC-3 susține
-un debit AI de 1,93 ori mai mare sub 800\,W, cu siliciu AI dublu (H3 confirmată), și
+un debit AI de 1,93 ori mai mare la 800\,W (1,82 la cei 740\,W ținuți de limitator), cu siliciu AI dublu (H3 confirmată), și
 economisește 28--32\% energie pe sarcinile vizate (H2 confirmată parțial).
 \item Longevitatea vine mai ales din rotirea sarcinii între module. VdoC-3 păstrează
 peste 99\% din debit după 10 ani (H4 confirmată).
@@ -22,6 +22,11 @@ confirmate), dar își pierde efectul în circa două săptămâni, iar un elect
 numai dacă decodarea coboară la câteva microsecunde.
 \item Modulele AI pot decoda erorile cuantice în timp real (H8a--H8c confirmate, cu eficiență
 presupusă), dar un chiplet dedicat ar face același lucru cu circa 14\,W în loc de 463\,W.
+\item VdoC-4 Max unește aceste schimbări: față de E*, economisește 31--35\% pe
+\texttt{ai} și \texttt{mixt} și 26--27\% pe urmele reale și păstrează 99,5\% din debitul lui VdoC-3 cu decodorul pornit (H9a--H9c confirmate). Pragul pe urme
+reale depinde de un consum mic în repaus al straturilor 2 și 3.
+\item Ediția Eco reduce costul total cu numai 5,4\% (H9d respinsă). Max devine mai ieftin abia când
+altfel ar fi nevoie de două cipuri.
 \end{enumerate}
 
 Un SoC care rămâne performant are așadar nevoie de rezervă de siliciu, tensiune mică,
@@ -40,5 +45,5 @@ generarea dovezilor ZK.
 diagnostic chimic.
 \item \textbf{Stratul cuantic}: zgomot la nivel de circuit și un prototip FPGA al chipletului
 decodor.
-\item \textbf{Variante}: alt raport între module AI, CPU și ZK pentru fiecare profil.
+\item \textbf{Variante}: ediții cu mai multe chipleturi ZK sau CPU pentru fiecare profil.
 \end{itemize}
