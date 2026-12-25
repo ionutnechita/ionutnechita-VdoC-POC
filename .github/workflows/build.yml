@@ -1,0 +1,31 @@
+name: Build paper
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest-small
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the LaTeX packages missing from scheme-small
+        run: |
+          tlmgr update --self
+          tlmgr install newpx newtx siunitx cleveref algorithms blindtext acronym \
+            fontaxes xkeyval kastrup xstring bigfoot tex-gyre pxfonts txfonts courier
+      - name: Build
+        run: make
+      - name: Fail on undefined references
+        run: |
+          if grep -E "LaTeX Warning: (Reference|Citation) .* undefined" build/paper.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paper
+          path: build/paper.pdf
